@@ -25,6 +25,7 @@ export const MISSIONS = {
     ['crypt', 'Go down to the crypt of the basilica', 'In through the front door of Santa Maria, up the nave, and down the stairs on the right before the altar.', { name: 'Basilica of Santa Maria', at: [41.34690, 1.69728] }],
     ['cellar', 'Riddle and serve in a cava cellar', 'Go down into the cellar at Mastinell. Give every bottle on the rack an eighth of a turn, then open one for the guests.', { name: 'Cava cellar', at: CELLAR.at }],
     ['club', 'Dance at the Casino', 'The door on the right of the Casino, on Rambla de Sant Francesc, leads up to the old theatre. Step on the lit floor and press E on the beat.', { name: 'Casino', at: CLUB.at }],
+    ['work', 'Earn your first wage', 'Ask for a shift with E: at the last market stall, in the booth of the Casino, in the cellar at Mastinell or among the vines. Menu, Work shows them all.', { name: 'Market stall', at: [41.34497, 1.69874] }],
     ['beasts', 'Find the beasts of the Festa Major', 'The dragon, the eagle, the giants and the big-heads stand about the old town. Look at each of them closely.', { name: 'The dragon', at: BEASTS[0].at }],
   ],
   drive: [
