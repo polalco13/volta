@@ -44,18 +44,18 @@ export class Pilot {
     for (const [x, z, radius] of new Set(streets.posts.near(cx, cz, r))) if (close(x, z)) yield { x, z, fx: q.dx, fz: q.dz, hl: radius, hw: radius, v: 0 };
   }
   /** Ten times a second: which side is free, and how slow it has to be if none is. Whoever has waited long enough behind a queue tries the kerb as well, and in the end pushes. */
-  watch(car, others, streets) {
+  watch(car, others, streets, reach = REACH, margin = .4) {
     const L = this.line, q = L[this.i], v = Math.max(3, car.v), near = [];
     for (const o of this.ahead(car, others, streets)) {
       const x = o.x - car.x, z = o.z - car.z, d = x * x + z * z; if (o.body === car || d > 5000) continue; const f = x * q.dx + z * q.dz; if (f < -4) continue;
       let k = this.i, best = Infinity, at = k; const end = Math.min(L.length, this.i + 24); for (; k < end; k++) { const e = (L[k].x - o.x) ** 2 + (L[k].z - o.z) ** 2; if (e < best) { best = e; at = k; } } if (best > 196) continue;
       const p = L[at], along = o.fx * p.dx + o.fz * p.dz, run = o.v * along, gap = p.m - q.m + (o.x - p.x) * p.dx + (o.z - p.z) * p.dz - car.hl - o.hl * Math.abs(along) - o.hw * Math.sqrt(Math.max(0, 1 - along * along)), side = (o.z - p.z) * p.dx - (o.x - p.x) * p.dz, eta = Math.max(0, gap) / Math.max(.5, v - run);
-      if (gap < -car.hl * 2 - 1 || eta > REACH && gap > 9) continue; near.push({ gap, run, eta, side: side + o.v * (o.fz * p.dx - o.fx * p.dz) * Math.min(eta, 1.2), wide: car.hw + o.hw * Math.abs(along) + o.hl * Math.sqrt(Math.max(0, 1 - along * along)) + .4, p });
+      if (gap < -car.hl * 2 - 1 || eta > reach && gap > 9) continue; near.push({ gap, run, eta, side: side + o.v * (o.fz * p.dx - o.fx * p.dz) * Math.min(eta, 1.2), wide: car.hw + o.hw * Math.abs(along) + o.hl * Math.sqrt(Math.max(0, 1 - along * along)) + margin, p });
     }
     let best = Infinity, want = 0, slow = Infinity;
     for (const c of TRIES) {
       const far = L[Math.min(L.length - 1, this.i + 5)], more = this.bold > 0 ? KERB : 0, s = clamp(c, -far.left - more, far.right + more); if (Math.abs(s - c) > .8 && c) continue; let cost = Math.abs(s - clamp(this.prefer ?? 0, -far.left, far.right)) * .12 + Math.abs(s - this.aside) * .2, hold = Infinity;
-      for (const o of near) { const deep = o.wide - Math.abs(o.side - s); if (deep <= 0) continue; cost += (3 + deep) * clamp(1.6 - o.eta / REACH, .2, 1.6); hold = Math.min(hold, Math.max(0, o.run) + Math.max(0, o.gap - 1.5) * 1.1); }
+      for (const o of near) { const deep = o.wide - Math.abs(o.side - s); if (deep <= 0) continue; cost += (3 + deep) * clamp(1.6 - o.eta / reach, .2, 1.6); hold = Math.min(hold, Math.max(0, o.run) + Math.max(0, o.gap - 1.5) * 1.1); }
       if (cost < best) { best = cost; want = s; slow = hold; }
     }
     this.want = want; this.slow = this.bold > 0 ? Math.max(slow, SHOVE) : slow;

@@ -13,14 +13,20 @@ export const RUN_OUT = 95;
 /** Asks for the way from point to point and joins it to one: a way as ways.js gives it, with `gates`. ask(what): the worker of the maps. heading: where the cars look already. A race has `at` ([lat, lon]) or `points` ([x, z]). */
 export async function layRoute(race, ask, heading) {
   const points = race.points || race.at.map(p => project(...p)), way = { mode: 'car', pts: [], len: 0, seconds: 0, climb: 0, lane: 0, steps: [], hills: [] }, gates = [];
-  for (let i = 0; i + 1 < points.length; i++) {
-    const w = await ask('way', { from: points[i], to: points[i + 1], mode: 'car', heading }); if (!w) throw new Error(`no way to gate ${i + 1} of the race ${race.id}`);
-    const n = w.pts.length / 4, last = i + 2 === points.length, e = (n - 2) * 4; heading = Math.atan2(w.pts[e + 4] - w.pts[e], w.pts[e + 1] - w.pts[e + 5]);
+  const legs = [], sectors = race.elimination ? points.length : points.length - 1, total = sectors * (race.elimination ? race.rivals : 1);
+  for (let i = 0; i < total; i++) {
+    const j = i % sectors, w = legs[j] ??= await ask('way', { from: points[j], to: points[j + 1] ?? points[0], mode: 'car', heading }); if (!w) throw new Error(`no way to gate ${i + 1} of the race ${race.id}`);
+    const n = w.pts.length / 4, last = i + 1 === total, e = (n - 2) * 4; heading = Math.atan2(w.pts[e + 4] - w.pts[e], w.pts[e + 1] - w.pts[e + 5]);
     for (let k = i ? 1 : 0; k < n; k++) way.pts.push(w.pts[k * 4], w.pts[k * 4 + 1], w.pts[k * 4 + 2], w.pts[k * 4 + 3] + way.len);
     way.steps.push(...w.steps.filter(s => !s.there || last).map(s => ({ ...s, m: s.m + way.len }))); way.hills.push(...w.hills.map(h => ({ ...h, m: h.m + way.len })));
     way.len += w.len; way.seconds += w.seconds; way.climb += w.climb; gates.push({ m: way.len });
   }
-  way.pts = Float32Array.from(way.pts); gates.at(-1).m -= RUN_OUT; const o = {};
+  if (race.elimination) {
+    const end = spotOn(way, RUN_OUT), pts = way.pts;
+    for (let k = 4; k <= end.i * 4; k += 4) pts.push(pts[k], pts[k + 1], pts[k + 2], way.len + pts[k + 3]);
+    way.len += RUN_OUT; pts.push(end.x, end.z, end.o, way.len);
+  } else gates.at(-1).m -= RUN_OUT;
+  way.pts = Float32Array.from(way.pts); const o = {};
   for (const g of gates) { spotOn(way, Math.max(0, g.m - .5), o); Object.assign(g, { x: o.x, z: o.z, dx: o.dx, dz: o.dz, r: WIDE }); }
   return { way, gates };
 }

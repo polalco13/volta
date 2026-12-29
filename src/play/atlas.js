@@ -32,7 +32,7 @@ const icon = key => `<svg width="22" height="22" viewBox="0 0 24 24" stroke="cur
 function sceneView(dialog, map) {
   const canvas = dialog.querySelector('canvas'), notice = dialog.querySelector('.atlas-notice');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-  renderer.setPixelRatio(density(1.6));
+  renderer.setPixelRatio(density(map.gps.ui?.saved?.quality === 'ultra' ? 3 : 1.6));
   const scene = new THREE.Scene(), camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 7500);
   scene.background = new THREE.Color('#c7e0e8');
   const light = new THREE.DirectionalLight(0xfff8ea, 2.2);

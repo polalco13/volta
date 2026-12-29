@@ -194,7 +194,7 @@ export class Walk {
   steps() { const c = this.c, u = (...L) => L.reduce((a, x) => a + Math.min(1, x || 0), 0) / L.length, K = k => `<kbd>${k}</kbd>`; return [
     { title: 'Walk', text: `Hold ${K('W')}, turn with ${K('A')}${K('D')}`, small: 'Or click into the picture and turn with the mouse', k: u(c.m / 6, c.turn / .4) }, { title: 'Run and jump', text: `Hold ${K('Shift')} with ${K('W')}, jump with ${K('Space')}`, small: 'C changes between walking and jogging', k: u(c.run / 1.2, c.jump) },
     { title: 'Look about', text: `Through your own eyes with ${K('V')}. Drag to look round`, k: u(c.view, c.look / .4) }, { title: 'Where to', text: `${K('E')} sits down, takes a bike, opens doors. ${K('M')} is the map`, small: BCN ? 'It shows every metro entrance and bus stop, and finds the way there' : 'It finds the way there', k: u(c.t / 7) }]; }
-  show() { if (this.at < 0 || this.seat) return null; if (this.at > 3) return { title: 'Bon passeig!', text: `<kbd>Z</kbd> brings a bike, <kbd>Tab</kbd> makes you the pigeon`, done: true }; const s = this.steps()[this.at]; return this.hold > 0 ? { ...s, k: 1, done: true } : { ...s, title: `${this.at + 1}/4 ${s.title}` }; }
+  show() { if (this.at < 0 || this.seat) return null; if (this.at > 3) return { title: 'Bon passeig!', text: `<kbd>Z</kbd> brings a bike, <kbd>Tab</kbd> makes you the pigeon`, done: true }; const s = this.steps()[this.at]; return { ...s, step: this.at + 1, total: 4, done: this.hold > 0 }; }
   learnt() { this.at = -1; this.hold = 0; this.play.saved.strolled = true; this.ui.save(); }
 }
 /** Does E already mean something else here: her bike, one at a dock, a door, the police? */

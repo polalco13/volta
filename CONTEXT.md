@@ -12,6 +12,8 @@ The rider can use both the road and the pavement. The surface under a tyre and t
 
 **Level crossing**: A place where a street and a railway cross at the same height.
 
+**Breakable street furniture**: Lamps, bollards, parked bikes and other small objects that give way to the player's car, slowing it slightly without causing dents or wear.
+
 **Dent**: How deep a car is pushed in at one of eight places round it. It can be seen, but does not slow the car.
 _Avoid_: damage, for this alone
 
@@ -30,7 +32,11 @@ _Avoid_: health
 
 **Dare**: A rival’s invitation to race from a red light.
 
-**Chase**: The police after the player, from the owner's call to an escape or an arrest.
+**Season**: Seven rivals who each offer three goals and a signature race paint.
+
+**Showdown**: Two races against one rival. Win both legs to earn that rival’s race paint.
+
+**Chase**: The police after the player, from a report or encounter to an escape or an arrest.
 _Avoid_: pursuit
 
 **Heat**: How seriously the police take a chase, 1 to 5. The bike has its own, with stars.
@@ -51,6 +57,10 @@ _Avoid_: pursuit
 
 **Rowing boat**: A boat the player can take from the jetty on the west bank of the Llac de la Ciutadella.
 
+**Camp Nou penalties**: A round of five kicks from the penalty spot against the FC Barcelona goalkeeper.
+
+**Live pitch**: A four-question startup pitch on the Itnig Podcast in the open garage (Flexroom) connected to Itnig Café at Pujades 100, distinct from the recording studio at Itnig Spaces (Pujades 94).
+
 **Beach money**: The rider’s daily allowance for purchases from vendors on the sand.
 
 **Crowd outfit**: A combination of garments worn by one street or beach character, separate from the colours and the things they carry.
@@ -67,15 +77,17 @@ _Avoid_: pursuit
 
 - A **taxi trip** has one deadline for both stops. A crash or a late arrival means one star, regardless of passenger preferences.
 - A **race gathering** clears when the cars line up on the grid. A **dare** starts at the light instead.
-- Pulling a driver out of a car starts a **chase**. Taking a parked car does not.
+- Completing any two of a rival’s three **season** goals unlocks that rival’s **showdown**. Race paint changes the player’s own car only during a race.
+- Pulling a driver out of a car starts a **chase**. Taking a parked car does not. A race patrol can start a **chase** above 120 km/h. Crossing the finish line does not end it.
 - A fresh player car takes three hard hits as **dents** alone. Later hits add **wear**. At full **wear**, the car catches fire and the driver must leave.
 - Both the road and the pavement can be laid with **setts**.
 - Riding along a **kerb** is different from climbing it. A rider can grind along it, hop over it or roll up it.
 - A **dropped kerb** is part of the street, not a trick ramp.
 - At a gated **level crossing**, the rider and road traffic wait for the freight train to clear the street.
-- The player can complete **missions** in any order, even during a lesson. Some require a particular place in the city.
+- The player can complete **missions** in any order, even during a lesson. Some require a particular place in the city. After each mode’s lesson, the player can track one mission in that mode. Completing it selects the easiest unfinished mission.
 - The **Crumb Society** pigeon **mission** has four **dispatches** and a final case at the Nativity **entrance queue**. The pigeon can evade **lookouts** or knock them down with a drop or a claw dive.
 - The thief who took the player’s phone keeps it. The player can dodge or shove **blockers**, but must catch that thief to recover the phone.
+- The player starts **Camp Nou penalties** on foot outside the stadium and returns to the same spot after leaving the pitch.
 - The player boards a **rowing boat** on foot and returns to the same jetty. Rowing does not count towards a public transport **mission**.
 - The rider spends **beach money** on foot. It is separate from bike hire charges and race winnings.
 - Visitors protest if the player tries to enter from the street before their turn in the **entrance queue**.

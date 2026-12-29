@@ -93,6 +93,10 @@ Collserola, Montjuïc and the parks on the hills are not planted by `place.js`. 
 | to 640 m ahead and 200 m behind (`WOOD.c` and `ahead`), from the air 575 m round the spot looked at | its picture, placed by the vertex shader out of the texture (`woodTree()`): no work for the processor |
 | everywhere beyond, to the rim of the file | the canopy: one skin over the crowns, in squares of 64 m to 1 km. Under the pictures it lies lower and is the dark between the trunks for a rider; whoever is more than 4 to 14 m up sees the ground there instead |
 
+- On Low, each canopy square uses a 16 × 16 grid instead of 32 × 32 when the camera is below 25 m and the woods index finds nothing within 512 m. Both grids have skirts to hide gaps between squares. Views near woods, aerial views and higher settings keep the full grid.
+
+  ![Low from Plaça de Catalunya: full grid above, distant grid below](canopy-distant.webp)
+
 - `crown()` in the shader, `crownOf()` and `CROWN` in `woods.js`, and `CROWN` in `tools/woods.py` say how wide a crown is. Change all or none.
 - `groundAt(x, z)` is 0 where the woods are not ours. Elsewhere the city's own trees are left out, except those in a pit in the pavement.
 - `lawn.js` paints litter, scrub, lawn and bare earth by `groundOf()`, over the map's grass and gravel.

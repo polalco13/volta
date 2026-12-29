@@ -20,27 +20,27 @@ const MISSIONS = {
   ride: [
     ['hop', 'Land a bunny hop', 'Tap Space and land on both wheels.'],
     ['wheelie', 'Wheelie for 10 m', 'Hold K while riding. Balance with W and S.'],
+    ['macba', 'Land a trick at MACBA', 'Find MACBA on the map. Try a hop off the steps in the square.'],
     ['phone', 'Steal a phone', 'Turn on the mask. Press E near a marked phone.'],
     ['thief', 'Catch a thief', 'On La Rambla, catch the marked thief with your phone. Dodge the others or press E to shove them aside.'],
-    ['macba', 'Land a trick at MACBA', 'Find MACBA on the map. Try a hop off the steps in the square.'],
   ],
   foot: [
     ['seat', 'Grab a seat', 'Press E beside an empty bench or café chair.'],
     ['sprint', BCN ? 'Sprint down La Rambla' : 'Sprint down a rambla', BCN ? 'Hold Shift and W on La Rambla, south of Plaça de Catalunya.' : 'Hold Shift and W on Rambla de Nostra Senyora or Rambla de Sant Francesc.'],
     ['transit', 'Catch a bus or train', 'Press E at metro stairs to go down. Walk through an open train or bus door.'],
-    ['interview', 'Finish a job interview', 'Press E at a company door. Stay for the verdict, hired or not.'],
     ['basilica', 'Visit Sagrada Família', 'Join the queue at the Nativity or Passion entrance and walk inside.'],
-    ['row', 'Row on the Ciutadella lake', 'Press E at the west jetty in Parc de la Ciutadella, then W to row.'],
     ['zoo', 'Visit Zoo Barcelona', 'Walk into the zoo and press E at an enclosure to watch an animal.'],
+    ['row', 'Row on the Ciutadella lake', 'Press E at the west jetty in Parc de la Ciutadella, then W to row.'],
+    ['interview', 'Finish a job interview', 'Press E at a company door. Stay for the verdict, hired or not.'],
   ],
   pigeon: [
-    ['dispatch', 'Secret missions · J', ''],
-    ['claws', 'Claw dive a lookout · F', 'Carry a secret message. Fly within 42 m of a lookout. Q locks on and F dives with claws. No drop needed.'],
     ['climb', 'Fly 60 m above ground', 'Hold W to climb. Try over a wide square.'],
     ['drop', BCN ? 'Leave a gift on La Rambla' : 'Leave a gift on a rambla', `Fly over ${BCN ? 'La Rambla' : 'Rambla de Nostra Senyora'} and press Space. Eat with E to refill.`],
     ['snack', 'Steal a snack', 'Fly close to someone holding food and press E.'],
     ['perch', 'Perch on a stranger', 'Brake with S just above someone’s head or shoulder.'],
     ['hat', 'Hit a hat', 'Press C to aim. Move the sight with WASD or drag. Press Space when it turns gold.'],
+    ['claws', 'Claw dive a lookout · F', 'Start a secret delivery with J. Within 42 m of a lookout, Q locks on and F dives with claws.'],
+    ['dispatch', 'Secret missions · J', ''],
   ],
   drive: [
     ['speed', 'Hit 100 km/h', 'Hold W and Shift on a long straight.'],
@@ -54,18 +54,23 @@ const MISSIONS = {
 /** The list of a city: another one has its own in place of those that need Barcelona. */
 const LISTS = BCN ? MISSIONS : Object.fromEntries(Object.entries(MISSIONS).map(([mode, rows]) => [mode, [...rows.filter(([id]) => !ELSEWHERE.has(id)), ...(TOWN[mode] || [])]]));
 
+const EASY = new Set(['hop', 'wheelie', 'seat', 'sprint', 'transit', 'climb', 'drop', 'speed', 'slide', 'train', 'crypt', 'beasts', 'straight']);
+const HARD = new Set(['thief', 'interview', 'hat', 'claws', 'dispatch', 'escape']);
+
 export class Missions {
   constructor(play) {
     this.play = play;
     this.done = play.saved.missions ||= {};
+    this.tracked = play.saved.trackedMissions ||= {};
     this.panel = document.createElement('section');
     this.panel.className = 'missions off';
-    this.panel.innerHTML = '<button aria-expanded="true"><b></b><span aria-live="polite"></span></button><ol></ol>';
+    this.panel.innerHTML = '<button aria-expanded="false"><b></b><span aria-live="polite"></span></button><div class="segments"></div><ol></ol>';
     play.ui.root.append(this.panel);
-    const [heading, list] = this.panel.children;
+    const [heading, , list] = this.panel.children;
     heading.onclick = () => {
-      list.hidden = !list.hidden;
-      heading.setAttribute('aria-expanded', String(!list.hidden));
+      this.open = !this.open;
+      this.hint = false;
+      this.update();
     };
     list.onclick = e => {
       const button = e.target.closest('button');
@@ -77,9 +82,13 @@ export class Missions {
         play.walk.gps()?.set({ x, z, name });
         return play.ui.toast(name, 'Follow the line on the map.', '', 2600);
       }
-      const open = button.getAttribute('aria-expanded') === 'true';
-      for (const b of list.querySelectorAll('li > button')) b.setAttribute('aria-expanded', String(b === button && !open));
-      if (!open) button.parentElement.scrollIntoView({ block: 'nearest' });
+      if (this.open) {
+        this.tracked[this.mode] = button.dataset.id;
+        play.ui.save();
+        this.open = false;
+        this.hint = true;
+      } else this.hint = !this.hint;
+      this.update();
     };
     this.panel.addEventListener('click', e => { if (e.detail) play.walk.canvas.focus(); });
     on('combo', ({ ids }) => {
@@ -110,6 +119,7 @@ export class Missions {
   complete(mode, id) {
     if (!id || this.done[id] || !this.play.day.on || this.play.mode() !== mode) return;
     this.done[id] = true;
+    if (this.tracked[mode] === id) delete this.tracked[mode];
     this.play.ui.save();
     this.changed = true;
   }
@@ -134,29 +144,37 @@ export class Missions {
     const rows = LISTS[mode];
     this.play.hud.show(this.panel, !!rows);
     if (!rows || this.mode === mode && !this.changed) return;
-    const [heading, list] = this.panel.children;
     if (mode !== this.mode) {
       this.mode = mode;
-      heading.firstChild.textContent = TITLES[mode];
-      list.innerHTML = rows.map(([id, title, hint, place]) => `<li><button aria-expanded="false">${title}</button><p>${hint}${place ? `<span><button data-way="${id}">Show me the way</button></span>` : ''}</p></li>`).join('');
-      list.scrollTop = 0;
+      this.open = this.hint = false;
     }
-    if (mode === 'pigeon') {
+    this.update();
+  }
+  update() {
+    const [heading, progress, list] = this.panel.children, rows = LISTS[this.mode];
+    const remaining = rows.filter(([id]) => !this.done[id]);
+    const goal = remaining.find(([id]) => id === this.tracked[this.mode]) ?? remaining[0];
+    const n = rows.length - remaining.length;
+    heading.firstChild.textContent = TITLES[this.mode];
+    heading.lastChild.textContent = `${n}/${rows.length}`;
+    heading.setAttribute('aria-expanded', String(this.open));
+    this.panel.classList.toggle('complete', !goal);
+    progress.innerHTML = rows.map((_, i) => i < n ? '<i class="filled"></i>' : '<i></i>').join('');
+    list.innerHTML = rows.map(row => {
+      if (!this.open && row !== goal) return '';
+      const [id, title, hint, place] = row;
+      const level = EASY.has(id) ? 'Easy' : HARD.has(id) ? 'Hard' : 'Medium';
+      const state = this.done[id] ? 'disabled' : this.open ? `aria-pressed="${row === goal}"` : `aria-expanded="${this.hint}"`;
+      const detail = this.open ? `<i class="difficulty" role="img" aria-label="${level}" title="${level}"></i>` : '';
+      return `<li><button data-id="${id}" ${state}>${title}${detail}</button><p>${hint}${place ? `<span><button data-way="${id}">Show me the way</button></span>` : ''}</p></li>`;
+    }).join('');
+    if (!goal && !this.open) list.innerHTML = '<li>All missions complete</li>';
+    if (!this.open && this.hint && goal?.[0] === 'dispatch') {
       const index = this.play.walk.pigeon.courier.checkpoint;
       const from = contacts[index];
-      list.firstChild.lastChild.innerHTML = `<b>${dispatches[index].title} · ${index + 1}/${dispatches.length}</b><br>Fly into the gold rings at ${from.place} to meet ${from.name}. ${from.why}<span><button data-track="start">${index ? 'Resume' : 'Start'}</button><button data-locate="map">Show on map</button></span>`;
+      list.querySelector('p').innerHTML = `<b>${dispatches[index].title} · ${index + 1}/${dispatches.length}</b><br>Fly into the gold rings at ${from.place} to meet ${from.name}. ${from.why}<span><button data-track="start">${index ? 'Resume' : 'Start'}</button><button data-locate="map">Show on map</button></span>`;
     }
-    let n = 0;
-    rows.forEach(([id, title], i) => {
-      if (!this.done[id]) return;
-      n++;
-      const item = list.children[i];
-      item.dataset.complete = '';
-      item.firstChild.setAttribute('aria-label', `${title}, complete`);
-      item.firstChild.setAttribute('aria-expanded', 'false');
-    });
-    heading.lastChild.textContent = `${n}/${rows.length}`;
-    this.panel.classList.toggle('complete', n === rows.length);
+    list.scrollTop = 0;
     this.changed = false;
   }
 }

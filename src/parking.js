@@ -51,10 +51,26 @@ export class Parking {
   lay(rows) {
     const S = this.s, tot = CARS.reduce((a, c) => a + c.p, 0), put = (e, sd, s, i, T, back, y0, side = .2) => { const key = `${e}|${sd}|${Math.round(s * 10)}`; if (this.taken.has(key)) return null; const o = S.at(e, s), k = S.w[e] / 2 - side - CARS[i].w + (hash(e, s * 10 | 0) - .5) * .1, x = o.x - o.dz * sd * k, z = o.z + o.dx * sd * k, dir = S.one[e] || sd * SIDE > 0 ? 1 : -1, yaw = Math.atan2(o.dx * dir * back, -o.dz * dir * back) + (hash(s * 10 | 0, e) - .5) * .035, q = { x, y: 0, z, yaw, color: T.c[Math.floor(hash(e + 3, s * 7 | 0) * T.c.length)], id: this.cars[i].length, dirt: (T.grime || 0) + (1 - (T.grime || 0)) * hash(e + 11, s * 5 | 0) }; this.cars[i].push(q); const shade = { x, y: .016, z, yaw, scale: [T.w * 2 + .5, 1, T.L + .55] }, box = [[x, z, o.dx, o.dz, T.L / 2, T.w, -sd, 1], x - 3.2, z - 3.2, x + 3.2, z + 3.2], stood = { id: T.id, key, item: q, x, z, fx: Math.sin(yaw), fz: -Math.cos(yaw), hl: T.L / 2, hw: T.w, box, at: box.slice(1), drawn: [q, shade], gone: false }; this.shades.push(shade); this.boxes.add(...box); this.solid.push(box); this.stood.add(stood, ...stood.at); this.own.push(stood); return q; };
     for (const r of rows) {
-      const [e, sd, a, b, kind, ...cuts] = r, n = (e * 2 + (sd > 0)) * 37 + Math.round(a); /* chance hangs on the place */ if (kind === 'm') this.box(e, sd, a, b); else if (cuts.length) this.box(e, sd, Math.max(a, cuts[0]), Math.min(b, cuts[1])); const pick = (s, fit) => { for (let t = 0; t < 4; t++) { let R = hash(n * 5 + t, s * 3 | 0) * tot, i = 0; while (i < CARS.length - 1 && (R -= CARS[i].p) > 0) i++; if (CARS[i].L <= fit) return i; } return CARS[0].L <= fit ? 0 : -1; };
+      const [e, sd, a, b, kind, ...cuts] = r, n = (e * 2 + (sd > 0)) * 37 + Math.round(a);
+      const reservedForProps = cuts[0] === a && cuts[1] === b;
+      if (cuts.length && !reservedForProps) this.box(e, sd, Math.max(a, cuts[0]), Math.min(b, cuts[1]));
+      const pick = (s, fit) => { for (let t = 0; t < 4; t++) { let R = hash(n * 5 + t, s * 3 | 0) * tot, i = 0; while (i < CARS.length - 1 && (R -= CARS[i].p) > 0) i++; if (CARS[i].L <= fit) return i; } return CARS[0].L <= fit ? 0 : -1; };
       if (kind === 'v') { const i = 3, q = put(e, sd, (a + b) / 2, i, CARS[i], 1, 0, .12); if (q) this.blink(q, CARS[i]); continue; } if (kind === 'y') { const i = pick(a, 4.75); if (i >= 0) put(e, sd, (a + b) / 2, i, CARS[i], 1, 0, .05); continue; } this.bay(e, sd, a, b);
       if (kind === 't') { const T = CARS[4]; for (let s = a + .3, j = 0; s + T.L < b; s += T.L + .7 + hash(n, j) * .7, j++) if (j < 2 || hash(n, j + 9) < .82) put(e, sd, s + T.L / 2, 4, T, 1, 0); continue; }
-      if (kind === 'm') { for (let s = a + .5, j = 0; s < b - .4; j++) { const i = Math.floor(hash(n, j) * BIKES.length); if (hash(j, n) < .84) { const o = S.at(e, s), c = S.w[e] / 2 - 1.12, x = o.x - o.dz * sd * c, z = o.z + o.dx * sd * c, out = hash(n + 7, j) < .72 ? 1 : -1; this.bikes[i].push({ x, y: 0, z, yaw: Math.atan2(o.dz * sd * out, o.dx * sd * out) + (hash(j + 5, n) - .5) * .22, id: j, color: [0x15171a, 0x2a2d31, 0x8d1a1c, 0xd8d9d6, 0x23385c, 0x55606a, 0x15171a][Math.floor(hash(n, j + 40) * 7)] }); } s += BIKES[i].L + hash(n, j + 70) * .3; } continue; }
+      if (kind === 'm') {
+        for (let s = a + .5, j = 0; s < b - .4; j++) {
+          const i = Math.floor(hash(n, j) * BIKES.length);
+          if (hash(j, n) < .84) {
+            const o = S.at(e, s), c = S.w[e] / 2 - 1.12, x = o.x - o.dz * sd * c, z = o.z + o.dx * sd * c, out = hash(n + 7, j) < .72 ? 1 : -1;
+            const item = { x, y: 0, z, yaw: Math.atan2(o.dz * sd * out, o.dx * sd * out) + (hash(j + 5, n) - .5) * .22, id: j, color: [0x15171a, 0x2a2d31, 0x8d1a1c, 0xd8d9d6, 0x23385c, 0x55606a, 0x15171a][Math.floor(hash(n, j + 40) * 7)] };
+            this.bikes[i].push(item);
+            const prop = { item, fleet: this.fleets[CARS.length + i] };
+            for (const offset of [-.42, .42]) S.post(x + Math.cos(item.yaw) * offset, z + Math.sin(item.yaw) * offset, .85, prop);
+          }
+          s += BIKES[i].L + hash(n, j + 70) * .3;
+        }
+        continue;
+      }
       let s = a + .35 + hash(n, 1) * .9; for (let j = 0; s < b - 3.2; j++) { const c = cuts.length && s + 5 > cuts[0] && s < cuts[1]; if (c) { s = cuts[1] + .6; continue; } if (hash(n, j + 200) < .1) { s += 5.1; continue; } const i = pick(s, b - s - .2); if (i < 0) break; const T = CARS[i]; put(e, sd, s + T.L / 2, i, T, 1, 0); s += T.L + .55 + hash(n, j + 300) ** 2 * 1.3; }
     }
   }

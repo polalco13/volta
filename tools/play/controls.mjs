@@ -48,7 +48,7 @@ export async function controls(page) {
   await page.waitForSelector('.flash.go', { state: 'attached' });
   await check('Take a photo', () => BOT.shown('.toast'));
   await press('Escape');
-  await page.click('.swap button[aria-label="Menu and settings (Esc)"]');
+  await page.click('.conditions button[aria-label="Menu and settings (Esc)"]');
   await page.locator('.row input[aria-label="Sound volume"]').fill('0.3');
   await check('Change the volume', () => LDN.ui.saved.vol === .3);
   await page.click('.card nav button:text-is("Album")');

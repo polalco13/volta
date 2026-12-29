@@ -1,0 +1,45 @@
+#ui .itnig-caption {
+  position: absolute;
+  bottom: max(66px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(460px, 42vw);
+  padding: 10px 16px;
+  background: #102b29f2;
+  color: #fffaf0;
+  border-radius: 6px;
+  text-align: center;
+  line-height: 1.25;
+  pointer-events: none;
+}
+#ui .itnig-caption strong { display: block; color: #ffc334; font-size: .85em; margin-bottom: 4px }
+@media (max-width: 760px), (max-height: 520px) {
+  #ui:has(> .itnig-caption) > :is(.top, .fps, .toast) { visibility: hidden }
+  #ui .itnig-caption { top: max(16px, env(safe-area-inset-top)); bottom: auto; width: min(78vw, 430px); font-size: 14px }
+}
+#ui.on-air > :is(.where, .top, .swap, .missions, .hint, .toast, .fps) { visibility: hidden }
+#ui.on-air .walkask.chat {
+  bottom: max(24px, env(safe-area-inset-bottom));
+  max-height: calc(100dvh - 48px);
+  background: #102b29f7;
+  border-top: 4px solid #ffc334;
+  border-radius: 6px;
+  color: #fffaf0;
+}
+#ui.on-air .walkask.chat .who { color: #ffc334; letter-spacing: .03em }
+#ui.on-air .walkask.chat .opts button { background: #071d1c; border-radius: 5px }
+#ui.on-air .walkask.chat .opts button.on { background: #ffc334; color: #122624 }
+#ui.on-air .walkask.chat .opts button.quit:not(.on) { background: transparent; color: #b7cfca }
+#ui.on-air .walkask.chat .small { font-size: 15px; color: #b7cfca }
+@media (orientation: landscape) {
+  #ui.on-air .walkask.chat { right: 3vw; left: auto; transform: none; width: min(44vw, 430px) }
+}
+@media (orientation: portrait) {
+  #ui.on-air .walkask.chat { bottom: max(12px, env(safe-area-inset-bottom)); max-height: 53dvh }
+}
+@media (max-height: 530px), (max-width: 500px) {
+  #ui.on-air .walkask.chat { padding: 12px }
+  #ui.on-air .walkask.chat h2 { font-size: 18px; margin-bottom: 5px }
+  #ui.on-air .walkask.chat p { font-size: 14px; margin-bottom: 5px }
+  #ui.on-air .walkask.chat .opts button { min-height: 40px; padding: 5px 8px; font-size: 14px }
+}

@@ -35,12 +35,21 @@ export class Casters {
   pool(level, k, i, make) { const M = this.pools[level]; let P = M.get(k); if (!P) M.set(k, P = []); return P[i] ??= make(); }
   street(v, level, L, K) {
     for (const f of this.fleets()) {
-      const c = level && f.b || f.a; if (f.o.shadow === false) continue; const S = f.size ??= size(f.a); if (level && S.high < .45) continue; const [x, z, r] = v.round(S.high), who = f.grid.near(x, z, r).filter(q => !q.gone && v.holds(q.x, H(q.x, q.z) + (q.y || 0), q.z, S.rad, S.high * (Array.isArray(q.scale) ? q.scale[1] : 1))); if (!who.length) continue;
-      const some = c.meshes.some(m => m.castShadow); K.add(f.a.meshes[0].id); for (const q of who) K.at(q);
-      for (let i = 0; i < who.length; i += MANY) { const lot = who.slice(i, i + MANY), p = this.pool(level, c, i / MANY, () => { const p = new Crowd(NOWHERE, c.c, MANY); p.meshes.forEach((m, j) => { const o = c.meshes[j]; m.material = o.material; m.customDepthMaterial = o.customDepthMaterial; m.tinted = false; m.casts = some ? o.castShadow : m.castShadow; }); return p; }); let laid = false;
-        const lay = () => { if (laid) return; laid = true; if (f.fill) lot.forEach((q, i) => { const m = q.m ??= matrix(q, c.lay); for (const o of p.meshes) o.instanceMatrix.array.set(m, i * 16); }); else p.set(lot); for (const o of p.meshes) { o.count = lot.length; o.instanceMatrix.needsUpdate = true; } };
-        for (const o of p.meshes) if (o.casts) L.push({ o, n: corners(o) * lot.length, ready() { lay(); return true; } }); }
+      if (f.o.shadow === false) continue; const S = f.size ??= size(f.a); if (level && S.high < .45) continue; const [x, z, r] = v.round(S.high), who = f.grid.near(x, z, r).filter(q => !q.gone && v.holds(q.x, H(q.x, q.z) + (q.y || 0), q.z, S.rad, S.high * (Array.isArray(q.scale) ? q.scale[1] : 1))); if (!who.length) continue;
+      if (!level && f === this.props.dockBikes && f.b) {
+        const near = [], far = [];
+        for (const q of who) (v.nearHome(q.x, q.z, 2 * f.o.near) ? near : far).push(q);
+        this.streetCrowd(f.a, near, level, L, K);
+        this.streetCrowd(f.b, far, level, L, K);
+      } else this.streetCrowd(level && f.b || f.a, who, level, L, K, f.fill);
     }
+  }
+  streetCrowd(c, who, level, L, K, fill) {
+    if (!who.length) return;
+    const some = c.meshes.some(m => m.castShadow); K.add(c.meshes[0].id); for (const q of who) K.at(q);
+    for (let i = 0; i < who.length; i += MANY) { const lot = who.slice(i, i + MANY), p = this.pool(level, c, i / MANY, () => { const p = new Crowd(NOWHERE, c.c, MANY); p.meshes.forEach((m, j) => { const o = c.meshes[j]; m.material = o.material; m.customDepthMaterial = o.customDepthMaterial; m.tinted = false; m.casts = some ? o.castShadow : m.castShadow; }); return p; }); let laid = false;
+      const lay = () => { if (laid) return; laid = true; if (fill) lot.forEach((q, i) => { const m = q.m ??= matrix(q, c.lay); for (const o of p.meshes) o.instanceMatrix.array.set(m, i * 16); }); else p.set(lot); for (const o of p.meshes) { o.count = lot.length; o.instanceMatrix.needsUpdate = true; } };
+      for (const o of p.meshes) if (o.casts) L.push({ o, n: corners(o) * lot.length, ready() { lay(); return true; } }); }
   }
   clutter(v, level, L, K) {
     const C = this.props.clutter, m = level ? C.b : C.a; if (!m) return; const [x, z, r] = v.round(3), who = C.grid.near(x, z, r).filter(q => !q.gone && !q.K.place.flat && v.holds(q.x, H(q.x, q.z) + (q.y || 0), q.z, 1, 3)); if (!who.length) return; const c = v.at; for (const q of who) q.d = Math.hypot(q.x - c.x, q.z - c.z); who.sort((a, b) => a.d - b.d); for (const q of who) K.at(q);

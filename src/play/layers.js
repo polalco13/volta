@@ -1,5 +1,3 @@
-// The small places on the big map: heritage, public art, drinking water, bicycle racks, terraces, kiosks and street bins. They are thousands, so they keep out of the list of signs
-// (src/play/blips.js) that the mini map goes through on every frame, and show only from close by.
 import { ICONS } from './blips.js';
 import { SANS } from '../type.js';
 import { Grid } from '../streets.js';
@@ -13,11 +11,36 @@ export class Layers {
     const put = (kind, b) => { (this.grids[kind] ??= new Grid(256)).add(b, b.x, b.z, b.x, b.z); this.count[kind] = (this.count[kind] || 0) + 1; }, [named, flat] = await Promise.all([sites(), fetch('./data/map-places.json').then(r => r.json())]);
     for (const s of named) { const kind = 'MF'.includes(s.level) ? 'monument' : 'heritage'; put(kind, { id: s.id, x: s.x, z: s.z, kind, icon: kind, label: s.name, least: { A: .4, B: 1, E: 1.4, C: 1.8 }[s.level], note: standing(s), data: { text: maker(s) } }); }
     for (const kind in flat) for (let i = 0, L = flat[kind]; i < L.length; i += 3) { const [label, text] = SAID[kind](L[i + 2]); put(kind, { id: kind + i, x: L[i], z: L[i + 1], kind, icon: kind, label, data: { text } }); }
+    this.terraces = flat.terrace || [];
+    this.tables = 0;
+    for (let i = 2; i < this.terraces.length; i += 3) this.tables += this.terraces[i];
     this.map.legend(); this.map.dirty = true;
   }
   /** Its switches under those of the signs. */
   legend(root, svg) {
-    const S = this.map.gps.saved; for (const k in KINDS) { if (!this.count[k]) continue; const b = document.createElement('button'), say = () => b.setAttribute('aria-pressed', S.layers[k]); b.innerHTML = `${svg(k)}<span>${ICONS[k].name}</span><i>${this.count[k]}</i>`; say(); b.onclick = () => { S.layers[k] = !S.layers[k]; this.map.gps.save(); say(); this.map.dirty = true; }; root.append(b); }
+    const S = this.map.gps.saved;
+    for (const k in KINDS) {
+      if (!this.count[k]) continue;
+      const b = document.createElement('button'), say = () => b.setAttribute('aria-pressed', S.layers[k]);
+      const count = k === 'terrace' ? `${this.count[k].toLocaleString('en')} · ${this.tables.toLocaleString('en')} tables` : this.count[k];
+      b.innerHTML = `${svg(k)}<span>${ICONS[k].name}</span><i>${count}</i>`;
+      say(); b.onclick = () => { S.layers[k] = !S.layers[k]; this.map.gps.save(); say(); this.map.dirty = true; }; root.append(b);
+    }
+  }
+  /** Projects each licence into canvas pixels below the zoom for selectable terrace signs. */
+  drawTerraceOverview(g, X, Y, d, night) {
+    const { k, gps } = this.map, places = this.terraces;
+    if (!places || !gps.saved.layers.terrace || k >= KINDS.terrace[0]) return;
+    const { width, height } = g.canvas, r = Math.min(3.5, 1 + 3 * k) * d;
+    g.fillStyle = night ? '#ffc06c' : ICONS.terrace.c;
+    g.beginPath();
+    for (let i = 0; i < places.length; i += 3) {
+      const x = X(places[i]), y = Y(places[i + 1]);
+      if (x < -r || x > width + r || y < -r || y > height + r) continue;
+      g.moveTo(x + r, y);
+      g.arc(x, y, r, 0, 2 * Math.PI);
+    }
+    g.fill();
   }
   /** Draws what is in the picture, w x h points of d device pixels. taken: places of the signs already drawn, [sign, x, y]; those keep their room. */
   draw(g, w, h, d, night, taken) {

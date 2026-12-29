@@ -16,8 +16,9 @@ export class Seen {
       w.onerror = () => this.stop();
       w.postMessage({ land: grid() });
     } catch { this.stop(); return; }
-    const shadows = renderer.shadowMap, draw = shadows.render; shadows.render = (...a) => { const now = this.now; this.now = false; try { return draw.apply(shadows, a); } finally { this.now = now; } };
-    scene.onBeforeRender = (r, s, eye) => { this.now = this.on && (eye === camera ? this.look() : eye === this.twin && this.again()); }; scene.onAfterRender = () => { this.now = false; }; screen.ask = (o, view) => this.passes(o, view);
+    const shadows = renderer.shadowMap, draw = shadows.render; shadows.render = (...a) => { const { now, main } = this; this.now = this.main = false; try { return draw.apply(shadows, a); } finally { this.now = now; this.main = main; } };
+    scene.onBeforeRender = (r, s, eye) => { this.main = this.on && eye === camera; this.now = this.main ? this.look() : this.on && eye === this.twin && this.again(); };
+    scene.onAfterRender = () => { this.now = this.main = false; }; screen.ask = (o, view) => this.passes(o, view);
   }
 
   stop() { this.on = this.now = false; this.worker?.terminate(); this.worker = null; screen.ask = null; }
@@ -75,7 +76,7 @@ export class Seen {
 
   /** For the test of what is in the picture (land.js): false hides, true shows, undefined leaves it to the usual test. */
   passes(o, view) {
-    if (o.crowd) return !this.now || !o.shade && this.crowd(o.crowd, view);
+    if (o.crowd) return this.now || this.main && o.crowd.placed ? !o.shade && this.crowd(o.crowd, view) : true;
     if (o.seenId === undefined && (o.userData.fixed || o.geometry?.userData.fixed || o.geometry?.fixedSpots && o.userData.n)) this.know(o);
     if (this.now && o.seenId >= 0 && o.seenId < this.answer.sight.length && !(this.answer.sight[o.seenId] & this.view)) return false;
     return undefined;
@@ -83,7 +84,30 @@ export class Seen {
   /** Many copies of one thing that come and go: they are drawn if one of them can be seen. */
   crowd(c, view) {
     if (c.seenAt === this.frame) return c.seenNow; c.seenAt = this.frame; const L = c.items, own = c.m?.instanceMatrix.array, n = own ? c.n : Math.min(L.length, c.max), size = c.size ??= sizeOf(c), at = BALL.center;
+    if (this.main && c.placed) return c.seenNow = this.placed(c, view);
     for (let i = 0; i < n; i++) { let wide; if (own) { const o = i * 16; at.set(own[o + 12], own[o + 13], own[o + 14]); wide = Math.max(Math.hypot(own[o], own[o + 2]), own[o + 5]); } else { const q = L[i]; at.set(q.x, q.y ?? 0, q.z); wide = largest(q); } at.y += H(at.x, at.z); BALL.radius = size * wide; if (view.intersectsSphere(BALL) && this.open(at, BALL.radius)) return c.seenNow = true; } return c.seenNow = false;
+  }
+  placed(c, view) {
+    const front = this.front ??= [], back = this.back ??= [];
+    front.length = back.length = 0;
+    let open = false, changed = false;
+    for (const q of c.placed) {
+      const at = BALL.center.set(q.x, H(q.x, q.z) + (q.y ?? 0), q.z);
+      const radius = c.size * largest(q); BALL.radius = radius + 1;
+      if (!view.intersectsSphere(BALL)) { back.push(q); continue; }
+      if (c.items[front.length] !== q) changed = true;
+      front.push(q);
+      BALL.radius = radius;
+      if (!open && view.intersectsSphere(BALL) && (!this.now || this.open(at, radius))) open = true;
+    }
+    if (!open) return false;
+    if (c.shown === undefined) for (const m of c.meshes) {
+      m.onBeforeRender = () => { if (this.main && c.seenAt === this.frame) m.count = c.shown; };
+      m.onAfterRender = () => { m.count = c.items.length; };
+    }
+    c.shown = front.length;
+    if (changed) { c.items = front.concat(back); c.pose(c.time, true); }
+    return true;
   }
   /** Can something of this size at this place be seen? */
   open({ x, y, z }, r) {
@@ -106,4 +130,4 @@ function boxOf(o, k, lift) {
 const numbers = L => L.map(o => o.seenId).filter(id => id >= 0);
 const largest = q => { const s = q.scale; return s === undefined ? 1 : typeof s === 'number' ? s : Math.max(...s); };
 /** How far any part of a model reaches from the point it stands on. */
-function sizeOf(c) { let r = 0; c.root?.updateMatrixWorld(true); const from = c.root && new THREE.Vector3().setFromMatrixPosition(c.root.matrixWorld); for (const m of c.meshes) { const g = m.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); r = Math.max(r, g.boundingSphere.center.length() + g.boundingSphere.radius + (m.joint ? AT.setFromMatrixPosition(m.joint.matrixWorld).distanceTo(from) : 0)); } return r * 1.2 + .5; }
+export function sizeOf(c) { let r = 0; c.root?.updateMatrixWorld(true); const from = c.root && new THREE.Vector3().setFromMatrixPosition(c.root.matrixWorld); for (const m of c.meshes) { const g = m.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); r = Math.max(r, g.boundingSphere.center.length() + g.boundingSphere.radius + (m.joint ? AT.setFromMatrixPosition(m.joint.matrixWorld).distanceTo(from) : 0)); } return r * 1.2 + .5; }

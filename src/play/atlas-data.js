@@ -1,6 +1,6 @@
 const unknown = ['#c5c8c9', 'No record'];
 const buildings = [unknown, ['#efaf47', 'Homes'], ['#53c7cc', 'Homes with shops'], ['#4b79d0', 'Offices'], ['#984786', 'Retail'], ['#bd6b47', 'Industry'], ['#2b956c', 'Public services'], ['#a7b649', 'Agriculture']];
-const trees = [['#257c58', 'Plane'], ['#f5893b', 'Hackberry'], ['#9562ca', 'Pagoda tree'], ['#128cb3', 'Tipuana'], ['#d04570', 'Chinaberry'], ['#96b83b', 'Other species']];
+const trees = [['#257c58', 'Plane'], ['#f5893b', 'Hackberry'], ['#9562ca', 'Pagoda tree'], ['#128cb3', 'Tipuana'], ['#d04570', 'Chinaberry'], ['#4831bc', 'Jacaranda'], ['#96b83b', 'Other species']];
 const hours = [['#494475', 'Under 3 h'], ['#707db0', '3–6 h'], ['#f0ca80', '6–9 h'], ['#ffab3f', '9–12 h'], ['#ffdf40', '12 h or more']];
 const sound = [['#d4ccea', 'Below 50 dB'], ['#b2a1dd', '50–55'], ['#8c71c7', '55–60'], ['#704299', '60–65'], ['#b32c88', '65–70'], ['#601353', '70 dB or more']];
 const flood = [['#073d78', 'River · 10 years'], ['#167ebe', 'River · 100 years'], ['#75b8ed', 'River · 500 years'], ['#066d70', 'Sea · 100 years'], ['#16cdbe', 'Sea · 500 years']];
@@ -39,7 +39,7 @@ async function read(base, file) {
 
 export function treeClass(name) {
   const genus = name.split(' ')[0];
-  return ({ Platanus: 0, Celtis: 1, Styphnolobium: 2, Tipuana: 3, Melia: 4 })[genus] ?? 5;
+  return ({ Platanus: 0, Celtis: 1, Styphnolobium: 2, Tipuana: 3, Melia: 4, Jacaranda: 5 })[genus] ?? trees.length - 1;
 }
 
 function walking(data, filter) {

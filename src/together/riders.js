@@ -104,7 +104,8 @@ export class Riders {
     } finally { this.loading = false; }
   }
   step(all, dt) {
-    const { camera } = this.G, list = this.visible;
+    const { camera, finish } = this.G, list = this.visible;
+    const detailLimit = finish.level === 0 ? 1 : FULL;
     const old = this.map.length;
     list.length = this.street.length = this.map.length = 0;
     for (const sample of all) {
@@ -135,7 +136,7 @@ export class Riders {
         const key = packLook(r.looks);
         if (key !== r.key) { r.key = key; r.look = lookOf(r.looks); }
       }
-      r.want = r.way !== 'wing' && r.d < (r.near ? 19 : 16) && n++ < FULL;
+      r.want = r.way !== 'wing' && r.d < (r.near ? 19 : 16) && n++ < detailLimit;
     }
     for (const r of this.active) {
       const gone = !list.includes(r) || r.way === 'wing' || r.near.look !== r.look;
@@ -145,7 +146,7 @@ export class Riders {
     }
     this.items.length = 0;
     for (const r of list) {
-      if (r.want && !r.near && !this.loading && this.active.size < FULL && !(r.retry > r.time)) this.load(r);
+      if (r.want && !r.near && !this.loading && this.active.size < detailLimit && !(r.retry > r.time)) this.load(r);
       r.detail = r.near ? Math.max(0, Math.min(1, r.detail + (r.want ? dt : -dt) * 4)) : 0;
       r.far = r.detail < 1;
       r.fly = r.way === 'wing' ? 1 : 0;

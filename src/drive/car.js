@@ -89,5 +89,6 @@ export async function equip(look, G, prepare) {
   };
   look.root.remove(look.model); look.root.add(m); look.model = m; look.shell = J.body; look.shaft = null; look.fit(m);
   if (look.lamp) J.body.add(look.lamp, look.lamp.target);
+  materials.wear(look.colour, look.racePaint);
   look.own = { step, around, materials, mirrors, J, S, doors };
 }

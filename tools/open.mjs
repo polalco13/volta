@@ -8,6 +8,8 @@ export const publicPortraits = new Map([
   ['salgueda', { company: 'melso', name: 'Albert Salgueda' }],
   ['alberto', { company: 'didit', name: 'Alberto Rosas' }],
   ['alejandro', { company: 'didit', name: 'Alejandro Rosas' }],
+  ['bernat', { company: 'itnig', name: 'Bernat Farrero' }],
+  ['jordi', { company: 'itnig', name: 'Jordi Romero' }],
 ]);
 const publicInterviewer = (company, p) => {
   const portrait = publicPortraits.get(p.person);
@@ -37,12 +39,12 @@ export async function veil(script) {
   return copy;
 }
 export async function privateNames() {
-  const names = new Set();
+  const names = new Set(), published = new Set([...publicPortraits.values()].map(p => p.name));
   for (const f of fs.readdirSync(SCRIPTS).filter(f => f.endsWith('.js'))) {
     const s = (await load(path.join(SCRIPTS, f))).default;
     if (s.company === 'example') continue;
     for (const p of [...Object.values(s.people || {}), ...Object.values(s.dream?.people || {})]) {
-      if (!p.invented && !publicInterviewer(s.company, p)) names.add(p.name);
+      if (!p.invented && !published.has(p.name)) names.add(p.name);
     }
   }
   return names;

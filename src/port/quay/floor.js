@@ -131,10 +131,10 @@ export class Floor {
       height = streets.height.bind(streets);
     streets.surface = (x, z) => (this.at(x, z) === null ? surface(x, z) : 1);
     streets.height = (x, z) => this.at(x, z) ?? height(x, z);
-    streets.wall = (a, b, c, d, loose) => {
+    streets.wall = (a, b, c, d, ...options) => {
       const doors = this.doors(a, b, c, d);
-      if (!doors) return wall(a, b, c, d, loose);
-      for (const piece of outside(a, b, c, d, doors)) wall(...piece, loose);
+      if (!doors) return wall(a, b, c, d, ...options);
+      for (const piece of outside(a, b, c, d, doors)) wall(...piece, ...options);
     };
     this.wall = wall;
     this.reopen(streets);

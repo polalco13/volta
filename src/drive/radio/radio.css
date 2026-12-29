@@ -2,7 +2,7 @@
   --gold: #ffb62e;
   --milk: #f3ecd4;
   --edge: 20px;
-  --above: 124px;
+  --above: 72px;
   --below: 330px;
   position: absolute;
   top: var(--above);
@@ -71,7 +71,6 @@
 .fm-list b { min-width: 36px; text-align: right; color: var(--gold); font-weight: 600 }
 .fm-list span { flex: 1; overflow-wrap: anywhere }
 .fm-list small { max-width: 42%; font-size: 12px; color: #bac4d1; text-align: right }
-@media (min-width: 1900px) { .car-radio { --above: 72px } }
 @media (max-width: 760px), (max-height: 560px) { .car-radio { --below: 232px } }
 @media (max-width: 640px) {
   .car-radio { --above: 104px; --edge: 12px }

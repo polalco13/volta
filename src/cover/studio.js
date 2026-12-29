@@ -5,6 +5,13 @@ import { joints, loadCar } from '../drive/car-mesh.js';
 import { DOORS, Doors } from '../drive/doors.js';
 import { TESLAS } from '../drive/teslas.js';
 import { finishes } from './finish.js';
+import { mine } from '../hire/brands.js';
+import { model } from '../world.js';
+import { single } from '../kit.js';
+import { Hero } from '../hero.js';
+import { fabric } from '../hero/skin.js';
+import { solve, walk } from '../hero/acts.js';
+import { lookOf, me } from '../together/me.js';
 
 function shadow({ data, nx, nz, x, z }, hubs) {
   const pixels = new Uint8Array(4 * nx * nz);
@@ -53,6 +60,159 @@ function assemble(files, materials, eye) {
       floor.material.dispose();
     },
   };
+}
+
+async function previewBike(id) {
+  const bike = await model(id, 0, false);
+  if (!bike?.list) throw new Error(`Could not load ${id}`);
+  const root = single(bike);
+  for (const mesh of root.meshes) {
+    const { map, side, color, vertexColors, transparent, opacity, alphaTest, polygonOffset, polygonOffsetFactor, polygonOffsetUnits } = mesh.material;
+    mesh.material = new THREE.MeshStandardMaterial({ map, side, color, vertexColors, transparent, opacity, alphaTest, polygonOffset, polygonOffsetFactor, polygonOffsetUnits });
+    aloof(mesh.material);
+  }
+  return { root, dispose() { root.removeFromParent(); for (const mesh of root.meshes) mesh.material.dispose(); } };
+}
+
+function backdrop() {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 256;
+  const ctx = canvas.getContext('2d'), glow = ctx.createRadialGradient(128, 234, 0, 128, 234, 270);
+  glow.addColorStop(0, '#9baec4');
+  glow.addColorStop(.48, '#4b617c');
+  glow.addColorStop(1, '#1c2b43');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, 256, 256);
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  return map;
+}
+
+async function previewCharacter() {
+  const hero = await new Hero(null, lookOf(me), fabric()).load();
+  const pose = walk(0, () => [0, 0, 0], .52, { face: { smile: .4 } });
+  let disposed = false;
+  return {
+    root: hero.root,
+    async dress() {
+      await hero.become(lookOf(me));
+      if (disposed) return;
+      hero.root.traverse(o => { if (o.material && !o.material.landKind) aloof(o.material); });
+      solve(hero.body, pose);
+    },
+    dispose() {
+      disposed = true;
+      hero.coming = null;
+      hero.root.removeFromParent();
+      hero.face.dispose();
+      for (const mesh of Object.values(hero.L).flat()) mesh.geometry.dispose();
+      hero.hat.geometry.dispose();
+      hero.helm.shell.dispose();
+      hero.hat.material.dispose();
+      const body = hero.fabric.body;
+      body.map.dispose(); body.normalMap.dispose(); body.dispose(); hero.skel.dispose();
+    },
+  };
+}
+
+export function miniature(cover) {
+  const stage = cover.querySelector('.loadout .miniature'), dialog = cover.querySelector('.setup');
+  if (!stage || cover.querySelector('.loadout').inert) return;
+  const portrait = dialog.querySelector('.miniature'), canvas = stage.querySelector('canvas');
+  const context = canvas.getContext('webgl2', { alpha: false, antialias: true });
+  if (!context) { stage.hidden = portrait.hidden = true; return; }
+  const renderer = new THREE.WebGLRenderer({ canvas, context });
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(26, 1, .05, 32);
+  scene.background = backdrop();
+  const controls = new OrbitControls(camera, canvas), finish = finishes();
+  controls.enablePan = controls.enableZoom = false;
+  controls.minPolarAngle = Math.PI * .34;
+  controls.maxPolarAngle = Math.PI * .49;
+  controls.rotateSpeed = .45;
+  const light = new THREE.DirectionalLight(0xfff6e8, 2.4);
+  light.position.set(-3, 5, -2);
+  scene.add(light, new THREE.HemisphereLight(0xffffff, 0xd4e1ff, 1.8));
+  let subject, selected, request = 0;
+  const draw = () => { if (subject) renderer.render(scene, camera); };
+  const fit = () => {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+    renderer.setDrawingBufferSize(w, h, Math.min(2, Math.max(1.5, devicePixelRatio)));
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    draw();
+  };
+  const select = async () => {
+    const character = dialog.open, car = !character && cover.querySelector('input[value=car]').checked;
+    const id = character ? 'character' : car ? self.FLOOR.carModel : mine().bike;
+    const parent = character ? portrait : stage, hint = parent.querySelector('span');
+    if (car) finish.paint(self.FLOOR.carColour);
+    if (selected === id && (!character || !subject)) return draw();
+    const version = ++request;
+    try {
+      if (selected !== id) {
+        selected = id;
+        subject?.dispose();
+        subject = null;
+        canvas.style.visibility = 'hidden';
+        if (canvas.parentNode !== parent) parent.prepend(canvas);
+        hint.textContent = 'Loading preview…';
+        const spec = TESLAS[id];
+        const next = character ? await previewCharacter() : car ? assemble(await loadCar(id, true), finish.materials, new THREE.Vector3(...spec.eye)) : await previewBike(id);
+        if (version !== request) { next.dispose(); return; }
+        subject = next;
+        scene.add(subject.root);
+        if (character) {
+          controls.target.set(0, .87, 0);
+          camera.position.set(-1.35, 1.15, -4.25);
+        } else {
+          controls.target.set(0, car ? spec.eye[1] * .65 : .58, 0);
+          camera.position.set(-1, .23, car ? -.72 : -.36).setLength(car ? spec.spec.hl * 2.85 : 3.1).add(controls.target);
+        }
+        const name = character ? 'Your character' : car ? spec.name : mine().name + ' bike';
+        canvas.setAttribute('aria-label', `${name}. Drag or use the arrow keys to rotate.`);
+      }
+      if (character) await subject.dress();
+      if (version !== request) return;
+      controls.update();
+      fit();
+      canvas.style.visibility = '';
+      hint.textContent = 'Drag to rotate';
+    } catch (error) {
+      if (version !== request) return;
+      selected = null;
+      hint.textContent = 'Preview unavailable';
+      console.warn(error);
+    }
+  };
+  canvas.onkeydown = event => {
+    if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    event.preventDefault();
+    controls.rotateLeft(event.key === 'ArrowLeft' ? .3 : -.3);
+  };
+  controls.addEventListener('change', draw);
+  const resize = new ResizeObserver(fit);
+  resize.observe(canvas);
+  const loadout = cover.querySelector('.loadout');
+  loadout.addEventListener('change', select);
+  dialog.addEventListener('toggle', select);
+  addEventListener('me', select);
+  addEventListener('brand', select);
+  select();
+  return { dispose() {
+    request++;
+    loadout.removeEventListener('change', select);
+    dialog.removeEventListener('toggle', select);
+    removeEventListener('me', select);
+    removeEventListener('brand', select);
+    resize.disconnect();
+    canvas.onkeydown = null;
+    controls.dispose();
+    subject?.dispose();
+    scene.background.dispose();
+    finish.dispose();
+    renderer.dispose();
+  } };
 }
 
 export function showroom(stage) {

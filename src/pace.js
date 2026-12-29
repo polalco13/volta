@@ -1,13 +1,42 @@
-// How fast this computer draws, and what to do about it. Graphics go down a step within seconds, from the opening flight on, and once back up if it was only the start that was busy.
-const SLOW = 24, FAST = 18, DIRE = 45; // milliseconds a frame: below 42 frames a second is too slow; steady 55 and more is room to spare. While streets are being built only a dire middle counts: that work ends, and a change of quality is seen
+const WINDOW_MS = 1500, LATE_MS = 25, SLOW_MS = 24, FAST_MS = 18, DIRE_MS = 45;
+
+/** Hardware hints can lower the starting level, never raise it. Missing hints leave the decision to ride frames. */
+export function startingQuality(previous, { hardwareConcurrency, deviceMemory }, maxTextureSize, mediumPixels) {
+  const limited = hardwareConcurrency <= 4 || deviceMemory <= 4 || maxTextureSize <= 8192;
+  // Auto cannot measure a ride until the opening flight ends. Use a smaller first picture on busy displays.
+  const heavyOpening = !previous && hardwareConcurrency <= 8 && mediumPixels >= 1920 * 1080;
+  return previous === 'low' || limited || heavyOpening ? 'low' : 'medium';
+}
+
 export class Pace {
-  constructor() { this.top = 2; this.reset(30); this.tried = this.stay = false; }
-  reset(skip = 12) { this.L = []; this.sum = 0; this.good = 0; this.skip = skip; }
-  /** One frame took ms. level: 0 low, 1 medium, 2 high. calm: nothing is being prepared in the background. built: the streets round about stand. Answers -1, 0 or 1: the step to take. */
-  frame(ms, level, calm, built = true) {
-    if (this.skip > 0) { this.skip--; return 0; } this.L.push(ms); if ((this.sum += ms) < 1500 || this.L.length < 12) return 0;
-    const L = this.L.sort((a, b) => a - b), mid = L[L.length >> 1], most = L[Math.floor(L.length * .9)], good = this.good; this.reset(0);
-    if (mid > (built ? SLOW : DIRE)) { if (this.tried) this.stay = true; if (level < 1) return 0; this.reset(); return -1; } // the middle frame, so that a few long ones do not count
-    if (calm && !this.stay && !this.tried && level < this.top && most < FAST) { this.good = good + 1; if (this.good >= 5) { this.tried = true; this.reset(); return 1; } } return 0;
+  constructor() { this.wait = 0; this.retry = 15000; this.reset(); }
+  clearWindow() { this.elapsed = this.frames = this.late = this.busy = 0; }
+  reset() { this.clearWindow(); this.skip = 12; this.slow = this.fast = 0; }
+
+  /** One visible ride frame. Returns a step between Low (0) and High (2). Busy frames count, but need longer to justify a drop. */
+  frame(ms, level, calm) {
+    if (this.skip) { this.skip--; return 0; }
+    this.frames++;
+    this.elapsed += ms;
+    if (ms > LATE_MS) this.late++;
+    if (!calm) this.busy++;
+    if (this.elapsed < WINDOW_MS || this.frames < 12) return 0;
+
+    const mean = this.elapsed / this.frames, late = this.late / this.frames, busy = this.busy > this.frames / 4;
+    this.wait = Math.max(0, this.wait - this.elapsed);
+    this.clearWindow();
+    this.slow = mean > SLOW_MS || late >= .25 ? this.slow + 1 : 0;
+    this.fast = !busy && mean < FAST_MS && late < .05 ? this.fast + 1 : 0;
+    if (level > 0 && (mean > DIRE_MS || this.slow >= (busy ? 4 : 2))) {
+      this.wait = this.retry;
+      this.retry = Math.min(120000, this.retry * 2);
+      this.reset();
+      return -1;
+    }
+    if (level < 2 && !this.wait && this.fast >= 5) {
+      this.reset();
+      return 1;
+    }
+    return 0;
   }
 }

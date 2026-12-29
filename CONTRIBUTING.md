@@ -14,6 +14,16 @@ Pull requests are welcome.
 - For gameplay changes, run `node tools/test.mjs <suite>` in Chrome with a graphics card. Run it without a suite to list the choices.
 - For art changes, run `node tools/art/check.mjs`. For [visitor counter](docs/COUNTER.md) changes, run `node --test tools/counter.test.mjs`.
 
+## Measure driving performance
+
+On Windows or macOS, run `npm run build` then `npm run preview -- --host 127.0.0.1 --port 4514 --strictPort`. In a second terminal:
+
+```sh
+node tools/drive/speed.mjs http://127.0.0.1:4514/ diagonal 201 time --quality high
+```
+
+This runs at 1280 × 720 in installed Chrome. Use `--browser msedge` for installed Edge, `--quality low|auto|high` (default `high`) and a different `--out` folder to keep each `run.json`. Check `renderer` and `backend` before comparing runs. Software rendering is rejected. `fps` counts game frames, `p95` is the 95th percentile of frame intervals in ms, and `over60Pct` is the percentage over 60 ms.
+
 ## Build another square of the city
 
 The game ends at the city's edge. Walk over it, and a card offers a prompt for a coding agent, made for that very place: which square, which data, which tools in which order. [docs/EXPAND.md](docs/EXPAND.md) says the same for people. One square of about a kilometre is one pull request; say what you compared with photographs and what is still weak.

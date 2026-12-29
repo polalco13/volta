@@ -80,6 +80,8 @@ Dates and facts in the texts come from the [heritage map of the Diputació de Ba
 
 Tricks (`SETS`, `GAPS`, `RUNS`), dares (`DARES`) and beasts are in that file too; errands (`JOBS`), races, road checks (`TRAPS`), hideouts and the words of the radio are in `src/cities/vilafranca-places.js`, and the pigeon's dares in `src/vila/pigeon-dares.js`. A race may ask for `night: true`: it brings the night and gives the hour back at the end. Look at a new race with `node tools/drive/race.mjs <address> <id>` and keep it well inside `outline.json`: near the line the game says that the town ends, and the race never starts.
 
+The season of the races (`SEASON` in `vilafranca-places.js`) says where each of the seven rivals is at home and which race one has to win besides. The lines of the police radio in `RADIO` take the place of recorded ones that speak of Barcelona, and have no voice: `mute`. The cover shows the pictures listed in `tools/city-page.mjs` in place of Barcelona's film.
+
 A room behind a door extends `Room` in `src/vila/room.js`: it gives the door, builds itself with the kit of the stations (`src/transit/kit`), and says who stands in it.
 
 ## Landmarks and the modernista route
@@ -99,6 +101,10 @@ Sources do not agree on some years: Casa Estadella is Santiago Güell 1905 in th
 1. Look at the Cadastre's photograph of each house (`RecuperarFotoFachadaGet?ReferenciaCatastral=` and the 14 letters). Keep the pictures out of the repository.
 2. Write one line for each house in `cities/vilafranca/fronts/read-<street>.jsonl`. The letters are explained at the top of `tools/fronts.mjs`.
 3. `CITY=vilafranca node tools/fronts.mjs cities/vilafranca/fronts raw/cadastre_bu_08306.zip work/v/world` finds the houses on the map and writes `fronts.json`; `src/facade/styles/vf_read.js` draws them.
+
+## Bringing in what is new in the original
+
+`git fetch upstream && git merge upstream/main` on a branch of its own. Lines here are long, so git sees conflicts where there are none: cut both sides at `;`, `,` and brackets, merge the pieces with `git merge-file`, and join them again. `src/models/index.js` is written by `node tools/catalogue.mjs`. Then look for what is new and only for Barcelona (shops, rooms, stadiums, films) and put it behind `BCN`.
 
 ## Still missing
 

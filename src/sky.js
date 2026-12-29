@@ -58,8 +58,19 @@ export class Sky {
   setReach(h) { if (h === this.half) return; this.half = h; const c = this.sun.shadow.camera; c.left = c.bottom = -h; c.right = c.top = h; c.updateProjectionMatrix(); }
   /** Makes the town's light map, empty; the cells fill it. what: { cells, houses, world }, whose shadows are kept; without them only the far ones are (the film). */
   raise(props, streets, cells, what) { this.town = new Town(this.r, props, streets, cells.all); this.far = new Kept(this.r, this.scene, this.sun, what && new Casters({ scene: this.scene, cells, props, ...what }), new Walls(this.town).sc, !what); this.kept = what && this.far; this.town.sun(this.dir, true); this.halo = new Set(); const s = this.halos([]); s.visible = false; this.scene.add(s); /* so that its shader is made while loading */ }
-  *add(c) { c.group.userData.still = true; yield* this.town.add(c); if (!c.K.lamp.length) return; c.halo = c.put(this.halos(c.K.lamp)); c.halo.visible = U.uNight.value > .5; this.halo.add(c.halo); }
-  *remove(c) { yield* this.town.remove(c); this.halo.delete(c.halo); c.halo = null; }
+  *add(c) {
+    c.group.userData.still = true; yield* this.town.add(c); if (!c.K.lamp.length) return;
+    c.halo = c.put(this.halos(c.K.lamp)); c.halo.visible = U.uNight.value > .5; this.halo.add(c.halo);
+    c.extinguish = lamp => {
+      const i = c.K.lamp.indexOf(lamp);
+      if (i >= 0) {
+        const positions = c.halo.geometry.attributes.a;
+        positions.setY(i, -10000); positions.needsUpdate = true;
+      }
+      if (!this.town.todo.includes(c)) this.town.todo.push(c);
+    };
+  }
+  *remove(c) { yield* this.town.remove(c); this.halo.delete(c.halo); c.halo = c.extinguish = null; }
   shown(c) { this.town.shown(c); if (c.halo) c.halo.visible = U.uNight.value > .5; }
   /** The light of TIMES[key] with this much rain, at once. */
   set(key, wet = this.wetTo) {

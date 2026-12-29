@@ -28,7 +28,7 @@ One table for the whole game. The menu (Esc, Keys) shows `PAGES` of `src/play/ke
 | P H | camera, hide the display | the same | | |
 | Esc | menu | menu | leave | close |
 
-Enter skips the current lesson in all four modes. The Skip × button does the same.
+Enter skips the current lesson in all four modes. The Skip button does the same. A small row at the bottom shows the main keys for the current mode.
 
 In the car (`src/drive/index.js`, docs/DRIVE.md): W go, S brake and at a stop backwards, A D steer, Space handbrake, Shift boost, C slow motion, V cycle through chase, driver’s seat, bonnet and wheel views, Q look behind, B horn, F flash the headlamps, J self-drive to the map goal or take over, Y open or close the radio, [ and ] tune the previous and next stations, U show the doors while stopped in or standing beside your own car (1–4 toggle front left, front right, rear left and rear right), E stop and get out, R back to the street, Enter at a golden ring or beside a rival at a red light: race, X gives the race up, N out again, Z on foot, Tab the pigeon. M, T, P, H, G and Esc as always. N on the bike or on foot calls the car; as the pigeon it is a dare.
 
@@ -41,11 +41,14 @@ On foot beside a car that is not one's own, E steals it (`src/drive/steal.js`). 
 | top right | time of day: Now, Morning, Midday, Golden hour, Night | T or Ride → Time of day |
 | top right | weather: Dry, Rain | Ride → Weather |
 | top right | graphics quality: Auto, Low, Medium, High, Ultra | Ride → Graphics |
+| top right | menu and settings | Esc |
 | bottom right | bike, walk, pigeon, car; as the pigeon also "Bike, come here" | Z, Tab, N |
 | bottom right, above the bike | the mask: thief mode on and off (on the bike only) | |
-| bottom right | city map, camera, menu and settings | M, P, Esc |
+| bottom left | click the small map to open the city map | M |
 
-The game remembers your time, weather and graphics choices. Auto adjusts the detail as you ride. The selector still shows Auto. Down in the metro the top right is empty, because there is no sky; map, camera, menu, a docked bike, interviews and the edge of the map hide what they do not need.
+The game remembers your time, weather and graphics choices. Auto starts at Medium, or Low if the browser reports limited hardware or the last ride needed Low. Without a saved Auto result, it also starts at Low if the browser reports up to eight logical cores and the Medium picture would have at least as many pixels as 1920 × 1080. It lowers detail when frames often run late and raises it after a smooth stretch. The selector still shows Auto. Auto goes up to High. Choose Ultra yourself for full resolution.
+
+In the metro, only the menu and settings button stays at the top right. The map, camera, menu, a docked bike, interviews and the edge of the map hide what they do not need.
 
 Who listens: `src/main.js` (CODE, TAP), `src/play/keys.js` (HOLDS, TAPS, gamepad), `src/play/ask.js` (digits, only while a question is open; it stops them there), `src/play/bigmap.js` (G always, the rest while open), `src/play/interview/ui.js` (first in line while an interview runs; `door.js` stops everything it does not use). `src/play/walk.js` (Z, C, Tab and Enter on foot, the mouse, seats). What stations, trains and buses know of keys stands in `foot.more`. E on foot is dealt out by `key()` in `src/play/foot.js`, in the order of the table. E on the bike asks `src/play/snatch.js` first, then foot.js.
 

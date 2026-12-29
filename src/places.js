@@ -7,6 +7,7 @@ export const STARTS = !BCN ? town.STARTS : [
   ['Sant Antoni', 41.37907, 2.16263, 315], ['Poble-sec', 41.37503, 2.169, 271], ['Columbus', 41.37666, 2.17865, 31], ['Port Olímpic', 41.38697, 2.19746, 315], ['Universitat', 41.38636, 2.16418, 45], ['Rambla de Catalunya', 41.39158, 2.1626, 134], ['Via Laietana', 41.38473, 2.17772, 134], ['Montjuïc', 41.37235, 2.17245, 272], ['Casa Vicens', 41.40351, 2.15099, 240],
 ];
 export const SIGHTS = !BCN ? town.SIGHTS : [
+  ['Camp Nou · Penalties', 41.37953, 2.12374, 65, 'Walk up to the stadium and press E to take five penalties against the FC Barcelona keeper.'],
   ['Llac de la Ciutadella', 41.38844, 2.18643, 42, 'Walk to the wooden jetty on the west bank. Press E to take a rowing boat.'],
   ['Zoo Barcelona', 41.38632, 2.18717, 40, 'Walk through the park gate. Press E at an enclosure for a closer look.'],
   ['Sagrada Família', 41.40345, 2.17433, 110, 'Begun in 1882. Gaudí gave it 43 years, and is buried in the crypt.'], ['Arc de Triomf', 41.39105, 2.18065, 60, 'The gate of the Universal Exhibition of 1888. It honours visitors, not a battle.'], ['Cascade of the Ciutadella', 41.39008, 2.18653, 105, 'Josep Fontserè designed it. One of his helpers was a student called Antoni Gaudí.'], ['Castell dels Tres Dragons', 41.38811, 2.18332, 60, 'Domènech i Montaner built it as the café-restaurant of the exhibition of 1888.'],

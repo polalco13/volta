@@ -15,48 +15,23 @@ function round(name, list, now, pick) {
   const mark = () => all.forEach((b, i) => { const on = list[i][0] === now(); b.setAttribute('aria-checked', on); b.tabIndex = on || !list.some(q => q[0] === now()) && !i ? 0 : -1; });
   box.onkeydown = e => { const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!step) return; e.preventDefault(); e.stopPropagation(); const i = (all.indexOf(document.activeElement) + step + all.length) % all.length; all[i].focus(); pick(list[i][0]); }; mark(); return { box, mark };
 }
-export function carChooser(foot) {
-  const ids = Object.keys(TESLAS), label = id => id === 'cyberbeast' ? 'Cyberbeast' : id.toUpperCase();
-  const row = make('div', 'paintwork off'), paint = make('div', 'paints'), name = make('span'), stage = make('section', 'studio');
-  const message = make('div', 'notice'), status = make('span'), retry = make('button', 'pill', 'Retry');
-  let colour = DEFAULT_PAINT, model = '3', load, studio, shown = false, request = 0;
+export function carChooser() {
+  const ids = Object.keys(TESLAS), label = id => id === 'cyberbeast' ? 'Cyberbeast' : 'Model ' + id.toUpperCase();
+  const row = make('div', 'paintwork'), paint = make('div', 'paints'), name = make('span');
+  let colour = DEFAULT_PAINT, model = '3';
   if (!new URLSearchParams(location.search).has('film')) try {
     const id = localStorage.getItem('volta-car-model'), saved = localStorage.getItem('volta-car-colour');
     if (ids.includes(id)) model = id;
     const i = COLOURS.findIndex(c => c.name === saved);
     if (i >= 0) colour = i;
   } catch {}
-  const display = async () => {
-    if (!shown) return;
-    const ticket = ++request;
-    status.textContent = 'Loading preview…';
-    retry.hidden = true;
-    message.hidden = false;
-    stage.classList.add('loading');
-    if (!load) return;
-    try {
-      if (!studio) {
-        const { showroom } = await load();
-        if (ticket !== request) return;
-        studio = showroom(stage);
-      }
-      const files = await studio.load(model);
-      if (ticket !== request) return;
-      const steel = !files[0].meshes.some(m => m.name === 'paint');
-      paint.classList.toggle('steel', steel);
-      name.textContent = steel ? 'Stainless steel' : COLOURS[colour].name;
-      studio.show(model, files);
-      studio.paint(colour);
-      stage.classList.remove('loading');
-      message.hidden = true;
-    } catch (e) {
-      if (ticket !== request) return;
-      console.warn('Car preview:', e);
-      status.textContent = 'Preview unavailable';
-      retry.hidden = false;
-    }
+  const display = () => {
+    const steel = model === 'cyberbeast';
+    paint.classList.toggle('steel', steel);
+    name.textContent = steel ? 'Stainless steel' : COLOURS[colour].name;
+    row.dispatchEvent(new Event('change', { bubbles: true }));
   };
-  const models = round('Tesla model', ids.map(id => [id, id === 'cyberbeast' ? label(id) : 'Model ' + label(id), '']), () => model, id => {
+  const models = round('Tesla model', ids.map(id => [id, label(id), '']), () => model, id => {
     if (model === id) return;
     model = id;
     models.mark();
@@ -67,35 +42,14 @@ export function carChooser(foot) {
   ids.forEach((id, i) => { models.box.children[i].textContent = label(id); });
   const swatches = round('Tesla colour', COLOURS.map((c, i) => [i, c.name, '--c:' + c.swatch]), () => colour, i => {
     colour = i;
-    name.textContent = COLOURS[i].name;
     swatches.mark();
-    studio?.paint(i);
+    display();
     try { localStorage.setItem('volta-car-colour', name.textContent); } catch {}
   });
-  name.textContent = COLOURS[colour].name;
+  display();
   paint.append(swatches.box, name);
   row.append(models.box, paint);
-  status.setAttribute('role', 'status');
-  retry.onclick = display;
-  message.append(status, retry);
-  stage.append(message);
-  stage.setAttribute('aria-label', 'Tesla preview');
-  foot.before(stage);
-  return {
-    row,
-    get model() { return model; },
-    get colour() { return colour; },
-    preview(fn) { load = fn; display(); },
-    show(on) {
-      if (shown === on) return;
-      shown = on;
-      row.classList.toggle('off', !on);
-      foot.parentNode.classList.toggle('driving', on);
-      if (on) display();
-      else { request++; studio?.hide(); }
-    },
-    release() { request++; studio?.dispose(); studio = null; stage.replaceChildren(); stage.remove(); },
-  };
+  return { row, get model() { return model; }, get colour() { return colour; } };
 }
 
 /** The name, to be typed over. What may not be shown gives way to a made-up one. */
@@ -130,14 +84,24 @@ export function choices() {
 }
 export const randomButton = () => { const b = make('button', 'pill', `${DICE}<span>Random</span>`); b.type = 'button'; b.onclick = shuffle; return b; };
 
-/** On the cover: a small picture of oneself with the name and two buttons; the choices open over the menu and close with a press outside. host: the column of the cover; foot: its last line, where the button to begin appears. free() resolves at once if nobody is choosing or typing; if somebody is, the game waits from then on until the button is pressed, so that they can take their time. verb(text): what the button says. */
-export function coverChooser(host, before, line) {
-  const who = make('div', 'who'), face = make('button', 'face'), name = nameField(), side = make('div', 'side'), change_ = make('button', 'pill', '<span>Change</span>'), sheet = make('div', 'sheet'), all = choices(), done = make('button', 'pill go', '<span>Done</span>'), foot = make('div', 'ends'), begin = make('button', 'pill go', '<span></span>'); let go = null, say = '';
-  face.type = change_.type = done.type = begin.type = 'button'; line.append(begin); face.setAttribute('aria-label', 'Choose who you are'); sheet.setAttribute('role', 'group'); sheet.setAttribute('aria-label', 'Who you are'); const top = make('div', 'pills'); top.append(randomButton(), change_); side.append(name.box, top); who.append(face, side); foot.append(randomButton(), done); sheet.append(all.box, foot); host.insertBefore(who, before); host.append(sheet);
-  const words = () => { done.firstChild.textContent = go && !host.classList.contains('driving') ? say : 'Done'; begin.firstChild.textContent = say; }, start = () => { open(false); go?.(); };
-  const open = on => { host.classList.toggle('choosing', on); face.setAttribute('aria-expanded', on); change_.setAttribute('aria-expanded', on); if (on) setTimeout(() => all.box.querySelector('[aria-checked=true]')?.focus({ preventScroll: true }), 50); else if (host.contains(document.activeElement)) { setTimeout(() => (go ? begin : change_).focus({ preventScroll: true }), 50); } };
-  const mark = () => { face.style.cssText = portrait(me.person); name.mark(); all.mark(); }; mark(); addEventListener('me', mark); face.onclick = change_.onclick = () => open(!host.classList.contains('choosing')); done.onclick = () => go && !host.classList.contains('driving') ? start() : open(false); begin.onclick = start; name.box.addEventListener('keydown', e => { if (e.key === 'Enter' && go) begin.focus({ preventScroll: true }); }); host.addEventListener('keydown', e => { if (e.key === 'Escape' && host.classList.contains('choosing')) open(false); });
-  document.addEventListener('pointerdown', e => { if (host.classList.contains('choosing') && !sheet.contains(e.target) && !who.contains(e.target)) open(false); });
-  const busy = () => host.classList.contains('choosing') || document.activeElement === name.box || !!before.querySelector('input[value="car"]:checked');
-  return { get busy() { return busy(); }, verb(text) { say = text; words(); }, free: () => busy() ? new Promise(f => { go = f; host.classList.add('ready'); words(); }) : Promise.resolve() };
+export function coverChooser(cover, bikes, car) {
+  const dialog = cover.querySelector('.setup'), menu = cover.querySelector('.menu'), done = dialog.querySelector('.done');
+  const customize = cover.querySelector('.customize'), face = customize.querySelector('.face');
+  const profile = make('div', 'profile'), name = nameField(), all = choices();
+  profile.append(name.box, randomButton());
+  cover.querySelector('.loadout').append(bikes, car.row);
+  done.before(profile, all.box);
+  const mark = () => { face.style.cssText = portrait(me.person); name.mark(); all.mark(); };
+  const show = () => {
+    const way = menu.querySelector('input:checked');
+    bikes.hidden = way.value !== 'bike';
+    car.row.hidden = way.value !== 'car';
+  };
+  mark();
+  show();
+  addEventListener('me', mark);
+  for (const option of menu.querySelectorAll('input')) option.onchange = show;
+  customize.onclick = () => dialog.showModal();
+  done.onclick = () => dialog.close();
+  return () => removeEventListener('me', mark);
 }

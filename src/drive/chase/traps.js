@@ -5,7 +5,7 @@ import { boxes } from './block.js';
 import { isReady } from '../../outline.js';
 import { lies } from '../../land.js';
 
-const SEEN = 300, FORGET = 420, SPEED = 5, LIES = 75, CRUSH = 3.2, HEAVY = 30, G = 9.81, LANE = 1.9, TRIP = .9, ROOM = 9, ALONG = 80;
+const SEEN = 300, FORGET = 420, SPEED = 5, LIES = 75, CRUSH = 3.2, FALL = 3.6, HEAVY = 30, G = 9.81, LANE = 1.9, TRIP = .9, ROOM = 9, ALONG = 80;
 const rnd = (a, b) => hash(a * 31 + 7, b * 17 + 3), mid = (a, b) => (hash(a * 13 + 1, b * 29 + 5) - .5) * 2;
 
 /**
@@ -35,6 +35,55 @@ const KINDS = {
 /** Half sizes of a piece that lies in the way of cars: [along x, up, along z]. */
 const SOLID = { plank: [1.15, .05, .6], pipe: [2.7, .47, .47], barrel: [.6, .5, .5], pastry: [2.4, 2.4, .5], net: null, bag: [.3, .3, .3], pole: null, rail: null, brace: null, post: null, mast: [.1, 2.1, .1], board: [1.8, .5, .06] };
 
+function tripTime(p, body) {
+  const x = body.x - p.x, z = body.z - p.z, deep = x * p.nx + z * p.nz, along = z * p.nx - x * p.nz, [l, d] = KINDS[p.kind].feet;
+  const reach = Math.abs(body.fx * p.nx + body.fz * p.nz) * body.hl + Math.abs(body.fz * p.nx - body.fx * p.nz) * body.hw;
+  let enter = 0, leave = Infinity;
+  const cross = (at, v, lo, hi) => {
+    if (!v) return at > lo && at < hi;
+    const a = (lo - at) / v, b = (hi - at) / v;
+    enter = Math.max(enter, Math.min(a, b)); leave = Math.min(leave, Math.max(a, b)); return enter < leave;
+  };
+  return cross(along, body.vz * p.nx - body.vx * p.nz, -l - 1, l + 1) && cross(deep, body.vx * p.nx + body.vz * p.nz, -d - LANE - reach, d + TRIP + reach) ? enter : Infinity;
+}
+
+const radius = q => q.wheel ? 4.2 : 2.6;
+const floor = q => q.wheel || q.rolls || .06;
+const direction = (p, by) => Math.sign(by.vz * p.nx - by.vx * p.nz) || 1;
+function release(p, q) {
+  const f = KINDS[p.kind].fall(q, q.i);
+  q.v = new THREE.Vector3(...f.v); q.w = new THREE.Vector3(...f.spin); q.wait = f.wait; q.rolls = f.rolls; q.wheel = f.wheel;
+}
+function advance(p, q, run, age, dt) {
+  q.v.y -= G * dt; q.p.addScaledVector(q.v, dt);
+  if (q.p.z > p.wide - 1.2 && q.v.z > 0) q.v.z *= -.2;
+  const low = floor(q); if (q.p.y >= low) return false;
+  q.p.y = low; const bounce = q.v.y < -3; q.v.y = bounce ? q.v.y * -.22 : 0;
+  if (q.wheel) {
+    if (!q.on && q.p.z > p.wide * .22) { q.on = true; q.v.set(run * 11, 0, 0); }
+    q.v.z *= Math.exp(-dt * (q.on ? 6 : .4)); q.v.x *= Math.exp(-dt * .34);
+    if (age > 3.9) q.tip = Math.min(1.35, (q.tip || 0) + dt * 2.2);
+  } else if (q.rolls) {
+    q.v.z *= Math.exp(-dt * .5); q.v.x *= Math.exp(-dt * 1.5); q.w.x = q.v.z / q.rolls; q.w.y *= Math.exp(-dt * 2);
+  } else { q.v.multiplyScalar(Math.exp(-dt * 7)); q.w.multiplyScalar(Math.exp(-dt * 7)); }
+  return bounce;
+}
+const settled = (q, age) => q.p.y <= floor(q) + .02 && q.v.lengthSq() < .02 && age > 2.2 && !(q.wheel && (q.tip || 0) < 1.3);
+
+function fallZone(p, parts, run) {
+  const samples = [], dt = 1 / 24;
+  for (const part of parts) {
+    const q = { ...part, p: part.p.clone() }; release(p, q);
+    for (let age = dt; age < FALL; age += dt) {
+      if (age < q.wait) continue;
+      advance(p, q, run, age, dt); if (settled(q, age)) break;
+      if (q.p.y > CRUSH || !SOLID[q.shape] && q.v.y >= -2) continue;
+      samples.push(age, q.p.x, q.p.z, radius(q) ** 2);
+    }
+  }
+  return new Float32Array(samples);
+}
+
 /** The traps of the city: built when the player comes near, sprung once, swept up later. */
 export class Traps {
   /** places: [{ id, kind, x, z, name, side }]. */
@@ -51,7 +100,24 @@ export class Traps {
     for (const q of S.parking?.stood?.near(p.x, p.z, l + ROOM + 3) || []) { const dx = q.x - p.x, dz = q.z - p.z; if (Math.abs(dx * p.nz - dz * p.nx) < l + ROOM && Math.abs(dx * p.nx + dz * p.nz) < 3) S.parking.take(q); } p.moved?.();
   }
   /** The one a car at body goes through now. */
-  hit(body) { if (body.speed < SPEED) return null; for (const [p, t] of this.live) { if (t.sprung || !t.home.visible) continue; const x = body.x - p.x, z = body.z - p.z, deep = x * p.nx + z * p.nz, along = z * p.nx - x * p.nz, [l, d] = KINDS[p.kind].feet, reach = Math.abs(body.fx * p.nx + body.fz * p.nz) * body.hl + Math.abs(body.fz * p.nx - body.fx * p.nz) * body.hw; if (Math.abs(along) < l + 1 && deep - reach < d + TRIP && deep + reach > -d - LANE) return p; } return null; }
+  hit(body) { if (body.speed < SPEED) return null; for (const [p, t] of this.live) if (!t.sprung && t.home.visible && tripTime(p, body) === 0) return p; return null; }
+  forecast(p, body, units) {
+    const t = this.live.get(p), delay = tripTime(p, body);
+    if (body.speed < SPEED || delay > 4) return 0;
+    const run = direction(p, body);
+    if (!t.zone || p.kind === 'ensaimada' && run !== t.zoneRun) { t.zone = fallZone(p, t.parts, run); t.zoneRun = run; }
+    const a = t.zone; let count = 0;
+    for (const u of units) {
+      if (u.dead) continue;
+      const b = u.body, x = b.x + b.vx * delay - p.x, z = b.z + b.vz * delay - p.z;
+      const along = x * p.nz - z * p.nx, deep = x * p.nx + z * p.nz, vx = b.vx * p.nz - b.vz * p.nx, vz = b.vx * p.nx + b.vz * p.nz;
+      for (let i = 0; i < a.length; i += 4) {
+        const dx = along + vx * a[i] - a[i + 1], dz = deep + vz * a[i] - a[i + 2];
+        if (dx * dx + dz * dz <= a[i + 3]) { count++; break; }
+      }
+    }
+    return count;
+  }
   /** A red triangle over each trap that is still up, while somebody can use it. */
   point(on, t) { const L = on ? [...this.live].filter(([, q]) => !q.sprung) : []; if (!this.arrows) { if (!L.length) return; const s = new THREE.Shape([[0, -.62], [.62, .46], [-.62, .46]].map(q => new THREE.Vector2(...q))), g = new THREE.ExtrudeGeometry(s, { depth: .12, bevelEnabled: false }).translate(0, 0, -.06), m = lies(new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, .012, .006), fog: false })); m.name = 'trap arrow'; this.arrows = new THREE.InstancedMesh(g, m, 11); this.arrows.frustumCulled = false; this.arrows.castShadow = false; this.scene.add(this.arrows); } const M = new THREE.Matrix4(), Y = new THREE.Vector3(0, 1, 0), Q = new THREE.Quaternion().setFromAxisAngle(Y, t * 2.2), one = new THREE.Vector3(1.25, 1.25, 1.25); L.forEach(([p], i) => this.arrows.setMatrixAt(i, M.compose(new THREE.Vector3(p.x + p.nx * 1.1, 4.7 + Math.sin(t * 3.4) * .25, p.z + p.nz * 1.1), Q, one))); this.arrows.count = L.length; this.arrows.visible = L.length > 0; this.arrows.instanceMatrix.needsUpdate = true; }
 
@@ -70,7 +136,7 @@ export class Traps {
 
   /** Down it comes. by: the body that went through it. */
   spring(p, by) {
-    const t = this.live.get(p); if (!t || t.sprung) return; t.sprung = 1; t.t = 0; t.by = by; this.used.set(p.id, 0); const K = KINDS[p.kind]; for (const q of t.parts) { const f = K.fall(q, q.i); q.v = new THREE.Vector3(...f.v); q.w = new THREE.Vector3(...f.spin); q.wait = f.wait; q.rolls = f.rolls; q.wheel = f.wheel; } /* against the way of the car: towards those who come after it */ t.run = Math.sign(-(by.vx * p.nz - by.vz * p.nx)) || 1;
+    const t = this.live.get(p); if (!t || t.sprung) return; t.sprung = 1; t.t = 0; t.by = by; this.used.set(p.id, 0); for (const q of t.parts) release(p, q); t.run = direction(p, by); t.zone = null;
     this.sound.one('crash', .8, { rate: .55, send: .5 }); this.sound.one('knock', .7, { rate: .5, send: .4 }); for (const a of [.25, .5, .8, 1.15]) this.sound.one(a > .6 ? 'crash' : 'knock', .45, { rate: .5 + a * .3, at: a, send: .5 });
     const { people } = this.traffic; for (const q of people.p) { const x = q.x - p.x, z = q.z - p.z, l = Math.hypot(x, z); if (l < 15 && !q.sit) this.street.bodies.start(q, 1, [-z / (l || 1), x / (l || 1)]); }
   }
@@ -81,16 +147,14 @@ export class Traps {
   }
   drop(p, t) { this.live.delete(p); this.scene.remove(t.home); for (const { o } of t.meshes) o.dispose(); this.obstacles.heap = this.obstacles.heap.filter(q => !t.heaps.includes(q)); }
   move(p, t, dt, tell, own) {
-    const Q = new THREE.Quaternion(), A = new THREE.Vector3(), W = [], floor = q => q.wheel ? q.wheel : q.rolls || .06;
+    const Q = new THREE.Quaternion(), A = new THREE.Vector3(), W = [];
     for (const q of t.parts) {
-      if (q.done) { if (SOLID[q.shape]) W.push(q); continue; } if (t.t < q.wait) continue; q.v.y -= G * dt; q.p.addScaledVector(q.v, dt); const low = floor(q), deep = q.p.z > p.wide - 1.2; if (deep && q.v.z > 0) q.v.z *= -.2;
-      if (q.p.y < low) { q.p.y = low; if (q.v.y < -3) { q.v.y *= -.22; this.puff(p, q); } else q.v.y = 0;
-        if (q.wheel) { if (!q.on && q.p.z > p.wide * .22) { q.on = true; q.v.set(t.run * 11, 0, 0); } q.v.z *= Math.exp(-dt * (q.on ? 6 : .4)); q.v.x *= Math.exp(-dt * .34); if (t.t > 3.9) q.tip = Math.min(1.35, (q.tip || 0) + dt * 2.2); } else if (q.rolls) { q.v.z *= Math.exp(-dt * .5); q.v.x *= Math.exp(-dt * 1.5); q.w.x = q.v.z / q.rolls; q.w.y *= Math.exp(-dt * 2); } else { q.v.multiplyScalar(Math.exp(-dt * 7)); q.w.multiplyScalar(Math.exp(-dt * 7)); }
-      }
+      if (q.done) { if (SOLID[q.shape]) W.push(q); continue; } if (t.t < q.wait) continue;
+      const low = floor(q); if (advance(p, q, t.run, t.t, dt)) this.puff(p, q);
       if (q.wheel) { q.roll = (q.roll || 0) - (q.on ? q.v.x * dt / q.wheel : 0); const turn = Math.max(0, 1 - t.t / .55); q.q.setFromEuler(new THREE.Euler(q.tip || 0, turn * turn * Math.PI / 2, q.roll, 'YXZ')); if (q.tip) q.p.y = Math.max(.55, q.wheel * Math.cos(q.tip)); } else { const l = q.w.length(); if (l > .01) q.q.premultiply(Q.setFromAxisAngle(A.copy(q.w).divideScalar(l), l * dt)); if (!q.rolls && q.p.y <= low + .01) { A.set(0, 1, 0).applyQuaternion(q.q); const long = q.shape === 'pole' || q.shape === 'brace' || q.shape === 'mast' || q.shape === 'post'; if (long && Math.abs(A.y) > .05 || !long && Math.abs(A.y) < .95) { const to = long ? new THREE.Vector3(A.x, 0, A.z).normalize() : new THREE.Vector3(0, Math.sign(A.y) || 1, 0); if (to.lengthSq() > .5) q.q.premultiply(Q.setFromUnitVectors(A, to).slerp(new THREE.Quaternion(), 1 - Math.min(1, dt * 9))); } } }
-      if (q.p.y <= low + .02 && q.v.lengthSq() < .02 && t.t > 2.2 && !(q.wheel && (q.tip || 0) < 1.3)) q.done = true; if (SOLID[q.shape] || q.v.y < -2) W.push(q);
+      if (settled(q, t.t)) q.done = true; if (SOLID[q.shape] || q.v.y < -2) W.push(q);
     }
-    this.place(t); if (t.t < 3.6) this.crush(p, t, W, tell, own); if (!t.lies && t.t > 3) { t.lies = true; this.lay(p, t); }
+    this.place(t); if (t.t < FALL) this.crush(p, t, W, tell, own); if (!t.lies && t.t > 3) { t.lies = true; this.lay(p, t); }
   }
   /** From the frame of a trap to the street. */
   world(p, x, z) { return [p.x + p.nx * z + p.nz * x, p.z + p.nz * z - p.nx * x]; }
@@ -98,7 +162,7 @@ export class Traps {
   /** Whatever has wheels and is under a piece on its way down is finished, but for the car that brought it down. */
   crush(p, t, W, tell, own) {
     const T = this.traffic, all = [...T.police.map(v => v.loose), ...T.loose.map(v => v.loose), ...T.v.filter(v => T.types[v.t].L < 7)];
-    for (const c of all) { if (c === own || t.hits.has(c) || Math.abs(c.x - p.x) > 45 || Math.abs(c.z - p.z) > 45) continue; for (const q of W) { if (q.done || q.p.y > CRUSH) continue; const [x, z] = this.world(p, q.p.x, q.p.z), r = q.wheel ? 4.2 : 2.6; if (Math.hypot(c.x - x, c.z - z) > r) continue; t.hits.add(c); let b = c; if (!c.mass) b = this.obstacles.loosen(c); hurt(b, 9, x, z); if (b.police) { b.damage.wear = 1; b.damage.dents.fill(.7); b.damage.feel(b); } b.vx *= .3; b.vz *= .3; if (q.wheel) { b.vx += p.nz * t.run * 5; b.vz -= p.nx * t.run * 5; b.spin += (Math.random() - .5) * 3; } tell('crushed', p, b); break; } }
+    for (const c of all) { if (c === own || t.hits.has(c) || Math.abs(c.x - p.x) > 45 || Math.abs(c.z - p.z) > 45) continue; for (const q of W) { if (q.done || q.p.y > CRUSH) continue; const [x, z] = this.world(p, q.p.x, q.p.z), r = radius(q); if (Math.hypot(c.x - x, c.z - z) > r) continue; t.hits.add(c); let b = c; if (!c.mass) b = this.obstacles.loosen(c); hurt(b, 9, x, z); if (b.police) { b.damage.wear = 1; b.damage.dents.fill(.7); b.damage.feel(b); } b.vx *= .3; b.vz *= .3; if (q.wheel) { b.vx += p.nz * t.run * 5; b.vz -= p.nx * t.run * 5; b.spin += (Math.random() - .5) * 3; } tell('crushed', p, b); break; } }
   }
   /** What lies there now is in the way, for everybody. */
   lay(p, t) { for (const q of t.parts) { const s = SOLID[q.shape]; if (!s || q.shape === 'plank' && q.i % 4 || q.shape === 'bag') continue; const A = new THREE.Vector3(1, 0, 0).applyQuaternion(q.q), l = Math.hypot(A.x, A.z) || 1, ax = A.x / l, az = A.z / l, [x, z] = this.world(p, q.p.x, q.p.z); if (q.p.z < .8 && !q.wheel) continue; t.heaps.push({ x, z, fx: p.nx * az + p.nz * ax, fz: p.nz * az - p.nx * ax, hl: q.wheel ? 2.3 : s[0], hw: q.wheel ? 2.1 : s[2] * .8, mass: HEAVY }); } this.obstacles.heap.push(...t.heaps); }

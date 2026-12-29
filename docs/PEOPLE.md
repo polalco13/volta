@@ -48,6 +48,10 @@ Run `python3 tools/people/packs.py` from the project root first. It checks the s
 
 `mhclo.mjs` fits each imported garment from its MakeHuman vertex map, transfers skin weights, and samples the original material’s diffuse map. `patterns.mjs` defines reusable cuts for tops and bottoms. The names after the slash select shape, hem and sleeve length for a top, or leg shape, rise and extra length (crop for trousers) for a bottom. `collection.mjs` selects cuts and imported garments by name; it does not combine them at random. The cast supplies hair, accessories and occupational equipment. Cloth is fitted against the refined skin and the layers below it. The baker adds bindings, surface detail and prints before making the distance levels.
 
+On Auto and Low, the street crowd loads colour and relief at 512 × 512 instead of 1024 × 1024. This saves 536 MiB across the two 67-layer textures with mipmaps. The size is set at startup so new outfits always fit the same layers. To see the full detail, select Medium or higher and reload.
+
+![Street crowd on Auto at Plaça de Catalunya](street-crowd-auto.webp)
+
 The default outfit stays at `public/data/people/<id>.json`. Each alternative has its own mesh and texture maps in `public/data/people/outfits/<id>-<1..4>.json`. The street and beach crowds request nearby outfits first and reuse space for 32 and 20 alternatives respectively. The default outfit works while another is loading or if a download fails. The album and films can still load a single body without the other outfits.
 
 `node tools/people/build.mjs $(find tools/people/cast -name '*.mjs' ! -name 'film-*' -exec basename {} .mjs \;)` rebuilds the street and beach crowds. The [beach](BEACHES.md) needs the CC0 skin pictures too. See [Rosie](HERO.md) for the rider.

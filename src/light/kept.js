@@ -23,6 +23,7 @@ class View {
     this.cx = Math.round(p.dot(this.r) / dot) * dot; this.cy = Math.round(p.dot(this.u) / dot) * dot; this.cz = Math.round(p.dot(dir) / 16) * 16; this.at = new THREE.Vector3().addScaledVector(this.r, this.cx).addScaledVector(this.u, this.cy).addScaledVector(dir, this.cz);
     this.home = [Math.round(x / HOME) * HOME, Math.round(z / HOME) * HOME]; const l = Math.hypot(dir.x, dir.z) || 1; this.hx = dir.x / l; this.hz = dir.z / l; this.up = dir.y; this.flat = l;
   }
+  nearHome(x, z, margin) { return Math.max(Math.abs(x - this.home[0]), Math.abs(z - this.home[1])) < HOME / 2 + margin; }
   /** How far a place is from the middle, as a share of half the width: 1 is the rim. */
   off(x, y, z) { const { at: c, r, u } = this, a = x - c.x, b = y - c.y, d = z - c.z; return Math.max(Math.abs(a * r.x + b * r.y + d * r.z), Math.abs(a * u.x + b * u.y + d * u.z), Math.hypot(a, b, d) * .75) / this.half; }
   /** Where to look for things up to `high` metres tall that may throw their shadow into it: a circle [x, z, radius]. */

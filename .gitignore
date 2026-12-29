@@ -11,6 +11,7 @@ venv/
 # only used when filming; large and rebuilt by tools
 *.film
 *.mp4
+!public/cover/reel.mp4
 *.wav
 __pycache__/
 deploy/.sent

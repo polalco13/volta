@@ -22,6 +22,7 @@ Each browser draws its own city, traffic, pedestrians, light and weather. Player
 - **Patches.** The city is cut into squares of 768 m, each with a room of at most 30. A full room opens a second one, up to twelve. Riders join the next patch within 150 m of an edge and leave it at 200 m. This keeps nearby riders in view across an edge, but riders in separate rooms of the same patch may not see each other.
 - The version 2 greeting sends the face, helmet and three style and colour pairs in 23 bits, encoded as four Base64 characters. The room validates the code and only resends it when a rider joins or changes their look or name.
 - **Packets.** One rider is 18 bytes, ten times a second while something changes, every two seconds while all stands still. The room gathers and sends one packet to all, ten times a second and only if there is news. Thirty riders are 5.6 KB a second for each.
+- **Empty rooms.** A player keeps the connection open but sends no position or police updates to a room with no other players. Each room is independent, even at a patch boundary. A new arrival triggers a fresh position on the next update, even from a stationary player. The server also drops movement batches with no other recipient.
 - **Behind.** Others are shown about .15 s behind the news, up to .7 s on a bad net. Without news they ride on in the direction they had for 1.6 s, then fade; who stands still fades after 7 s.
 - **Heights** are those of the flat town, as everywhere in the game: the receiver's own ground lifts them.
 - **Alone.** The game asks for a room only if the page says there are some (`<meta name="rooms">`, put in by `deploy/stamp.mjs`). If nobody answers it asks again ever more seldom, 11 times in ten minutes. Nothing is ever shown about it.
@@ -46,9 +47,11 @@ Bikes look for a gap within 60 m on the nearest street and up to two neighbourin
 
 ## The other riders
 
-A host without rooms makes no new asset requests. On a host with rooms the first other rider triggers the renderer import and the shared low-detail meshes and colour sheet. The four nearest people within 16 m get their own detailed face, outfit and moving bike. A rider keeps that place until 19 m unless somebody gets at least 75 cm closer. A quarter-second dissolve covers the change while the poses match. Each rider has independent colour, helmet and wind uniforms.
+A host without rooms makes no new asset requests. On a host with rooms the first other rider triggers the renderer import and the shared low-detail meshes and colour sheet. On Low graphics, only the nearest person within 16 m gets a detailed face, outfit and moving bike. Other graphics levels allow the four nearest people. Auto uses the current graphics level. A rider keeps that place until 19 m unless somebody gets at least 75 cm closer. A quarter-second dissolve covers the change while the poses match. Each rider has independent colour, helmet and wind uniforms.
 
 The closest 30 people within 160 m share a skinned mesh in `src/together/distant.js`. Its joint matrices also move the wheels, handlebars and pedals. The main view draws just the low-detail riders and those changing detail. The moving shadow pass draws the whole group with this one mesh. Nothing in the group is marked fixed. Shared pedal cycles cover straight riding. Other poses use the same solvers and recorded gait as the player. The existing packet gives a jump flag and stride phase, so the receiver estimates the time in the air. A trick signal has no subtype and shows a raised hand.
+
+The pause menu drops to about four frames a second once the scene and controls settle, even with other players in view. The room connections stay open.
 
 Names face the camera up to 40 m, fade at the edge and yield to nearer names where they overlap. Teal dots on both maps show the other people in the street and in flight. Going indoors or below ground takes a rider out of view. Cars predict crossings and leave a gap. Walkers step aside. When another browser has a clear lane where this one has a stopped car, only the local picture bends around it. Traffic is still local and riders never push one another.
 

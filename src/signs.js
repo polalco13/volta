@@ -19,7 +19,15 @@ export class Signs extends Still {
   /** Signs with one place and one direction share a post, from the top down. */
   *add(c) {
     const k = c.key, a = this.cells.get(k); if (!a) return; const [cx, cz] = k.split('_').map(Number), C = this.cell, at = new Map(); let o = null; for (let i = 0; i < a.length; i += 4) { const f = this.face[a[i + 3]], x = cx * C + a[i] / 10, z = cz * C + a[i + 1] / 10, id = a[i] + ',' + a[i + 1]; if (!f) continue; if (!at.has(id)) { at.set(id, o = { x, y: KERB, z, yaw: a[i + 2] % 360 * Math.PI / 180, lamp: a[i + 2] >= 360, looks: new Map(), id: k + '.' + at.size, state: {} }); } o = at.get(id); if (!o.looks.has(a[i + 2])) o.looks.set(a[i + 2], []); o.looks.get(a[i + 2]).push(f); }
-    for (const o of at.values()) { let top = 0; o.faces = []; for (const [w, L] of o.looks) { const h = L.reduce((t, f) => t + f.h + GAP, 0), yaw = w % 360 * Math.PI / 180, d = w >= 360 ? LAMP : BEFORE; let y = KERB + CLEAR + h; top = Math.max(top, h); for (const f of L) { o.faces.push([f.i, matrix({ x: o.x + Math.sin(yaw) * d, y, z: o.z - Math.cos(yaw) * d, yaw })]); y -= f.h + GAP; } } o.looks = null; o.scale = [1, o.lamp ? .001 : (CLEAR + top + .03) / 2.95, 1]; if (!o.lamp) this.s.post(o.x, o.z, .07); } c.signs = [...at.values()]; this.join(c.signs); yield;
+    for (const o of at.values()) { let top = 0; o.faces = []; for (const [w, L] of o.looks) { const h = L.reduce((t, f) => t + f.h + GAP, 0), yaw = w % 360 * Math.PI / 180, d = w >= 360 ? LAMP : BEFORE; let y = KERB + CLEAR + h; top = Math.max(top, h); for (const f of L) { o.faces.push([f.i, matrix({ x: o.x + Math.sin(yaw) * d, y, z: o.z - Math.cos(yaw) * d, yaw })]); y -= f.h + GAP; } } o.looks = null; o.scale = [1, o.lamp ? .001 : (CLEAR + top + .03) / 2.95, 1];
+      const prop = { item: o, fleet: this };
+      if (!o.lamp) this.s.post(o.x, o.z, .07, prop);
+      else {
+        const lamp = c.K.lamp.find(p => Math.abs(p.x - o.x) <= .051 && Math.abs(p.z - o.z) <= .051);
+        if (lamp) lamp.sign = prop;
+      }
+    }
+    c.signs = [...at.values()]; this.join(c.signs); yield;
   }
   *remove(c) { if (c.signs) this.leave(c.signs); c.signs = null; }
   place(x, z, high) {

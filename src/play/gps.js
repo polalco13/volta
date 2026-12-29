@@ -110,5 +110,11 @@ export class Gps {
   arrive(G) { this.drop(); if (G.kind === 'stage') return emit('arrived', { name: G.name, kind: G.kind, id: G.id }); /* only a stage of a journey: src/play/trip.js goes on from there */ this.ui?.toast?.(G.name, 'You are there.', '', 2600); [659, 880, 1319].forEach((f, i) => this.sound?.ping?.(f, .5, .06, 'triangle', i * .1)); emit('arrived', { name: G.name, kind: G.kind, id: G.id }); }
 }
 /** What the search knows beside streets and shops. */
-function* known(blips) { for (const b of blips.all.values()) if (['sight', 'house', 'dock', 'company', 'police', 'metro', 'fgc', 'bus', 'dispatch'].includes(b.kind)) yield { id: b.id, name: b.label, x: b.x, z: b.z, kind: b.kind, note: b.lines ? b.note : b.data?.industry ? [].concat(b.data.industry).join(', ') : '' }; const had = new Set([...blips.all.values()].map(b => plain(b.label || ''))); for (const m of landmarks()) if (!had.has(plain(m.meta.name))) { const [x, z] = project(...m.meta.at); yield { id: 'l' + m.meta.id, name: m.meta.name, x, z, kind: 'sight', note: '' }; } /* great buildings without a sign of their own */ }
+function* known(blips) {
+  for (const b of blips.all.values()) {
+    if (!['sight', 'house', 'dock', 'company', 'police', 'metro', 'fgc', 'bus', 'dispatch', 'door'].includes(b.kind)) continue;
+    const note = b.lines ? b.note : b.data?.industry ? [].concat(b.data.industry).join(', ') : '';
+    for (const name of [b.label, ...(b.data?.search ?? [])]) yield { id:b.id, name, x:b.x, z:b.z, kind:b.kind, note };
+  }
+  const had = new Set([...blips.all.values()].map(b => plain(b.label || ''))); for (const m of landmarks()) if (!had.has(plain(m.meta.name))) { const [x, z] = project(...m.meta.at); yield { id: 'l' + m.meta.id, name: m.meta.name, x, z, kind: 'sight', note: '' }; } /* great buildings without a sign of their own */ }
 

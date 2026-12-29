@@ -2,6 +2,8 @@
 
 Everything is in `src/play/`. `src/main.js` makes one `Play` (index.js), calls `before()` ahead of the bike, `step(dt, clock)` after it and `frame(dt, seen)` once a picture. `tricks.js` wraps `bike.update`, `bike.camera`, `bike.place`, `feel.frame` and `traffic.hit`, and hands the ride back whenever both wheels are down.
 
+![The first bike lesson and the mission list after a bunny hop. The diamond marks the tracked mission. More bars mean a harder mission.](mission-tracker.webp)
+
 | File | What |
 |---|---|
 | `tricks.js` | The bike on one wheel, in the air, on an edge, on its side. One method for each: ground, air, wheelie, stoppie, grind, castell, down |
@@ -11,8 +13,8 @@ Everything is in `src/play/`. `src/main.js` makes one `Play` (index.js), calls `
 | `deeds.js`, `heat.js` | Points of the city, and the stars of the Guardia Urbana |
 | `patrol.js`, `roadblock.js`, `patrolhud.js` | The pursuit: motorbikes behind her, cars and officers ahead of her, and what of it is on the screen. See The pursuit below |
 | `runs.js`, `dares.js`, `gaps.js` | Runs and dares count through `Play.count(what, n, max)` |
-| `lesson.js`, `walk.js` | First lessons for bike, pigeon, car and walking. The [driving lesson](DRIVE.md) covers the pedals, steering, boost, radio, Self-drive and taking back control. Skip with the × button or Enter. Each mode remembers its own lesson. |
-| `missions.js`, `missions.css` | Missions for each mode, in any order. The list on the left keeps completed missions between visits. Click a mission for a hint or the heading to fold the list. |
+| `lesson.js`, `walk.js` | First lessons for bike, pigeon, car and walking. The [driving lesson](DRIVE.md) covers the pedals, steering, boost, radio, Self-drive and taking back control. Use Skip or Enter to end a lesson. Each mode remembers its own lesson. |
+| `missions.js`, `missions.css` | After a lesson ends, the top left shows the easiest unfinished mission. Open the heading to track another mission. Click the tracked mission for a hint. Each mode remembers its selection and credits any mission you complete, even during a lesson. |
 | `../moment.js` | Time of day, weather and graphics at the top right. It shows `saved.clock`, `saved.rain` and `saved.quality`, including changes from the Ride menu |
 | `cards.js` | Keeps everything on the screen apart: a new card that may meet others belongs in its list |
 | `day.js` | The light: it follows the city's one clock (`src/transit/clock.js`) and the true sun of the day. How one light goes over into the next: `docs/LIGHT.md`. `DAY.speed`: only for the hire and its meter 1 second is 30 |
@@ -44,13 +46,19 @@ Her bike is sunk below the street during a walk, not hidden: its lamp is one of 
 
 `node tools/play/robot.mjs tools/play/<script>`: `walk.mjs` the three ways and seats, `stroll.mjs` long walks along real ways (stuck? smooth?), `edge.mjs` card, prompt, chooser, `edges.mjs` the edge by bike, pigeon and from a station, `trip.mjs` a journey, `spawn-shots.mjs` draws the pictures again. `node tools/play/first-screen.mjs walk`; `node tools/transit/journey.mjs` checks journeys against the timetable.
 
+## Camp Nou penalties
+
+On foot, open the map with M, search for `Penalties` and choose **Camp Nou · Penalties**. **Start here** takes you to Travessera de les Corts. Press E outside the stadium. Aim with the mouse or arrow keys. Hold the mouse button or Space and release to shoot. At half power the ball reaches the height you picked. A softer kick drops more. A harder one rises. On a gamepad, aim with the left stick and hold A. After five kicks press Enter or A for another round. Esc or B returns you to the street.
+
+The models show a proposed finish, not a survey of the construction site. They interpret the club’s plans for [Spotify Camp Nou](https://www.fcbarcelona.com/en/news/708165/this-is-the-futur-camp-nou) and the [Nou Palau Blaugrana complex](https://www.fcbarcelona.com/en/card/708217/this-is-the-new-palau-blaugrana). The two Barça Escola pitches sit above the smaller arena and ice rink on the former Miniestadi site. The goalkeeper is an original player, not a likeness of a specific footballer.
+
 ## Construction sites
 
 [Open Data BCN · Obres](https://opendata-ajuntament.barcelona.cat/data/ca/dataset/obres) is the Ajuntament de Barcelona’s public works register (CC BY 4.0). `node tools/worksites.mjs` refreshes `src/worksites/active.json` from the daily feed. To repeat a snapshot, use `node tools/worksites.mjs YYYY-MM-DD path/to/obres_espai_public.json` with the original download. Run it after changes to the street or cell data. No city service is required at play time.
 
 The importer keeps `En execució` projects whose dates include the snapshot day. It merges districts by project code and finds one accessible street edge near each mapped footprint. It checks the ground, buildings, crossings, bike lanes, street furniture and space for people to pass. The reported `distance` is an upper bound in metres from a sampled boundary point. Citywide records without a footprint are not placed. Check the `missing` list before accepting a refresh.
 
-The sign identifies the project. Staged equipment illustrates the work, not the exact position of machinery. At La Rambla 2 the project description specifies a tower crane. At Portal de l’Àngel 19–21 it mentions cranes and trucks. Camp Nou already has tower cranes. The sites do not reroute traffic.
+The sign identifies the project. Staged equipment illustrates the work, not the exact position of machinery. At La Rambla 2 the project description specifies a tower crane. At Portal de l’Àngel 19–21 it mentions cranes and trucks. The game omits the Camp Nou worksite because it shows the projected stadium. The sites do not reroute traffic.
 
 Walk or ride slowly towards the crew in daylight. One worker can speak within 8 m if the player is looking their way and no wall intervenes. Leaving the site and waiting two minutes allows another greeting. The scripts in `src/worksites/lines.js` are fictional. Spoken Catalan and Spanish use the street mixer and show an English translation. Lines can refer to the current jacket, stripes or raincoat. Personal banter uses only the selected adult character’s profile, never a player’s name or appearance.
 

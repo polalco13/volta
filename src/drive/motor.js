@@ -55,6 +55,14 @@ export class Motor {
   }
   /** The car touches something at t. what: 'wall' for all that stands (houses, posts, parked cars), or a vehicle. */
   rub(car, t, what) { this.gauge.touch(car, t, what?.v || 0); }
+  smash(speed) {
+    const now = performance.now();
+    if (now < this.nextSmash) return;
+    this.nextSmash = now + 75;
+    const gain = clamp(.22 + speed * .016, .22, .62), rate = 1.15 + Math.random() * .3;
+    this.sound.one('crash', gain, { rate, send: .3 });
+    this.sound.one('gear', gain * .6, { rate: rate * .65, at: .08, send: .24 });
+  }
   crash({ body, streets: S }, blow, t, what) {
     if (!this.desk) return this.sound.one(blow > 2.5 ? 'crash' : 'knock', clamp(blow / 14, .06, .9), { rate: .8, send: .3 });
     const parked = what === 'wall' && S.parking?.boxes.near(t.x, t.z, .1).some(([x, z, dx, dz, hl, hw]) => Math.abs((t.x - x) * dx + (t.z - z) * dz) < hl + .1 && Math.abs((t.z - z) * dx - (t.x - x) * dz) < hw + .1);

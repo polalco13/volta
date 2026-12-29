@@ -5,10 +5,11 @@ Barcelona's shapes and pictures live on the graphics card. After the first draw 
 **If you add something, keep to these rules**
 
 - A shape that is rewritten while the game runs (a flag, clock hands, a repainted bike) must say so: `geometry.attributes.position.setUsage(THREE.DynamicDrawUsage)`. Shapes with any such attribute are left alone. Forget it and you get `Cannot read properties of null` on the next change.
+- A large shape of which only a part is rewritten now and then, such as the crowd's outfits, says `geometry.userData.keep = true` instead. In Chrome on Windows (Direct3D 11), a `BatchedMesh` with `DynamicDrawUsage` is copied from the page's memory again for every drawing: 40 to 80 MB a frame for the street crowd.
 - Do not read `attribute.array` of something in the scene after loading. Bounding boxes and spheres are kept.
 - A picture made from numbers goes through `drop(texture)`.
 - Walls: `streets.side(i)` gives `[x, z, x, z]`; they are stored in one flat list.
-- Large coloured pictures are packed to a quarter on the graphics card a few seconds after the start (`src/squeeze.js`, BC7), a strip a frame: about 630 MB less, nothing more to download. `Press.scan` finds what was drawn once from a canvas or a file, has at least 600 000 dots and sides that divide by four. Everything else is named in `main.js` with `press.add`. Not for pictures that carry several unrelated numbers in one dot (reliefs), nor for one that `copyTextureToTexture` still writes to. A packed picture that is given `needsUpdate` begins again as a plain one.
+- On graphics cards that support BC7, `src/squeeze.js` packs large colour pictures to a quarter of their size: about 630 MB less, nothing more to download. During shader preparation, the ride can pack one strip every fourth frame after the opening flight. The two tree sheets go first. The two horizon maps can join them only when the last write is done. After shader preparation the rest join the queue and packing can run every frame. Cell and world work takes priority. `Press.scan` finds what was drawn once from a canvas or a file, has at least 600 000 dots and sides that divide by four. Everything else is named in `main.js` with `press.add`. Not for pictures that carry several unrelated numbers in one dot (reliefs), nor for one that `copyTextureToTexture` still writes to. A packed picture that is given `needsUpdate` begins again as a plain one.
 - `?keep` and `?film` in the address keep every copy.
 - If the browser takes the graphics card away, the page reloads.
 

@@ -48,8 +48,8 @@ export function marks(hz, scene) {
   as('forum_building'); { put(1, set([cyl(104, 104, 13, 0x2c4f86, 3, 0, 17, 0), cyl(60, 60, 10, DARK, 3, 0, 5, 0)], 4270, 6, -2693, 2.2)); as('placa_fotovoltaica'); const g = box(112, 2.4, 50, 0x26344e, 0, 0, 0); g.rotateX(.61); put(0, set([g, ...[[-40, 14], [40, 14], [-40, -12], [40, -12]].map(([a, b]) => rod([a, -38, b * 1.6], [a * .9, -b * .68, b], 2.6, 0xc9c4b8, 1.6, 6))], 4901, 38, -2521, .75)); }
   // Columbus on his iron column by the harbour, whose model waits for a scan until one rides near. 60 m
   as('colom'); { const [x, z] = project(41.3758, 2.17777), y = 2.5, ST = 0xa39a8a, IRON = 0x4a403a, BR = 0x35322b, c = (r1, r2, y0, y1, hex, n = 12) => cyl(r1, r2, y1 - y0, hex, n, x, y + (y0 + y1) / 2, z); put(3, c(12, 14, 0, 3.5, ST, 20), c(6.6, 7.4, 3.5, 9, ST, 8), c(4.4, 5.6, 9, 15, ST, 8), c(2.6, 4, 15, 19, ST, 8), c(1.35, 1.7, 19, 44, IRON), c(2.9, 1.4, 44, 47.5, IRON), c(3, 3, 47.5, 48.6, IRON), c(1.7, 1.9, 48.6, 52.3, BR), c(.75, 1, 52.3, 57.8, BR, 8), ball(.62, BR, x, y + 58.5, z), rod([x, y + 57, z], [x + 1.6, y + 57.8, z + 3], .3, BR, .22, 5)); }
-  // the big ground of Les Corts, still being rebuilt
-  as('camp_nou'); put(1, bowl(106, 93, 44, 40, 0xb9b2a6, 0xd6d3cb, 0x4a4a72, -3942, 28, 673, .65));
+  as('camp_nou'); put(1, bowl(130, 153, 59, 83, 0xb9b2a6, 0xe7e5df, 0x273b74, -3948, 28, 677, .376));
+  as('nou_palau'); put(1, set([cyl(65, 59, 24, 0x364269, 32, 0, 12, 0), dome(65, 6, 0xe7e5df, 0, 24, 0), box(132, 12, 102, 0x587553, -135, 6, -26)], -4344, 28, 809, .35));
   as('working-port');
   { const at = (L, x, z, a) => put(2, set(L, x, SEA, z, -a));
     if (scene?.userData.berths) {

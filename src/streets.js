@@ -10,7 +10,11 @@ export class Streets {
     this.a = new Int32Array(n); this.b = new Int32Array(n); this.name = new Int32Array(n); this.rank = new Uint8Array(n); this.one = new Uint8Array(n); this.w = new Float32Array(n); this.nobike = pack.get('nobike'); this.len = new Float32Array(n); this.speed = new Uint8Array(n); this.adj = Array.from({ length: this.nodes.length / 2 }, () => []); this.grid = new Grid(); this.segs = [];
     for (let e = 0; e < n; e++) { [this.a[e], this.b[e], this.name[e], this.rank[e], this.one[e]] = E.subarray(e * 8, e * 8 + 5); this.w[e] = E[e * 8 + 5] / 10; this.speed[e] = E[e * 8 + 7]; const p = this.pts.of(e); let s = 0; for (let k = 0; k < p.length / 2 - 1; k++) { const x1 = p[k * 2], z1 = p[k * 2 + 1], x2 = p[k * 2 + 2], z2 = p[k * 2 + 3], L = Math.hypot(x2 - x1, z2 - z1); if (L > 1e-3) { this.grid.add(this.segs.length, x1, z1, x2, z2); this.segs.push([e, x1, z1, x2, z2, L, s]); } s += L; } this.len[e] = s; this.adj[this.a[e]].push(e); this.adj[this.b[e]].push(e); }
     const W = pack.lines('walk'), wn = pack.get('walkname'); this.wgrid = new Grid(); this.wsegs = []; for (let i = 0; i < W.n; i++) { const p = W.of(i); for (let k = 0; k < p.length / 2 - 1; k++) { this.wgrid.add(this.wsegs.length, p[k * 2], p[k * 2 + 1], p[k * 2 + 2], p[k * 2 + 3]); this.wsegs.push([wn[i], p[k * 2], p[k * 2 + 1], p[k * 2 + 2], p[k * 2 + 3]]); } }
-    this.solid = new Grid(12); this.sw = new Float64Array(400000); this.ns = 0; this.spare = []; this.own = null; /* the cell that is being built: walls and posts put up meanwhile go with it */ this.posts = new Grid(12); this.loose = new Set(); /* walls that belong to no house: a kiosk, the steps of the metro */ this.wall = (a, b, c, d, loose = false) => { const n = this.spare.length ? this.spare.pop() : this.ns++; loose ? this.loose.add(n) : this.loose.delete(n); this.own?.walls.push(n); this.solid.add(n, a, b, c, d); if (n * 4 + 4 > this.sw.length) { const o = this.sw; this.sw = new Float64Array(Math.ceil(o.length * 1.25) >> 2 << 2); this.sw.set(o); } const w = this.sw, q = n * 4; w[q] = a; w[q + 1] = b; w[q + 2] = c; w[q + 3] = d; return n; };
+    this.solid = new Grid(12); this.sw = new Float64Array(400000); this.ns = 0; this.spare = []; this.own = null; /* the cell that is being built: walls and posts put up meanwhile go with it */ this.posts = new Grid(12); this.loose = new Set(); /* walls that belong to no house: a kiosk, the steps of the metro */ this.wallProps = new Map();
+    this.wall = (a, b, c, d, loose = false, prop) => {
+      const n = this.spare.length ? this.spare.pop() : this.ns++;
+      if (prop) { this.wallProps.set(n, prop); (prop.walls ??= []).push(n); }
+      loose ? this.loose.add(n) : this.loose.delete(n); this.own?.walls.push(n); this.solid.add(n, a, b, c, d); if (n * 4 + 4 > this.sw.length) { const o = this.sw; this.sw = new Float64Array(Math.ceil(o.length * 1.25) >> 2 << 2); this.sw.set(o); } const w = this.sw, q = n * 4; w[q] = a; w[q + 1] = b; w[q + 2] = c; w[q + 3] = d; return n; };
     this.g = ground; this.rasters = new Map(); const s = pack.get('signals'); this.sig = new Map(); for (let i = 0; i < s.length; i += 4) { const e = s[i + 3]; if (!this.sig.has(e)) this.sig.set(e, []); this.sig.get(e).push([s[i], s[i + 1], s[i + 2]]); } for (const [e, L] of this.sig) this.sig.set(e, L.map(([x, z, y]) => ({ s: this.along(e, x, z), g: greenGroup(y) })));
   }
   along(e, x, z) { const p = this.pts.of(e); let s = 0, best = 0, bd = 1e9; for (let k = 0; k < p.length / 2 - 1; k++) { const ax = p[k * 2], az = p[k * 2 + 1], dx = p[k * 2 + 2] - ax, dz = p[k * 2 + 3] - az, L = Math.hypot(dx, dz) || 1e-6, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (L * L))), d = Math.hypot(ax + dx * t - x, az + dz * t - z); if (d < bd) { bd = d; best = s + t * L; } s += L; } return best; }
@@ -22,11 +26,28 @@ export class Streets {
     let h = '', hd = 1e9; for (const q of this.hoods) { const d = Math.hypot(q[0] - x, q[1] - z); if (d < hd) { hd = d; h = q[2]; } } return { street: nm ? this.names[nm - 1] : '', cross: cross ? this.names[cross - 1] : '', hood: h };
   }
   touches(e, nm) { for (const v of [this.a[e], this.b[e]]) for (const q of this.adj[v]) if (this.name[q] === nm) return true; return false; }
-  post(x, z, r) { const q = [x, z, r]; this.own?.posts.push(q); this.posts.add(q, x - r, z - r, x + r, z + r); }
+  /** Posts and walls of one breakable object share a prop: { item, fleet, onBreak? }. Unmarked shapes stay solid. */
+  post(x, z, r, prop) {
+    const q = [x, z, r];
+    if (prop) { q.prop = prop; (prop.posts ??= []).push(q); }
+    this.own?.posts.push(q); this.posts.add(q, x - r, z - r, x + r, z + r);
+  }
+  removePost(q) { const [x, z, r] = q; this.posts.take(q, x - r, z - r, x + r, z + r); }
+  /** Removes the whole object once, even when several of its shapes touch the car. Wall indices stay reserved until the cell leaves. */
+  smash(prop) {
+    const { item, fleet } = prop;
+    if (item.gone) return false;
+    item.gone = true;
+    for (const q of prop.posts || []) this.removePost(q);
+    for (const i of prop.walls || []) this.solid.take(i, ...this.side(i));
+    if (fleet) fleet.dirty = true;
+    prop.onBreak?.();
+    return true;
+  }
   /** A cell of the window: the water's edges are walls, and its ground tells what lies underfoot. */
   *add(c) { for (const k of ['bank', 'parapet', 'pondedge']) { const L = c.pack.lines(k); for (let i = 0; i < L.n; i++) { const p = L.of(i); for (let q = 0; q < p.length / 2 - 1; q++) this.wall(p[q * 2], p[q * 2 + 1], p[q * 2 + 2], p[q * 2 + 3]); } } for (const [k, r] of c.rasters) this.rasters.set(k, r); }
-  *remove(c) { let n = 0; for (const i of c.walls) { this.removeWall(i); if (++n % 300 === 0) yield; } for (const q of c.posts) { const [x, z, r] = q; this.posts.take(q, x - r, z - r, x + r, z + r); if (++n % 300 === 0) yield; } c.walls = []; c.posts = []; for (const [k] of c.rasters) this.rasters.delete(k); }
-  removeWall(i) { this.solid.take(i, ...this.side(i)); this.spare.push(i); }
+  *remove(c) { let n = 0; for (const i of c.walls) { this.removeWall(i); if (++n % 300 === 0) yield; } for (const q of c.posts) { this.removePost(q); if (++n % 300 === 0) yield; } c.walls = []; c.posts = []; for (const [k] of c.rasters) this.rasters.delete(k); }
+  removeWall(i) { this.wallProps.delete(i); this.solid.take(i, ...this.side(i)); this.spare.push(i); }
   /** One wall, as [x, z, x, z]. */
   side(i) { const w = this.sw, o = i * 4; return [w[o], w[o + 1], w[o + 2], w[o + 3]]; }
   /** Everything is in place: the lists give back the room they kept for growing. */

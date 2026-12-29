@@ -17,7 +17,12 @@ export const inland = (g, x, z) => Math.min(x - g.x0, z - g.z0, g.x0 + (g.nx - 1
 export const BEND = .012; // metres a straight edge may lie off the ground
 /** Splits triangles where the ground bends, always on the lines of its grid, so that what is laid on the ground lies on it (within `tol`, and three times that in the middle of a large piece). Where the ground is even nothing is cut. Whether and where an edge is cut depends on that edge alone, so neighbours always agree.
  *  P: x, y, z of every corner; I: three corners to a triangle; more: { name: [array, size] } of what else belongs to a corner. ox, oz: where the mesh stands. tol: how far off the ground an edge may lie. rim: the size of a square tile whose outline is always cut finely, so that a coarse tile meets a fine one without a gap. -> { P, I, more } */
-export function cutOn(g, P, I, more = {}, ox = 0, oz = 0, tol = BEND, rim = 0) {
+export function cutOn(g, P, I, more, ox, oz, tol, rim) {
+  const steps = cutInSteps(g, P, I, more, ox, oz, tol, rim); let r;
+  do { r = steps.next(); } while (!r.done);
+  return r.value;
+}
+export function* cutInSteps(g, P, I, more = {}, ox = 0, oz = 0, tol = BEND, rim = 0) {
   const H = (x, z) => heightOf(g, x, z), STEP = g.step, n0 = P.length / 3, names = Object.keys(more), A = [[P, 3], ...names.map(k => more[k])], out = A.map(([a, s]) => { const b = new Float32Array(Math.max(64, n0 * 1.5 | 0) * s); b.set(a); return b; }), ix = [], seen = new Map(), slack = new Map(), name = (a, b) => a < b ? a * 67108864 + b : b * 67108864 + a; let n = n0, p = out[0], room = p.length / 3 | 0;
   const put = (x, z, w) => { if (n >= room) { room *= 2; for (let j = 0; j < out.length; j++) { const o = out[j]; out[j] = new Float32Array(room * A[j][1]); out[j].set(o); } p = out[0]; } for (let j = 0; j < out.length; j++) { const o = out[j], s = A[j][1]; for (let c = 0; c < s; c++) { let v = 0; for (const [i, k] of w) v += o[i * s + c] * k; o[n * s + c] = v; } } p[n * 3] = x; p[n * 3 + 2] = z; return n++; };
   const mid = (a, b) => { // the place on this edge where the ground lies farthest off it, as a new corner; -1 where it is straight enough
@@ -25,7 +30,8 @@ export function cutOn(g, P, I, more = {}, ox = 0, oz = 0, tol = BEND, rim = 0) {
     const X = xa + ox, Z = za + oz, dx = xb - xa, dz = zb - za, h0 = H(X, Z), dh = H(xb + ox, zb + oz) - h0; const edge = rim && (Math.abs(dx) < .01 && (xa < .02 || xa > rim - .02) || Math.abs(dz) < .01 && (za < .02 || za > rim - .02)); let best = slack.get(key) ?? (edge ? BEND / 3 : tol), at = -1; for (let f = 0; f < 3; f++) { const u = (f === 0 ? X : f === 1 ? Z : X - Z) / STEP, d = (f === 0 ? dx : f === 1 ? dz : dx - dz) / STEP; if (Math.abs(d) < 1e-6) continue; const lo = Math.min(u, u + d), hi = Math.max(u, u + d); for (let k = Math.ceil(lo); k <= hi; k++) { const t = (k - u) / d; if (t < 1e-3 || t > .999) continue; const e = Math.abs(H(X + dx * t, Z + dz * t) - h0 - dh * t); if (e > best) { best = e; at = t; } } }
     const m = at < 0 ? -1 : put(xa + dx * at, za + dz * at, [[a, 1 - at], [b, at]]); seen.set(key, m); return m; };
   if (rim) { const once = new Set(); for (let i = 0; i < I.length; i++) { const k = name(I[i], I[i % 3 === 2 ? i - 2 : i + 1]); if (!once.delete(k)) once.add(k); } for (const k of once) slack.set(k, BEND / 3); } // outlines finer still: beyond them lies another layer with corners of its own
-  const todo = []; for (let t = 0; t < I.length; t += 3) { todo.push(I[t], I[t + 1], I[t + 2]); while (todo.length) {
+  const todo = []; let triangles = 0; for (let t = 0; t < I.length; t += 3) { todo.push(I[t], I[t + 1], I[t + 2]); while (todo.length) {
+    if (++triangles % 256 === 0) yield;
     const c = todo.pop(), b = todo.pop(), a = todo.pop(); let l = -1, cut = null; for (const [q, r, s] of [[a, b, c], [b, c, a], [c, a, b]]) { const m = mid(q, r); if (m < 0) continue; const e = (p[q * 3] - p[r * 3]) ** 2 + (p[q * 3 + 2] - p[r * 3 + 2]) ** 2; if (e > l) { l = e; cut = [q, m, s, m, r, s]; } } // the longest side first: the new edge is shorter than it. But a splinter beside an edge that is only just straight enough would be cut for ever; so inside splinters each new edge is allowed a little more than the ones around it. What an edge is allowed is settled when it is made, for the triangles on both its sides: no slits
     if (cut) {
       const [q, m, s, , r] = cut, give = slack.get(name(q, r)); if (give) { slack.set(name(q, m), give); slack.set(name(m, r), give); } const thin = Math.abs((p[b * 3] - p[a * 3]) * (p[c * 3 + 2] - p[a * 3 + 2]) - (p[c * 3] - p[a * 3]) * (p[b * 3 + 2] - p[a * 3 + 2])) < .6 * Math.sqrt(l);

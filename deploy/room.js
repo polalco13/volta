@@ -51,9 +51,15 @@ export class Room extends DurableObject {
   /** A batch starts with 1 and the count, then a slot and 18 bytes per player. Older pages share one copy with drivers hidden. */
   tell() {
     this.timer = null; this.told = Date.now(); if (!this.news.size) return; const out = new Uint8Array(2 + this.news.size * (1 + BYTES)); out[0] = 1; out[1] = this.news.size; let at = 2;
-    for (const [slot, bytes] of this.news) { out[at] = slot; out.set(new Uint8Array(bytes), at + 1); at += 1 + BYTES; } this.news.clear(); this.shout(out, undefined, withoutCars(out, 3));
+    for (const [slot, bytes] of this.news) { out[at] = slot; out.set(new Uint8Array(bytes), at + 1); at += 1 + BYTES; } this.news.clear(); this.shout(out);
   }
-  shout(what, but, legacy = what) { for (const [ws, a] of this.lines()) if (a.rider && ws !== but) try { ws.send(a.cars ? what : legacy); } catch {} }
+  shout(what, but) {
+    const riders = this.lines().filter(([, a]) => a.rider);
+    const batch = typeof what !== 'string';
+    if (batch && riders.length < 2) return;
+    const legacy = batch ? withoutCars(what, 3) : what;
+    for (const [ws, a] of riders) if (ws !== but) try { ws.send(a.cars ? what : legacy); } catch {}
+  }
   end(ws, code, why) { this.gone(ws); try { ws.close(code, why); } catch {} }
   /** Tells the others, once. */
   gone(ws) { const a = ws.deserializeAttachment(); this.speed.delete(ws); if (!a) return; ws.serializeAttachment(null); this.news.delete(a.slot); if (a.rider) this.shout(JSON.stringify({ out: a.slot }), ws); }

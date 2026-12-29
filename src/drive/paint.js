@@ -116,5 +116,8 @@ export function finishes(S) {
   const over = { transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, blending: THREE.CustomBlending, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }, panes = {};
   for (const [n, g] of Object.entries(PANES)) { const m = panes[n] = new THREE.MeshStandardMaterial({ ...over, blendSrc: THREE.OneFactor, blendDst: THREE.SrcAlphaFactor }); m.name = 'car-' + n; m.userData.noShadow = true; m.userData.own = { cPane: v(new THREE.Vector4(g.through, g.film, g.mirror, g.red ? 1 : 0)), cTint: v(new THREE.Vector3(...g.tint)) }; make(m, S, 'car-pane', PANE); }
   const stain = new THREE.MeshBasicMaterial({ ...over, color: new THREE.Color(.9, .012, .008), blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcColorFactor, fog: false }); stain.name = 'car-stain'; stain.userData.noShadow = true; stain.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\n#ifdef MANY_OUT\npc_face = pc_go = vec4(1.);\n#endif'); }; stain.customProgramCacheKey = () => 'car-stain'; const lens = stain.onBeforeCompile; stain.onBeforeCompile = s => { writeDents(s, { own: true, flat: true }); Object.assign(s.uniforms, S.dents.u); lens(s); };
-  return { solid, wheel, swept, paint, panes, stain, wear(i) { const c = COLOURS[i] || COLOURS[0]; base.value.set(...c.base); how.value.set(c.metal, c.flake, c.flop, 0); } };
+  return { solid, wheel, swept, paint, panes, stain, wear(i, racePaint) {
+    if (racePaint) { base.value.set(...new THREE.Color(racePaint)); how.value.set(.55, 1, .52, 0); return; }
+    const c = COLOURS[i] || COLOURS[0]; base.value.set(...c.base); how.value.set(c.metal, c.flake, c.flop, 0);
+  } };
 }

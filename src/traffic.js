@@ -1,4 +1,7 @@
 // Black cabs, red buses, cars and vans keeping to their side of the road (SIDE in city.js). People on the pavements live in people.js; Traffic starts them, moves them on and stops for them.
+import * as THREE from 'three';
+import { H, under } from './land.js';
+import { sizeOf as crowdSize } from './seen.js';
 import { hash, clamp, damp, angleTo } from './data.js';
 import { SIDE } from './city.js';
 import { Fleet } from './world.js';
@@ -25,6 +28,39 @@ const LOOK = [0, .7, 1.5, 2.4, 3.5, 4.8, 6.3, 8, 10, 12.3, 15, 18, 21.5, 25.5, 3
 const meet = (a, b, wide, long) => { const dx = b[0] - a[0], dz = b[1] - a[1], la = a[4] + long, wa = a[5] + wide, c = Math.abs(a[2] * b[2] + a[3] * b[3]), s = Math.abs(a[2] * b[3] - a[3] * b[2]); let m = la + b[4] * c + b[5] * s - Math.abs(dx * a[2] + dz * a[3]); if (m <= 0) return 0; let g = wa + b[4] * s + b[5] * c - Math.abs(dz * a[2] - dx * a[3]); if (g <= 0) return 0; if (g < m) m = g; g = b[4] + la * c + wa * s - Math.abs(dx * b[2] + dz * b[3]); if (g <= 0) return 0; if (g < m) m = g; g = b[5] + la * s + wa * c - Math.abs(dz * b[2] - dx * b[3]); return g <= 0 ? 0 : g < m ? g : m; };
 const wait = (v, o, d) => { if (!v.nt || d < v.nd) { v.nt = o; v.nd = d; } };
 
+const view = new THREE.Frustum(), shade = new THREE.Frustum(), projection = new THREE.Matrix4(), bounds = new THREE.Sphere();
+const otherViews = [];
+
+function beforeView(renderer, scene, camera) {
+  if (camera === this.crowd.eye) this.count = this.crowd.inView;
+}
+function afterView(renderer, scene, camera) {
+  if (camera === this.crowd.eye) this.count = this.crowd.drawn.length;
+}
+
+function poseTraffic(c, t, camera, height, reflected) {
+  if (!c.items.length && !c.drawn?.length) return;
+  if (!c.drawn) for (const mesh of c.meshes) {
+    mesh.onBeforeRender = beforeView;
+    mesh.onAfterRender = afterView;
+  }
+  c.eye = camera;
+  const size = c.size ??= crowdSize(c), drawn = c.drawn = [];
+  otherViews.length = 0;
+  for (const p of c.items) {
+    bounds.center.set(p.x, (p.y ?? 0) + H(p.x, p.z) - height, p.z);
+    bounds.radius = size * (p.scale ?? 1) + 2;
+    if (view.intersectsSphere(bounds)) drawn.push(p);
+    else {
+      bounds.center.y += height;
+      if (reflected || shade.intersectsSphere(bounds)) otherViews.push(p);
+    }
+  }
+  c.inView = drawn.length;
+  drawn.push(...otherViews);
+  c.pose(t, true, drawn);
+}
+
 export class Traffic {
   constructor(scene, streets) {
     this.bike = { x: 0, z: 0, fx: 0, fz: -1, hl: .9, hw: .35, v: 0 };
@@ -46,7 +82,7 @@ export class Traffic {
   get p() { return this.people.p; } get np() { return this.people.np; } get walkers() { return this.people.walkers; } get touch() { return this.people.touch; }
   /** Loads a kind that did not come with the others. */
   async call(id) { const t = this.types.find(q => q.id === id); return t.fleet ??= await new Fleet(this.scene, id, [], { live: true, near: 45, far: 220, maxNear: 4, maxFar: 4 }).load(); }
-  async load(say) { const f = (id, o) => new Fleet(this.scene, id, [], { live: true, ...o }).load().then(r => { say?.(); return r; }), P = this.people.load(say); for (const t of this.types) { if (t.late) continue; const big = t.L > 6; t.fleet = await f(t.id, { near: big ? 42 : 30, far: 300, maxNear: big ? 6 : 8, maxFar: 26 }); } await P; this.lines = await fetch('./data/buslines.json').then(r => r.json()).then(o => o.n === this.s.n ? new Set(o.ways) : null).catch(() => null); }
+  async load(say, crowdSize) { const f = (id, o) => new Fleet(this.scene, id, [], { live: true, ...o }).load().then(r => { say?.(); return r; }), P = this.people.load(say, crowdSize); for (const t of this.types) { if (t.late) continue; const big = t.L > 6; t.fleet = await f(t.id, { near: big ? 42 : 30, far: 300, maxNear: big ? 6 : 8, maxFar: 26 }); } await P; this.lines = await fetch('./data/buslines.json').then(r => r.json()).then(o => o.n === this.s.n ? new Set(o.ways) : null).catch(() => null); }
   /** Bus stops, all at once or as the cells come and go (gone: these are taken away): every stop belongs to the lane that comes past it. */
   stops(L, gone) { const S = this.s; for (const o of L) { if (o.gone) continue; const g = S.nearest(o.x, o.z, 30, 6); if (!g) continue; const right = (o.z - g.z) * g.dx - (o.x - g.x) * g.dz > 0, d = S.one[g.e] || right === SIDE > 0 ? 1 : -1, A = (this.halts.get(g.e) || []).filter(q => q.o !== o); if (!gone) A.push({ o, s: g.s, d }); this.halts.set(g.e, A); } }
   rnd() { return hash(this.k++, 991); }
@@ -172,10 +208,26 @@ export class Traffic {
       if (v.s >= L) { if (!v.way.length) { v.s = L; v.v = 0; if (this.unseen(v, C)) this.drop(i); continue; } v.s -= L; v.from = v.e * 2 + (v.dir > 0 ? 1 : 0); const n = v.way.shift(); v.ri++; v.turns.shift(); v.e = n >> 1; v.dir = n & 1 ? 1 : -1; }
     }
   }
+  trimCars(B, want) {
+    const away = this.people.outOfSight(B, 45, 6);
+    let left = Math.min(3, this.v.length - want);
+    for (let i = this.v.length - 1; i >= 0 && left; i--) {
+      const v = this.v[i], kind = this.types[v.t];
+      if (!kind.p || kind.siren || v.run || v.route || v.keep || v === this.aboard || !away(v)) continue;
+      this.drop(i);
+      left--;
+    }
+    this.trimIn = left ? .5 : .1;
+  }
   update(dt, B, t, on) {
     const wantV = on ? Math.round(74 * this.density * Math.sqrt(bustle(B.x, B.z))) : 0; const cold = this.v.length < 10; for (let i = 0; i < (cold ? 160 : 3) && this.v.length < wantV; i++) this.spawnCar(B.x, B.z, cold ? 22 : 120, !cold && this.eye); const P = this.people;
     P.riders.length = 0;
     for (const r of this.riders) if (r !== this.bike) P.riders.push(r);
+    if (this.density < P.density) this.trimIn = P.trimIn = 0;
+    if (on && this.trimIn != null) {
+      if (this.v.length <= wantV) this.trimIn = null;
+      else if (P.cam?.isPerspectiveCamera && (this.trimIn -= dt) <= 0) this.trimCars(B, wantV);
+    }
     P.density = this.density; P.bf = this.bf; P.bv = this.bv; if (!P.lent) P.update(dt, B, t, on, this.v); this.buses?.before(dt, B, on, cold); this.drive(dt, this.left || (this.buses?.ride?.v ? FAR : B) /* aboard a bus she stands in nobody's way */, t, B); this.buses?.after(dt);
     this.tuners.clear();
     this.near = 99; this.siren = 0; for (const T of this.types) T.items.length = 0; for (const v of [...this.v, ...this.loose, ...this.racers, ...this.meet, ...this.police, ...this.patrol, ...this.hot, ...this.guests, ...this.buses?.rails || []]) { if (v.hidden) continue; const T = this.types[v.t], d = Math.hypot(v.x - B.x, v.z - B.z), q = v.state; this.near = Math.min(this.near, d); if (q.siren) this.siren = Math.max(this.siren, 1 - d / 130); q.speed = v.v; q.brake = v.brake; q.roll += v.v * dt / (T.wheel || .32); q.crank += v.v * dt / 1.05; if (!v.real) { if (this.s.deck || v.onDeck) { const height = this.s.deck?.(v.x, v.z); if (height !== undefined || v.onDeck) v.y = height ?? 0; v.onDeck = height !== undefined; } if (v.kit) this.tuners.add(T, v, d); else T.items.push(v); } }
@@ -185,9 +237,21 @@ export class Traffic {
       if (on) this.battered?.draw(T, B.x, B.z, t);
       T.fleet.list = T.items;
       T.fleet.place(B.x, B.z, rise, this.detail);
-      T.fleet.draw(t);
     }
     if (on && !P.hush) P.draw(dt, B, t, rise, this.detail);
+  }
+  draw(t, camera, sun, mirror) {
+    if (!camera) { for (const { fleet } of this.types) fleet?.draw(t); return; }
+    let reflected = mirror.k > 0;
+    if (!reflected && mirror.on && mirror.finish.ao) for (const water of mirror.waters) if (mirror.open(water)) { reflected = true; break; }
+    const height = under(camera), light = sun.shadow.camera;
+    view.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    projection.identity().lookAt(sun.position, sun.target.position, light.up).setPosition(sun.position).invert();
+    shade.setFromProjectionMatrix(projection.premultiply(light.projectionMatrix));
+    for (const { fleet } of this.types) if (fleet) {
+      poseTraffic(fleet.a, t, camera, height, reflected);
+      poseTraffic(fleet.b, t, camera, height, reflected);
+    }
   }
   hit(B, v) { for (const o of this.patrol.length ? [...this.v, ...this.patrol.filter(q => q.solid)] : this.v) { if (o === this.aboard) continue; const T = this.types[o.t], fx = Math.sin(o.yaw), fz = -Math.cos(o.yaw), rx = B.x - o.x, rz = B.z - o.z, f = rx * fx + rz * fz, s = rx * -fz + rz * fx, hl = T.L / 2 + .55, hw = T.w + .38; if (Math.abs(f) < hl && Math.abs(s) < hw) { const df = hl - Math.abs(f), ds = hw - Math.abs(s); if (ds < df) { B.x += -fz * Math.sign(s) * ds; B.z += fx * Math.sign(s) * ds; } else { B.x += fx * Math.sign(f) * df; B.z += fz * Math.sign(f) * df; } this.last = o; return true; } } return false; }
 }

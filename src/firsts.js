@@ -19,9 +19,14 @@ const seen = (g, m, o) => { const S = m[KNOWN]; return S !== undefined && S.has(
 export class Firsts {
   /** G: { renderer, camera, finish }. Until `on` is set it only notes what is drawn. */
   constructor(G) {
-    this.G = G; this.on = false; this.secret = false; this.scenes = new Set(); this.shadows = new WeakMap(); this.jobs = []; this.asked = new Map(); this.rest = 2; this.stops = []; this.cam = new THREE.PerspectiveCamera(60, 1, .1, 4000); this.cam.layers.set(LAYER);
+    this.G = G; this.on = false; this.secret = false; this.scenes = new Set(); this.shadows = new WeakMap(); this.jobs = []; this.asked = new WeakMap(); this.rest = 2; this.stops = []; this.cam = new THREE.PerspectiveCamera(60, 1, .1, 4000); this.cam.layers.set(LAYER);
     const R = G.renderer, draw = R.renderBufferDirect;
-    R.renderBufferDirect = (cam, scene, g, m, o, group) => { if (scene !== null && this.scenes.has(scene) && !seen(g, m, o)) { if (this.on && !this.secret && !this.may(scene, g, m, o)) return; note(g, m, o); } draw.call(R, cam, scene, g, m, o, group); };
+    R.renderBufferDirect = (cam, scene, g, m, o, group) => {
+      const fresh = scene !== null && (this.secret || this.scenes.has(scene)) && !seen(g, m, o);
+      if (fresh && this.on && !this.secret && !this.may(scene, g, m, o)) return;
+      draw.call(R, cam, scene, g, m, o, group);
+      if (fresh) note(g, m, o);
+    };
   }
   haste(scene) { this.hasty = scene; }
   /** Something new in the picture itself: it is drawn at once if its shader stands and nobody is in the air, or else made ready and left out until then. */
@@ -43,14 +48,18 @@ export class Firsts {
   ready(o, scene) { const L = [], got = new Map(); o.traverse(q => { if (!(q.isMesh || q.isPoints || q.isLine || q.isSprite) || !q.geometry) return; for (const m of [].concat(q.material)) { const K = kind(q.geometry, q); if (!m || m[KNOWN]?.has(K) || got.get(m)?.has(K)) continue; got.set(m, (got.get(m) || new Set()).add(K)); L.push([q, m]); } }); return this.make(L, scene); }
   /** L: [object, the material it will wear], one for each new thing. */
   async make(L, scene, first = false) {
-    if (!L.length) return; const { renderer: r, camera, finish } = this.G, wear = L.flatMap(([o, m]) => { const as = q => Object.create(o, { material: { value: q } }), d = o.castShadow && o.customDepthMaterial; if (d) { d.side = m.shadowSide ?? [THREE.BackSide, THREE.FrontSide, THREE.DoubleSide][m.side]; d.alphaTest = m.alphaTest; d.map = m.map ?? null; d.alphaMap = m.alphaMap ?? null; } return d ? [as(m), as(d)] : [as(m)]; });
-    await lull(); const t = r.getRenderTarget(); r.setRenderTarget(finish.rt); const p = r.compileAsync({ traverse: f => wear.forEach(f), traverseVisible() {} }, camera, scene); r.setRenderTarget(t); await p; if (!this.on) return; // behind the loading screen everything is drawn soon anyway
-    await Promise.all(L.map(([o, m]) => new Promise(ok => { const job = () => { if (!seen(o.geometry, m, o)) this.once(o, m, scene); ok(); }; if (first || this.hasty === scene) this.jobs.unshift(job); else this.jobs.push(job); this.go(); })));
+    if (!L.length) return;
+    await lull();
+    L = L.filter(([o]) => !o.cellDropped);
+    if (!L.length) return;
+    const { renderer: r, camera, finish } = this.G, wear = L.flatMap(([o, m]) => { const as = q => Object.create(o, { material: { value: q } }), d = o.castShadow && o.customDepthMaterial; if (d) { d.side = m.shadowSide ?? [THREE.BackSide, THREE.FrontSide, THREE.DoubleSide][m.side]; d.alphaTest = m.alphaTest; d.map = m.map ?? null; d.alphaMap = m.alphaMap ?? null; } return d ? [as(m), as(d)] : [as(m)]; });
+    const t = r.getRenderTarget(); r.setRenderTarget(finish.rt); const p = r.compileAsync({ traverse: f => wear.forEach(f), traverseVisible() {} }, camera, scene); r.setRenderTarget(t); await p; if (!this.on) return; // behind the loading screen everything is drawn soon anyway
+    await Promise.all(L.map(([o, m]) => new Promise(ok => { const job = () => { if (!o.cellDropped && !seen(o.geometry, m, o)) this.once(o, m, scene); ok(); }; if (first || this.hasty === scene) this.jobs.unshift(job); else this.jobs.push(job); this.go(); })));
   }
   /** One secret drawing of o as it will be, wherever it is kept now. */
   once(o, m, scene) {
     const was = o.material, up = [], out = (() => { let q = o; while (q.parent) q = q.parent; return q !== scene; })(), box = out && new THREE.Group(), home = o.parent; if (!Array.isArray(was)) o.material = m; if (out) { o.updateWorldMatrix(true, false); box.children.push(o); o.parent = box; scene.add(box); } o.traverseAncestors(a => { if (!a.visible) { up.push(a); a.visible = true; } });
-    try { this.draw(scene, [o], o.castShadow); } catch (e) { console.warn('not made ready: ' + (o.name || m.name), e); } finally { for (const a of up) a.visible = false; if (out) { box.children.length = 0; o.parent = home; scene.remove(box); } o.material = was; note(o.geometry, m, o); }
+    try { this.draw(scene, [o], o.castShadow); } catch (e) { console.warn('not made ready: ' + (o.name || m.name), e); } finally { for (const a of up) a.visible = false; if (out) { box.children.length = 0; o.parent = home; scene.remove(box); } o.material = was; }
   }
   /** One job after the other: a calm moment, the job, waiting until the card is through with it, a rest. */
   async go() {

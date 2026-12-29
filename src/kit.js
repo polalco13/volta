@@ -313,11 +313,11 @@ export class Crowd {
   /** Vehicles stand on the slope with all their wheels; everything else stands upright on the ground at its own place. */
   wheels() { if (this.c.meta?.kind !== 'vehicle') return; const b = new THREE.Box3(); for (const m of this.meshes) if (m.joint === this.root) { m.geometry.boundingBox ?? m.geometry.computeBoundingBox(); b.union(m.geometry.boundingBox); } const w = b.max.x - b.min.x, l = b.max.z - b.min.z; if (l > .5) this.lay = [l * .32, w > 1.2 ? w * .42 : 0]; }
   set(items) { this.items = items; this.pose(0, true); }
-  pose(t, force) {
+  pose(t, force, items = this.items) {
     if (!force && !this.c.animate) return;
-    const n = Math.min(this.items.length, this.max);
+    const n = Math.min(items.length, this.max);
     for (let i = 0; i < n; i++) {
-      const o = this.items[i];
+      const o = items[i];
       this.root.position.set(o.x, o.y ?? 0, o.z); this.root.rotation.set(o.pitch ?? 0, -(o.yaw ?? 0), o.roll ?? 0); this.root.scale.setScalar(o.scale ?? 1);
       this.c.animate?.(this.J, t + (o.phase ?? 0), o.state ?? {}); this.root.updateMatrixWorld(true);
       const e = this.root.matrixWorld.elements, T = this.lay ? stance(e[12], e[14], o.yaw ?? 0, ...this.lay, TO) : TO.makeTranslation(0, H(e[12], e[14]), 0);
@@ -330,6 +330,7 @@ export class Crowd {
         m.setColorAt(i, this.col);
       }
     }
+    if (this.placed) this.time = t;
     for (const m of this.meshes) {
       m.count = n; m.visible = n > 0;
       updateInstances(m.instanceMatrix, n);

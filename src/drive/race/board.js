@@ -29,9 +29,9 @@ export class Board {
   constructor(root) { this.root = root; const s = document.createElement('style'); s.textContent = CSS + STREET; document.head.append(s); this.focus = make('div', 'focus', root); this.focus.classList.remove('off'); this.left = make('div', 'race', root); this.lights = make('div', 'lights', root); this.asks = make('div', 'lights dare', root); this.ahead = make('div', 'turn', root); this.end = make('div', 'raceend', root); this.end.setAttribute('role', 'dialog'); this.t = 0; }
   racing(on) { this.root.classList.toggle('racing', on); if (!on) { show(this.left, false); show(this.lights, false); this.turn(null); this.focus.classList.remove('on'); } }
   /** colour: red, amber, green or null; n: seconds left; talk: [name, line]. */
-  start(colour, race, n, talk) {
-    show(this.lights, !!colour); if (!colour) return; const k = [colour, race.name, n, talk?.[1]].join(); if (k === this.was) return; this.was = k; this.lights.className = 'lights ' + colour;
-    this.lights.innerHTML = `<div class="lamps"><i></i><i></i><i></i></div><div class="n">${colour === 'green' ? '' : n}</div><div><h3>${colour === 'green' ? 'Go!' : safe(race.name)}</h3><p>${talk && colour !== 'green' ? `<b>${safe(talk[0])}</b> “${safe(talk[1])}”` : safe(race.text || race.name)}</p>${colour === 'green' ? '' : '<small>Follow the line: green is go, red is brake. Short cuts are at your own risk, and every gate counts.</small>'}</div>`;
+  start(colour, race, n, talk, retry = false) {
+    show(this.lights, !!colour); if (!colour) return; const k = [colour, race.name, n, talk?.[1], retry].join(); if (k === this.was) return; this.was = k; this.lights.className = 'lights ' + colour;
+    this.lights.innerHTML = `<div class="lamps"><i></i><i></i><i></i></div><div class="n">${colour === 'green' ? '' : n}</div><div><h3>${colour === 'green' ? 'Go!' : safe(race.name)}</h3><p>${talk && colour !== 'green' ? `<b>${safe(talk[0])}</b> “${safe(talk[1])}”` : safe(race.text || race.name)}</p>${colour === 'green' || retry ? '' : race.elimination ? '<small>Last place drops out when the leader completes a lap. The final two race to the finish.</small>' : '<small>Follow the line: green is go, red is brake. Short cuts are at your own risk, and every gate counts.</small>'}</div>`;
   }
   /** Somebody beside you at a red light. d: { who, says, race, len, prize, left, taken }; null when he is gone. */
   dare(d) {
@@ -46,12 +46,16 @@ export class Board {
   }
   focused(on) { this.focus.classList.toggle('on', on); }
   /** list: names in the order they lie, [name, is it the player, metres behind the first]. */
-  way(dt, { place, of, gate, gates, time, left, list }) {
-    show(this.left, true); if ((this.t += dt) < .1) return; this.t = 0; this.left.innerHTML = `<div class="pos">${place}<small>/${of}</small></div><div class="row"><b>${clock(time)}</b><span>Gate ${gate}/${gates}</span><span>${(left / 1000).toFixed(1)} km</span></div><ol>${list.map(([name, me, far], i) => `<li class="${me ? 'me' : ''}"><b>${i + 1}</b>${safe(name)}<i>${i ? `+${Math.round(far)} m` : ''}</i></li>`).join('')}</ol>`;
+  way(dt, { place, of, gate, gates, time, left, list, lap, laps, out, wake }) {
+    show(this.left, true); if ((this.t += dt) < .1) return; this.t = 0;
+    const circuit = lap ? `<div class="row"><b>Lap ${lap}/${laps}</b><span>${out ? `${safe(out)} out` : of === 2 ? 'Final two' : place === of ? 'At risk' : 'Last goes out'}</span></div>` : '';
+    this.left.innerHTML = `<div class="pos">${place}<small>/${of}</small></div><div class="row"><b>${clock(time)}</b><span>Gate ${gate}/${gates}</span><span>${(left / 1000).toFixed(1)} km</span></div>${circuit}${wake ? `<div class="row"><b>${safe(wake)}</b></div>` : ''}<ol>${list.map(([name, me, far], i) => `<li class="${me ? 'me' : ''}"><b>${i + 1}</b>${safe(name)}<i>${i ? `+${Math.round(far)} m` : ''}</i></li>`).join('')}</ol>`;
   }
   /** r: { race, place, of, time, best, record, prize, money, list: [name, me, time or null] }; null closes it. */
   result(r, again, away) {
-    show(this.end, !!r); if (!r) return; this.end.innerHTML = `<h2>${r.place ? `${PLACE(r.place)} of ${r.of}` : 'Given up'}</h2><div class="sub">${safe(r.race.name)}${r.place ? `, ${clock(r.time)}${r.dare ? '' : r.record ? '. Your best' : `. Your best is ${clock(r.best)}`}` : ''}${r.prize ? `<br>You win €${r.prize}. In your pocket: €${r.money}` : r.money ? `<br>In your pocket: €${r.money}` : ''}</div><ol>${r.list.map(([name, me, t], i) => `<li class="${me ? 'me' : ''}"><b>${i + 1}</b>${safe(name)}<span>${t ? clock(t) : 'on the way'}</span></li>`).join('')}</ol><div class="go">${again ? '<button class="main">Again (Enter)</button>' : ''}<button class="${again ? '' : 'main'}">Drive on${again ? '' : ' (Enter)'}</button></div>`;
+    show(this.end, !!r); if (!r) return;
+    const time = r.eliminated ? ` · Eliminated on lap ${r.eliminated}` : r.place ? `, ${clock(r.time)}${r.dare || r.duel ? '' : r.record ? '. Your best' : `. Your best is ${clock(r.best)}`}` : '';
+    this.end.innerHTML = `<h2>${r.place ? `${PLACE(r.place)} of ${r.of}` : 'Given up'}</h2><div class="sub">${safe(r.race.name)}${time}${r.prize ? `<br>You win €${r.prize}. In your pocket: €${r.money}` : r.money ? `<br>In your pocket: €${r.money}` : ''}</div><ol>${r.list.map(([name, me, t, out], i) => `<li class="${me ? 'me' : ''}"><b>${i + 1}</b>${safe(name)}<span>${out ? `Out · lap ${out}` : t != null ? clock(t) : r.eliminated ? 'Still in' : 'on the way'}</span></li>`).join('')}</ol><div class="go">${again ? `<button class="main">${r.nextLeg ? 'Next leg' : 'Again'} (Enter)</button>` : ''}<button class="${again ? '' : 'main'}">Drive on${again ? '' : ' (Enter)'}</button></div>`;
     const L = [...this.end.querySelectorAll('button')], b = L.pop(); if (L[0]) L[0].onclick = again; b.onclick = away;
   }
 }

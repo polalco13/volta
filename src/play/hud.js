@@ -1,5 +1,11 @@
 // What the tricks, the meter and the tasks show on the screen. Bold and short, in the colours of the street nameplate and the taxi.
 import { fare, hours, left } from './fare.js'; import { mine } from '../hire/brands.js';
+const SHORTCUTS = {
+  ride: [['W', 'Pedal'], ['S', 'Brake'], ['Space', 'Hop'], ['M', 'Map']],
+  foot: [['WASD', 'Walk'], ['Shift', 'Run'], ['V', 'View'], ['M', 'Map']],
+  drive: [['W', 'Gas'], ['S', 'Brake'], ['Shift', 'Boost'], ['M', 'Map']],
+  pigeon: [['W', 'Climb'], ['S', 'Land'], ['Shift', 'Dive'], ['Tab', 'Return']],
+};
 const CSS = `
 .trip { display: none }
 .fps { position: absolute; top: 0; left: 22px; width: 58px; background: #14161ad9; border-radius: 0 0 5px 5px; font: 700 12px/16px var(--font-sans); font-variant-numeric: tabular-nums; text-align: center }
@@ -23,20 +29,12 @@ const CSS = `
 .task { position: absolute; left: 22px; top: 164px; width: 262px; background: #14161acc; padding: 10px 14px 11px; font-size: 15px; line-height: 1.25; font-variant-numeric: tabular-nums } .task h4 { margin: 0 0 5px; font: 700 17px/1.1 var(--font-sans); text-transform: uppercase; color: #ffd23a } .task ul { list-style: none; margin: 0; padding: 0 } .task li { padding: 2px 0 2px 19px; position: relative } .task li::before { content: '○'; position: absolute; left: 0; opacity: .7 } .task li.ok { opacity: .55; text-decoration: line-through } .task li.ok::before { content: '●'; color: #8fd6a4; opacity: 1 } .task .bar { height: 7px; background: #fff3; margin-top: 7px } .task .bar i { display: block; height: 100%; background: #ffb21e } .task .word { font: 700 22px/1 var(--font-sans); letter-spacing: .22em; margin: 3px 0 5px } .task .word s { text-decoration: none; opacity: .28 } .task .word b { color: #ffd23a }
 .runtime { position: absolute; left: 50%; top: 20px; transform: translateX(-50%); background: var(--paper); color: #101010; border: 2px solid #101010; outline: 3px solid var(--paper); padding: 5px 18px 2px; font: 700 40px/1 var(--font-sans); font-variant-numeric: tabular-nums; text-align: center } .runtime small { display: block; font-size: 14px; color: var(--red); text-transform: uppercase; line-height: 1.2 } .runtime.late { color: var(--red) }
 #ui:has(.runtime:not(.off)) .toast { display: none } #ui:has(.runtime:not(.off)) .goal { visibility: hidden }
-.tut { position: absolute; left: 50%; top: 13%; transform: translateX(-50%); background: var(--blue); padding: 15px 24px 14px; text-align: center; box-shadow: 0 6px 24px #0007; width: max-content; max-width: min(560px, calc(100vw - 32px)) } .tut b { display: block; padding-right: 120px; text-align: left; font: 700 23px/1.25 var(--font-sans); text-transform: uppercase }
-.tut button { position: absolute; top: 10px; right: 12px; display: flex; align-items: center; gap: 7px; padding: 5px 9px; border-radius: 6px; background: #0003; font: 600 14px/1.2 var(--font-sans); pointer-events: auto }
-.tut button span { border: 1px solid #ffffff80; border-radius: 4px; padding: 2px 4px; font-size: 12px }
-.tut button::after { content: '×'; font: 400 24px/1 var(--font-sans) }
-.tut button:is(:hover, :focus-visible) { background: var(--paper); color: var(--ink) }
-.tut.off button { pointer-events: none }
-.tut p { margin: 9px 0 0; font-size: 18px } .tut kbd, .task kbd, .markhint kbd { font: 700 16px/1 var(--font-sans); display: inline-block; min-width: 30px; background: var(--paper); color: var(--ink); border-radius: 6px; padding: 8px 9px; margin: 0 3px; border-bottom: 3px solid #b9b3a2 } .tut kbd.on { background: #ffd23a } .tut .prog { height: 7px; background: #fff3; margin-top: 12px } .tut .prog i { display: block; height: 100%; background: #ffd23a; width: 0; transition: width .12s } .tut small { display: block; margin-top: 10px; opacity: .8; font-size: 14px } .tut.yes { background: #2b7a4b }
-@media (max-width: 520px), (max-height: 560px) {
-  .tut { padding: 12px 14px } .tut b { font-size: 19px; padding-right: 72px } .tut button { top: 7px; right: 8px } .tut button span { display: none }
-  .tut p { font-size: 16px } .tut kbd { font-size: 14px; padding: 5px 6px; min-width: 24px }
-}
-@media (max-height: 560px) and (min-width: 610px) and (max-width: 1040px) {
-  .tut { left: calc(50% + 110px); max-width: calc(100vw - 260px) }
-}
+.task kbd, .markhint kbd { font: 700 16px/1 var(--font-sans); display: inline-block; min-width: 30px; background: var(--paper); color: var(--ink); border-radius: 6px; padding: 8px 9px; margin: 0 3px; border-bottom: 3px solid #b9b3a2 }
+.quick-keys { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 13px; padding: 5px 10px; background: #10131bd1; border-radius: 6px; font: 500 12px/16px var(--font-sans); white-space: nowrap }
+.quick-keys kbd { font: 600 11px/14px var(--font-sans); border: 1px solid #fff7; border-radius: 3px; padding: 0 3px; margin-right: 4px }
+#ui.flying .quick-keys { left: 41% }
+#ui:is(.aiming,.posting,.post-scene) .quick-keys { display: none }
+@media (pointer: coarse), (max-width: 900px) { .quick-keys { display: none } }
 #ui:has(.tut:not(.off)) .pops { top: 34% } #ui:has(.tut:not(.off)) .toast { display: none } #ui:has(.tut:not(.off)) .bal.v { top: 40% } #ui:has(.tut:not(.off)) .bal.h { top: 35% } #ui:has(.tut:not(.off)) :is(.hint, .task) { opacity: 0 }
 .play-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)) } .play-list button { width: 100%; height: 100%; text-align: left; background: #ebe7db; padding: 12px 14px; border-left: 6px solid #b9b3a2 } .play-list button:hover { background: #ded9ca } .play-list b { display: block; font-size: 17px } .play-list span { display: block; font-size: 14px; color: #55524a } .play-list .done button { border-color: #d3a012 }
 .result { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(480px, calc(100vw - 32px)); background: var(--paper); color: var(--ink); padding: 20px 24px 22px; box-shadow: 0 12px 44px #0009; pointer-events: auto } .result h2 { margin: 0; font: 700 30px/1 var(--font-sans); text-transform: uppercase } .result .big { font: 700 54px/1.05 var(--font-sans); letter-spacing: -.04em; color: var(--red); font-variant-numeric: tabular-nums } .result .big small { font-size: 18px; color: #55524a; margin-left: 10px } .result ul { list-style: none; margin: 8px 0 14px; padding: 0; font-size: 15px } .result li { padding: 3px 0 3px 22px; position: relative; color: #55524a } .result .note { margin: 8px 0 4px; padding: 6px 0; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); font: 700 16px/1.2 var(--font-sans); text-transform: uppercase } .result li::before { content: '○'; position: absolute; left: 0 } .result li.ok { color: var(--ink); font-weight: 600 } .result li.ok::before { content: '●'; color: #2b7a4b } .result li.new { color: var(--red) } .result .go { display: grid; grid-template-columns: 1fr 1fr; gap: 8px } .result .go button { height: 46px; background: #e2ded2; font-weight: 600; color: var(--ink) } .result .go .main { background: var(--red); color: #fff }
@@ -57,14 +55,15 @@ export class Hud {
   constructor(root) {
     el('', '', document.head, 'style').textContent = CSS; this.root = root; const r = root;
     this.fps = el('fps off', '', r);
+    this.quickKeys = el('quick-keys off', '', r);
     this.meter = el('meter off', '<div class="eur"><b>0.40</b><small>€</small></div><div class="sub"><span></span></div>', r); this.pts = el('points off', '<b>0</b><small>points</small><span class="heat"><i>★</i><i>★</i><i>★</i></span>', r); this.spec = el('spec off', '<i></i>', r);
-    this.combo = el('combo off', '<b></b><span></span>', r); this.bal = el('bal v off', '<i></i>', r); this.pops = el('pops', '', r); this.task = el('task off', '', r); this.clock = el('runtime off', '', r); this.tut = el('tut off', '', r); this.instruction = el('', '', this.tut); this.instruction.setAttribute('role', 'status'); this.skip = el('', 'Skip <span>Enter</span>', this.tut, 'button'); this.skip.setAttribute('aria-label', 'Skip tutorial'); this.skip.setAttribute('aria-keyshortcuts', 'Enter'); this.card = el('result keep off', '', r); this.card.setAttribute('role', 'dialog'); this.card.setAttribute('aria-label', 'Result of the run'); this.meter.setAttribute('aria-label', 'Meter'); this.now = {}; this.shown = 0;
+    this.combo = el('combo off', '<b></b><span></span>', r); this.bal = el('bal v off', '<i></i>', r); this.pops = el('pops', '', r); this.task = el('task off', '', r); this.clock = el('runtime off', '', r); this.tut = el('tut off', '', r); this.instruction = el('', '', this.tut); this.instruction.setAttribute('role', 'status'); this.skip = el('', '<span>Enter</span> Skip', this.tut, 'button'); this.skip.setAttribute('aria-label', 'Skip tutorial'); this.skip.setAttribute('aria-keyshortcuts', 'Enter'); this.card = el('result keep off', '', r); this.card.setAttribute('role', 'dialog'); this.card.setAttribute('aria-label', 'Result of the run'); this.meter.setAttribute('aria-label', 'Meter'); this.now = {}; this.shown = 0;
   }
   /** Writes only what changed: the page is laid out again as seldom as possible. */
   set(k, e, v, how = 'textContent') { if (this.now[k] === v) return false; this.now[k] = v; e[how] = v; return true; }
   show(e, on) { const k = !on; if (e._off !== k) { e._off = k; e.classList.toggle('off', k); } }
   frameRate(fps) { this.set('fps', this.fps, `${fps} FPS`); }
-  riding(on) { for (const e of [this.fps, this.meter, this.pts, this.spec]) this.show(e, on); if (!on) { for (const e of [this.combo, this.bal, this.task, this.clock, this.tut]) this.show(e, false); } }
+  riding(on) { for (const e of [this.fps, this.meter, this.pts, this.spec]) this.show(e, on); if (!on) { for (const e of [this.combo, this.bal, this.task, this.clock, this.tut, this.quickKeys]) this.show(e, false); } }
   hire(min, fines) { const f = fare(min, fines).toFixed(2); if (this.set('eur', this.meter.querySelector('b'), f) && this.f0 && f !== this.f0) { this.meter.classList.remove('up'); void this.meter.offsetWidth; this.meter.classList.add('up'); this.onfare?.(); } this.f0 = f; const s = this.meter.querySelectorAll('span'); this.set('min', s[0], hours(min) + ' h'); this.meter.title = mine().tariff ? `Goes up every minute` : `Goes up in ${Math.ceil(left(min))} minutes of the city`; }
   points(S, dt) { this.shown = S.total - this.shown > 0 ? Math.min(S.total, this.shown + Math.max(1, (S.total - this.shown) * dt * 9)) : S.total; this.set('pts', this.pts.firstChild, num(this.shown)); const w = Math.round(S.special * 100); if (this.now.sp !== w) { this.now.sp = w; this.spec.firstChild.style.width = w + '%'; } if (this.now.full !== S.full) { this.now.full = S.full; this.spec.classList.toggle('full', S.full); } }
   heat(n) { if (this.now.heat === n) return; this.now.heat = n; this.pts.querySelectorAll('.heat i').forEach((e, i) => e.classList.toggle('on', i < n)); }
@@ -78,5 +77,27 @@ export class Hud {
   /** The card at the end of a run: d { name, medal, score, unit (written before the score), best, record, goals: [[text, done, new]], note (a line under the title) }, or null to hide it. */
   result(d, again, away) { this.show(this.card, !!d); if (!d) return; this.card.innerHTML = `<h2>${esc(d.name)}${d.medal ? `: ${d.medal}` : ''}</h2>${d.note ? `<p class="note">${esc(d.note)}</p>` : ''}<div class="big">${d.unit || ''}${num(d.score)}<small>${d.record ? 'your best' : 'best ' + (d.unit || '') + num(d.best)}</small></div><ul>${d.goals.map(([t, ok, fresh]) => `<li class="${ok ? 'ok' : ''}${fresh ? ' new' : ''}">${esc(t)}</li>`).join('')}</ul><div class="go"><button class="main">Again (Enter)</button><button>Ride on</button></div>`; const b = this.card.querySelectorAll('button'); b[0].onclick = again; b[1].onclick = away; }
   timer(s, sub) { this.show(this.clock, s !== null); if (s === null) return; const n = Math.ceil(s); this.set('clk', this.clock, `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}<small>${esc(sub)}</small>`, 'innerHTML'); this.clock.classList.toggle('late', s < 10); }
-  teach(t) { if (!t) return this.show(this.tut, false); this.set('tut', this.instruction, `<b>${esc(t.title)}</b><p>${t.text}</p>${t.k !== undefined ? '<div class="prog"><i></i></div>' : ''}${t.small ? `<small>${t.small}</small>` : ''}`, 'innerHTML'); if (t.k !== undefined) this.tut.querySelector('.prog i').style.width = (Math.min(1, t.k) * 100).toFixed(0) + '%'; this.tut.classList.toggle('yes', !!t.done); this.show(this.tut, true); }
+  shortcuts(mode) {
+    const keys = SHORTCUTS[mode];
+    this.show(this.quickKeys, !!keys);
+    if (!keys || this.shortcutMode === mode) return;
+    this.shortcutMode = mode;
+    this.quickKeys.innerHTML = keys.map(([key, action]) => `<span><kbd>${key}</kbd>${action}</span>`).join('');
+  }
+  teach(t) {
+    if (!t) return this.show(this.tut, false);
+    const count = t.step ? `<span>${t.step} / ${t.total}</span>` : '';
+    const segments = t.step ? `<div class="segments">${'<i></i>'.repeat(t.total)}</div>` : '';
+    const changed = this.set('tut', this.instruction, `<b>${count}${esc(t.title)}</b>${segments}<p>${t.text}</p>${t.small ? `<small>${t.small}</small>` : ''}`, 'innerHTML');
+    if (t.step) {
+      if (changed) {
+        const bars = this.instruction.querySelector('.segments').children;
+        for (let i = 0; i < t.step - 1; i++) bars[i].className = 'filled';
+        this.currentBar = bars[t.step - 1];
+      }
+      this.currentBar.style.setProperty('--progress', `${Math.min(1, t.k || 0) * 100}%`);
+    }
+    this.tut.classList.toggle('yes', !!t.done);
+    this.show(this.tut, true);
+  }
 }

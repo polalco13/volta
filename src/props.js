@@ -42,6 +42,8 @@ const drawn = (id, L) => id === 'street_lamp' ? split(L, oldTown, 'fanal_antic',
 const LEAN = { street_lamp: [.009, .04], park_bench: [.008], bollard: [.03, .1], litter_bin: [.018, .06], traffic_light: [.01, .05], bus_stop: [.005] };
 const lean = (id, L) => { const [a, bad = 0] = LEAN[id] || []; if (a) L.forEach((o, i) => { const g = k => hash(i, k) + hash(i, k + 1) - 1, w = a * (hash(i, 77) < bad ? 3.2 : 1); o.pitch = g(70) * w * 1.6; o.roll = g(73) * w * 1.6; }); };
 
+const BREAKABLE = new Set(['aparcabicis', 'patinet', 'parquimetre', 'carregador', 'armari', 'bustia', 'font_ferro', 'banc_fanal', 'escultura_columna', 'tanca_obra', 'terrassa', 'terrassa_petita']);
+
 export class Props {
   /** sp: streets.json. The docks are known for the whole city from the start, their bikes only where the window is. */
   constructor(sp, scene, T, streets, world) {
@@ -91,9 +93,19 @@ export class Props {
   }
   *add(c) {
     const P = c.pack.get('pts'), id = c.pack.get('pid'), K = c.K = Object.fromEntries(this.kinds.map(k => [k, []])), S = this.s, at = (x, z, yaw, o = {}) => ({ x, y: KERB, z, yaw, state: {}, ...o }); c.crowds = []; for (let i = 0; i < id.length; i++) { const k = this.kinds[P[i * 6]]; K[k].push(k === 'dock' ? this.dockBy.get(id[i]) : this.point(P, i, id[i])); if (i % 400 === 399) yield; }
-    for (const o of K.signal) o.yaw = o.raw - Q; const L = c.L = c.street ? Props.unpack(c.street.layout, c.cx, c.cz) : this.plain(c); L.traffic_light = K.signal; if (doors().length) this.wells(c, L); yield; for (const [g, list] of [[this.sigGrid, K.signal], [this.lampGrid, K.lamp], [this.trees, K.tree], [this.vents, L.things.steam_vent || []]]) for (const o of list) g.add(o, o.x, o.z, o.x, o.z); yield;
+    for (const o of K.signal) o.yaw = o.raw - Q; const L = c.L = c.street ? Props.unpack(c.street.layout, c.cx, c.cz) : this.plain(c); L.traffic_light = K.signal; L.street_lamp = K.lamp; if (doors().length) this.wells(c, L); yield; for (const [g, list] of [[this.sigGrid, K.signal], [this.lampGrid, K.lamp], [this.trees, K.tree], [this.vents, L.things.steam_vent || []]]) for (const o of list) g.add(o, o.x, o.z, o.x, o.z); yield;
     for (const k of EARS) for (const o of L[k] || L.things[k] || []) (k in L ? this.L[k] ??= [] : this.L.things[k] ??= []).push(o);
-    const give = (m, list) => { if (m === 'metro_entrada') list = list.filter(o => !BUILT[o.id]); const q = this.crowds.get(m); if (!q || !list.length) return; if (q.r) for (const o of list) S.post(o.x, o.z, q.r); q.f.join(list); c.crowds.push([q.f, list]); }; c.give = give;
+    const give = (m, list) => {
+      if (m === 'metro_entrada') list = list.filter(o => !BUILT[o.id]);
+      const q = this.crowds.get(m); if (!q || !list.length) return;
+      if (q.r) for (const item of list) {
+        const prop = { item, fleet: q.f };
+        if (m === 'semafor') prop.onBreak = () => { this.sigGrid.take(item, item.x, item.z, item.x, item.z); this.last = null; };
+        if (m === 'fanal_antic' || m === 'fanal_eixample') prop.onBreak = () => this.extinguish(c, item);
+        S.post(item.x, item.z, q.r, prop);
+      }
+      q.f.join(list); c.crowds.push([q.f, list]);
+    }; c.give = give;
     for (const k in STREET) if (L[k]?.length) { lean(k, L[k]); for (const [m, list] of drawn(k, L[k])) { give(m, list); yield; } }
     const posts = [], bikes = [], kio = []; K.dock.forEach((d, k) => { const q = L.docks[k]; if (!q) return; const fx = Math.sin(q.yaw), fz = -Math.cos(q.yaw); d.slots = q.slots.map(([x, z], i) => { const p = at(x, z, q.yaw, { state: { light: 0 } }), b = at(x - fx * .82, z - fz * .82, q.yaw, { gone: hash(d.id, i) > .7 }); posts.push(p); bikes.push(b); return { p, b }; }); const n = d.slots.length; if (!d.slots.some(q => q.b.gone)) d.slots[n >> 1].b.gone = true; if (n > 1 && d.slots.every(q => q.b.gone)) d.slots[0].b.gone = false; const now = this.full?.get(d.id); if (now) fill(d, now.share, hash); if (q.sign) kio.push(at(...q.sign, q.yaw + Math.PI)); });
     give('bicing_dock', posts); give('bicing_bike', bikes); give('bicing_totem', kio); yield;
@@ -105,15 +117,40 @@ export class Props {
     for (const [f, list] of c.crowds || []) { f.leave(list); yield; } yield* this.clutter.remove(c); if (c.K) { yield* this.parking.remove(c); yield* this.green.remove(c); for (const [g, list] of [[this.sigGrid, c.K.signal], [this.lampGrid, c.K.lamp], [this.trees, c.K.tree], [this.vents, c.L?.things.steam_vent || []]]) { for (const o of list) g.take(o, o.x, o.z, o.x, o.z); yield; } for (const d of c.K.dock) d.slots = []; }
     if (c.L) for (const k of EARS) { const list = c.L[k] || c.L.things[k], from = k in c.L ? this.L : this.L.things; if (list && from[k]) { const S = new Set(list); from[k] = from[k].filter(o => !S.has(o)); } } this.stir(c); c.crowds = c.K = c.L = c.give = null;
   }
+  extinguish(c, item) {
+    this.lampGrid.take(item, item.x, item.z, item.x, item.z);
+    this.last = null;
+    if (item.notice) { item.notice.gone = true; this.clutter.dirty = true; }
+    if (item.sign) { item.sign.item.gone = true; item.sign.fleet.dirty = true; }
+    c.extinguish?.(item);
+  }
   /** Things have come or gone close by: look again what is in sight. */
   stir(c) { if (this.last && Math.hypot(c.x - this.last[0], c.z - this.last[1]) > 1000) return; this.last = null; if (this.clutter) this.clutter.dirty = true; if (this.green) this.green.forest.last = null; for (const f of this.w.fleets) f.dirty = true; }
   async still(f) { f = await f.load(); if (f) { this.w.fleets.push(f); (this.stills ??= []).push(f); } return f; }
   /** Puts up all the copies of one placed model in a cell. */
   thing(id, list, c) {
-    const P = CAT[id]?.meta.place || KINDS[id]?.place, S = this.s; if (!P || !list.length) return null; const [w, d] = P.size || [.6, .6], big = Math.max(w, d), low = Math.min(w, d), r = P.solid === true || P.solid === undefined ? low / 2 : P.solid; let k = 0; for (const c of id) k = k * 31 + c.charCodeAt(0) & 65535; const deep = !P.flat && !P.up && P.at !== 'front' && low > .9;
+    const P = CAT[id]?.meta.place || KINDS[id]?.place, S = this.s; if (!P || !list.length) return null;
+    const [w, d] = P.size || [.6, .6], big = Math.max(w, d), low = Math.min(w, d), r = P.solid === true || P.solid === undefined ? low / 2 : P.solid;
+    const fleet = KINDS[id] ? this.clutter : BREAKABLE.has(id) && this.crowds.get(id)?.f;
+    let k = 0; for (const c of id) k = k * 31 + c.charCodeAt(0) & 65535;
     for (const [i, q] of list.entries()) { q.id = i; if (P.fit) { q.top = q.y; q.scale = [1, q.y / P.fit, 1]; q.y = KERB; } // the layout keeps how tall it must be
-      if (P.colors) q.color = P.colors[Math.floor(hash(i, k) * P.colors.length)]; if (P.scale) q.scale = P.scale[0] + (P.scale[1] - P.scale[0]) * hash(i, k + 1); q.phase = hash(i, k + 2) * 9; if (!KINDS[id] && !P.flat && !P.up && !P.fit && P.at !== 'bay') { q.lx = (hash(i, k + 3) - .5) * .022; q.lz = (hash(i, k + 4) - .5) * .022; } if (!r || P.flat || P.up || P.at === 'bay') continue; /* a bay is solid already */ if (P.posts) { for (const a of P.posts) S.post(q.x + Math.cos(q.yaw) * a, q.z + Math.sin(q.yaw) * a, r); continue; }
-      const wide = (w >= d) === (P.face !== 'along'), c = Math.cos(q.yaw), s = Math.sin(q.yaw), n = Math.max(1, Math.round((big - r * 2) / r) + 1); for (let j = 0; j < n; j++) { const a = n === 1 ? 0 : (j / (n - 1) - .5) * (big - r * 2); S.post(q.x + (wide ? c : -s) * a, q.z + (wide ? s : c) * a, r); } if (deep) { const hw = (wide ? w : w) / 2, hd = d / 2, f = P.face === 'along' ? [hd, hw] : [hw, hd], C = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [q.x + c * a * f[0] - s * b * f[1], q.z + s * a * f[0] + c * b * f[1]]); for (let j = 0; j < 4; j++) S.wall(...C[j], ...C[(j + 1) % 4], true); } } // big things are walls too, so that walkers go round them
+      if (P.colors) q.color = P.colors[Math.floor(hash(i, k) * P.colors.length)]; if (P.scale) q.scale = P.scale[0] + (P.scale[1] - P.scale[0]) * hash(i, k + 1); q.phase = hash(i, k + 2) * 9; if (!KINDS[id] && !P.flat && !P.up && !P.fit && P.at !== 'bay') { q.lx = (hash(i, k + 3) - .5) * .022; q.lz = (hash(i, k + 4) - .5) * .022; }
+      if (!r || P.flat || P.up || P.at === 'bay') continue;
+      const prop = fleet ? { item: q, fleet } : null;
+      if (id === 'aparcabicis' && prop) prop.onBreak = () => this.racks.smash(q);
+      const cs = Math.cos(q.yaw), sn = Math.sin(q.yaw);
+      if (P.posts) { for (const a of P.posts) S.post(q.x + cs * a, q.z + sn * a, r, prop); continue; }
+      const wide = (w >= d) === (P.face !== 'along'), n = Math.max(1, Math.round((big - r * 2) / r) + 1);
+      for (let j = 0; j < n; j++) {
+        const a = n === 1 ? 0 : (j / (n - 1) - .5) * (big - r * 2);
+        S.post(q.x + (wide ? cs : -sn) * a, q.z + (wide ? sn : cs) * a, r, prop);
+      }
+      if (P.at !== 'front' && low > .9) {
+        const [hw, hd] = P.face === 'along' ? [d / 2, w / 2] : [w / 2, d / 2];
+        const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [q.x + cs * a * hw - sn * b * hd, q.z + sn * a * hw + cs * b * hd]);
+        for (let j = 0; j < 4; j++) S.wall(...corners[j], ...corners[(j + 1) % 4], true, prop);
+      }
+    }
     if (KINDS[id]) this.clutter.add(id, list, c); else c.give(id, list);
   }
   /** rise: how far the eye is above the street (riseOf). */

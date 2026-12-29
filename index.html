@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <link rel="stylesheet" href="./fonts/fonts.css">
-<title>Volta: fes una volta per Barcelona</title>
+<title>Volta per Barcelona</title>
 <meta name="claude:search" content="A 3D cycling game set in Barcelona on a shared hire bike. Hire and dock at the city’s real bike stations, carry errands such as a paella, a violin for the Liceu or a book and a rose for Sant Jordi, tour the modernista houses of Gaudí, Domènech i Montaner and Puig i Cadafalch, photograph the city for an album, find golden bells, and ride from Barceloneta beach and the Gothic Quarter through the Eixample to Gràcia and Park Güell at four times of day or in rain. Also: bike simulator, Barcelona street explorer.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Take a turn round Barcelona in your browser: the whole city in 3D, on foot, by bike, as a pigeon, by metro and bus on the real timetable.">
@@ -24,9 +24,40 @@
 </head>
 <body>
 <canvas id="view" tabindex="0"></canvas>
-<div id="ui"><div class="load keep cv"><div class="art" data-w="walk"></div><div class="art" data-w="bike" style="--x:3.2%;--z:1.066"></div><div class="art" data-w="car"></div><div class="art" data-w="pigeon" style="--y:8%"></div><div class="in"><h1 class="logo" aria-label="Volta"><svg viewBox="0 0 106 100" aria-hidden="true"><path fill-rule="evenodd" d="M0 0H33L53 61 73 0H106L74 90 64 100H42L32 90Z"/></svg><span class="o"><canvas width="320" height="320" aria-hidden="true"></canvas></span><svg viewBox="0 0 76 100" aria-hidden="true"><path fill-rule="evenodd" d="M0 0H32V70H76V100H10L0 90Z"/></svg><svg viewBox="0 0 88 100" aria-hidden="true"><path fill-rule="evenodd" d="M0 0H88V30H60V100H28V30H0Z"/></svg><svg viewBox="0 0 106 100" aria-hidden="true"><path fill-rule="evenodd" d="M42 0H64L74 10 106 100H73L68 83H38L33 100H0L32 10ZM45.500 58H60.500L53 32Z"/></svg></h1><p class="tag" lang="ca">Fes una volta per Barcelona</p><fieldset class="menu"><legend class="sr">How do you want to go?</legend><label><input type="radio" name="way" value="walk">Walk</label><label><input type="radio" name="way" value="bike" checked>Ride a bike</label><label><input type="radio" name="way" value="car">Drive a car</label><label><input type="radio" name="way" value="pigeon">Be a pigeon</label></fieldset><div class="foot"><p role="status"></p><span class="pc"></span></div></div><div class="bar2" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><i></i></div></div></div>
+<div id="ui"><div class="load keep cv">
+  <video class="reel" aria-hidden="true" muted playsinline loop poster="./cover/bike.webp"></video>
+  <div class="in">
+    <h1 class="logo" lang="ca"><span class="sr">Volta </span><span class="city-name">per Barcelona</span></h1>
+    <div class="launch">
+      <div class="loadout">
+        <div class="pickers">
+          <button class="customize" aria-haspopup="dialog"><span class="face"></span>Character</button>
+          <fieldset class="menu"><legend class="sr">How do you want to go?</legend>
+            <label><input type="radio" name="way" value="bike" checked><svg viewBox="0 0 40 32" aria-hidden="true"><circle cx="8" cy="22" r="6.5"/><circle cx="32" cy="22" r="6.5"/><path d="M8 22l7-12 5 12H8m12 0 8-12H15m17 12L26 5h-5m-10 5h7"/></svg>Bike</label>
+            <label><input type="radio" name="way" value="car"><svg viewBox="0 0 40 32" aria-hidden="true"><path d="M5 24H2v-7l4-3 5-7h14l6 7 6 2 1 4v4h-4M13 24h13M6 14h25M19 7v7"/><circle cx="9" cy="24" r="3.5"/><circle cx="30" cy="24" r="3.5"/></svg>Car</label>
+          </fieldset>
+        </div>
+        <div class="miniature"><canvas tabindex="0" aria-label="Vehicle preview"></canvas><span>Loading preview…</span></div>
+      </div>
+      <button class="start" disabled>Start game</button>
+    </div>
+    <div class="foot">
+      <div class="loading">
+        <p role="status"></p><span class="pc"></span>
+        <div class="bar2" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+      </div>
+      <strong class="landmark">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 1a9 9 0 0 0-9 9c0 5 6 11 9 14 3-3 9-9 9-14a9 9 0 0 0-9-9Zm0 5a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z"/></svg><span></span>
+      </strong>
+    </div>
+  </div>
+  <dialog class="setup" aria-labelledby="character-title">
+    <div class="miniature"><span>Loading preview…</span></div>
+    <h2 id="character-title">Your character</h2>
+    <button class="done">Done</button>
+  </dialog>
+</div></div>
 <script>/*COVER*/</script>
-<script type="module">self.FLOOR?.preview(() => import('./src/cover/studio.js'))</script>
 <script type="module" src="./src/main.js"></script>
 </body>
 </html>

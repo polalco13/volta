@@ -114,9 +114,13 @@ export class Quay {
     const lists = new Map(),
       keep = (kind, item) => {
         if (!lists.has(kind)) lists.set(kind, []);
-        lists.get(kind).push({ ...item, id: lists.get(kind).length });
+        const copy = { ...item, id: lists.get(kind).length };
+        lists.get(kind).push(copy);
         const solid = PARTS[kind].solid;
-        if (solid) this.streets.post(item.x, item.z, solid * (typeof item.scale === 'number' ? item.scale : 1));
+        if (!solid) return;
+        const prop = ['column', 'floodlight', 'bollard', 'horn', 'lifering', 'cabinet', 'pedestal'].includes(kind) ? { item: copy, fleet: this.crowds.get(kind) } : null;
+        if (kind === 'column' || kind === 'floodlight' || LOW[kind]) prop.onBreak = () => this.props.extinguish(c, copy);
+        this.streets.post(copy.x, copy.z, solid * (typeof copy.scale === 'number' ? copy.scale : 1), prop);
       },
       mine = (x, z) => cellOf(x) === c.cx && cellOf(z) === c.cz,
       show = (g, material, name, casts = true) => {
@@ -183,7 +187,7 @@ export class Quay {
   shine(c, lists) {
     const grid = this.props.lampGrid,
       columns = lists.get('column') || [];
-    const low = Object.entries(LOW).flatMap(([kind, lamp]) => (lists.get(kind) || []).map(o => ({ x: o.x, z: o.z, lamp })));
+    const low = Object.entries(LOW).flatMap(([kind, lamp]) => (lists.get(kind) || []).map(o => Object.assign(o, { lamp })));
     c.portLamps = [...(lists.get('floodlight') || []), ...low];
     c.K.lamp.push(...columns);
     for (const o of [...columns, ...c.portLamps]) grid.add(o, o.x, o.z, o.x, o.z);

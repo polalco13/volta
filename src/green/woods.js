@@ -8,6 +8,7 @@ import { KERB } from '../ground.js';
 import { H, owns, under } from '../land.js'; import { layMist } from '../light/mist.js';
 import { G, LIGHT, MOONLIT, NOISE, TINT, WOOD } from './mat.js';
 import { above, reachFrom, riseOf } from '../sticky.js';
+import { L } from '../light/chunks.js';
 
 export const KIND = { pine: 1, oak: 2, broadleaf: 3, cypress: 4, olive: 5, arbutus: 6 }, GROUND = { litter: 1, scrub: 2, meadow: 3, lawn: 4, bare: 5, rim: 6, vine: 7, field: 8 }; // rim: grass of the map within 15 m of scrub or bare earth. It is painted and grown over as wild ground, but the trees on it are the city's
 /** Metres from one row of vines to the next. */
@@ -108,13 +109,30 @@ export function fell(at) {
   const T = woodUniforms.tWoods.value; if (was.length) T.needsUpdate = true; return () => { for (const [k, h, b, u] of was.reverse()) { a[k] = h; a[k + 1] = b; a[k + 3] = u; } if (was.length) T.needsUpdate = true; };
 }
 
-const N = 32, SIZES = [64, 128, 256, 512, 1024], MAX = 900;
+const SIZES = [64, 128, 256, 512, 1024], MAX = 900;
 /** The skin over the crowns. */
 export class Canopy {
   constructor(scene) {
-    const p = [], ix = [], id = (i, j) => j * (N + 1) + i; for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) p.push(i / N, 0, j / N); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = id(i, j), b = a + 1, c = a + N + 1, d = c + 1; if ((i + j) & 1) ix.push(a, c, b, b, c, d); else ix.push(a, c, d, a, d, b); }
-    const rim = (q, n) => { const s = p.length / 3; q.forEach(k => p.push(p[k * 3], 1, p[k * 3 + 2])); for (let i = 0; i < q.length - 1; i++) ix.push(q[i], q[i + 1], s + i, q[i + 1], s + i + 1, s + i); }, R = Array.from({ length: N + 1 }, (_, i) => i); rim(R.map(i => id(N - i, 0))); rim(R.map(i => id(i, N))); rim(R.map(i => id(0, i))); rim(R.map(i => id(N, N - i))); // skirts hide the cracks between large and small squares
-    const g = this.g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(p.length).map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setIndex(ix); this.I = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 4), 4); this.I.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aW', this.I); g.instanceCount = 1; this.I.array.set([0, -9000, 1, 0]);
+    const p = [], ix = [];
+    const grid = N => {
+      const base = p.length / 3, start = ix.length, id = (i, j) => base + j * (N + 1) + i;
+      for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) p.push(i / N, 0, j / N);
+      for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+        const a = id(i, j), b = a + 1, c = a + N + 1, d = c + 1;
+        if ((i + j) & 1) ix.push(a, c, b, b, c, d); else ix.push(a, c, d, a, d, b);
+      }
+      // Skirts hide the cracks between large and small squares.
+      const rim = q => {
+        const s = p.length / 3;
+        q.forEach(k => p.push(p[k * 3], 1, p[k * 3 + 2]));
+        for (let i = 0; i < N; i++) ix.push(q[i], q[i + 1], s + i, q[i + 1], s + i + 1, s + i);
+      };
+      const R = Array.from({ length: N + 1 }, (_, i) => i);
+      rim(R.map(i => id(N - i, 0))); rim(R.map(i => id(i, N))); rim(R.map(i => id(0, i))); rim(R.map(i => id(N, N - i)));
+      return [start, ix.length - start];
+    };
+    this.full = grid(32); this.distant = grid(16);
+    const g = this.g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(p.length).map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setIndex(ix); g.setDrawRange(...this.full); this.I = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 4), 4); this.I.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aW', this.I); g.instanceCount = 1; this.I.array.set([0, -9000, 1, 0]);
     const m = this.m = new THREE.Mesh(g, canopyMat); m.name = 'green:canopy'; m.customDepthMaterial = canopyDepth; m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.renderOrder = 3; scene.add(m); /* after the trees: what they hide is not worked out */ this.n = 0; this.shade = 0; m.onBeforeShadow = () => { g.instanceCount = this.shade; }; m.onBeforeRender = () => { g.instanceCount = this.n; }; this.fr = new THREE.Frustum(); this.mx = new THREE.Matrix4(); this.sp = new THREE.Sphere();
   }
   /** Which squares hold anything at all, from 64 m up. */
@@ -124,6 +142,9 @@ export class Canopy {
   update(cam) {
     if (!D) return; this.forest?.spread(cam); const up = clamp((cam.position.y - 25) / 60, 0, 1), rise = riseOf(cam.position.y), hole = reachFrom(NEAR[0], rise); if (!this.has) this.index(); const near = [], far = [], y = cam.position.y + under(cam), X = cam.position.x, Z = cam.position.z, reach = clamp(cam.position.y * 1.6, 75, 2600), fine = .42 + .73 * up, y0 = cam.position.y; cam.position.y = y; cam.updateMatrixWorld(); this.mx.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); this.fr.setFromProjectionMatrix(this.mx); cam.position.y = y0; cam.updateMatrixWorld();
     const go = (q, i, j) => { const l = this.has[q]; if (i >= l.w || j >= l.h || !l.a[j * l.w + i]) return; const s = l.s, x = D.x0 + (i + .5) * s, z = D.z0 + (j + .5) * s, dx = Math.max(0, Math.abs(X - x) - s / 2), dz = Math.max(0, Math.abs(Z - z) - s / 2), g = H(x, z), dy = Math.max(0, y - g - 15), d = Math.hypot(dx, dz, dy); this.sp.center.set(x, g + 8, z); this.sp.radius = s * .78 + 16; const close = Math.hypot(dx, dz) < reach, seen = this.fr.intersectsSphere(this.sp); if (!seen && !close) return; if (!q && Math.hypot(Math.abs(X - x) + s / 2, Math.abs(Z - z) + s / 2) < hole) return; if (q && d < s * fine) { for (let b = 0; b < 2; b++) for (let a = 0; a < 2; a++) go(q - 1, i * 2 + a, j * 2 + b); return; } (close ? near : far).push([x - s / 2, z - s / 2, s, d]); };
+    // Only thin the distant skyline. Keep full crowns near the woods and in aerial views.
+    const distant = L.lQ.value.z < .5 && y0 < 25 && !this.any(X, Z, 512);
+    this.g.setDrawRange(...(distant ? this.distant : this.full));
     const T = this.has.at(-1); for (let j = 0; j < T.h; j++) for (let i = 0; i < T.w; i++) go(SIZES.length - 1, i, j); near.sort((a, b) => a[3] - b[3]); far.sort((a, b) => a[3] - b[3]); const A = this.I.array; let n = 0; for (const L of [near, far]) for (const q of L) if (n < MAX) A.set(q, n++ * 4); this.shade = above('canopy shade', cam.position.y, 60) ? Math.min(near.length, MAX) : 0; /* on the road the trees throw their own shade */ this.n = n; this.I.clearUpdateRanges(); this.I.addUpdateRange(0, n * 4); this.I.needsUpdate = true; this.g.instanceCount = n; this.m.visible = n > 0;
   }
 }

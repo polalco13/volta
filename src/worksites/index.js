@@ -38,6 +38,7 @@ export class Worksites {
     this.next = 0;
     this.check = 0;
     for (const site of register.sites) {
+      if (site.id === '04-2023G0007') continue;
       const key = `${cellOf(site.x)}_${cellOf(site.z)}`;
       if (!this.cells.has(key)) this.cells.set(key, []);
       this.cells.get(key).push({ ...site, crew: [], visits: 0, quiet: 0 });

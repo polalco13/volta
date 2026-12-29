@@ -73,7 +73,7 @@ ROADW = dict(motorway=(9, 16), motorway_link=(5.5, 9), trunk=(7, 13), primary=(7
 RANK = {k: i for i, k in enumerate(['trunk', 'primary', 'secondary', 'tertiary', 'unclassified', 'residential', 'living_street', 'service', 'pedestrian', 'cycleway', 'footway', 'path'])}
 RANK.update(motorway=0, track=11, bridleway=11)
 TRACKS = ('track', 'path', 'bridleway', 'cycleway', 'footway')   # ways through the woods: in the graph, but without kerbs, lamps or cars
-WALLED = ('living_street', 'pedestrian')   # paving from wall to wall, no kerbs
+MINOR = ('service', 'living_street', 'pedestrian')
 def oneway(t): return t.get('oneway') in ('yes', '1', '-1', 'true') or t.get('junction') == 'roundabout'
 def way_width(t):
     """carriageway of a street whose house fronts say nothing: from its lanes, or typical for its class"""
@@ -499,7 +499,7 @@ def main(osm, cad, open_data, stations, outdir):
         if ok.sum() < .5 * len(s): return None
         k = len(s) // 2
         for i in dtree.query(LineString([a[k] - n[k] * left[k], a[k] + n[k] * right[k]]), 'intersects') if ok[k] else []:   # a second carriageway between the same fronts
-            if i == me or drive[i][1]['highway'] in ('service', *WALLED) and not minor: continue
+            if i == me or drive[i][1]['highway'] in MINOR and not minor: continue
             q = lines_of[i]; m = q.project(Point(a[k])); c, e = q.interpolate(max(0, m - 1)), q.interpolate(min(q.length, m + 1)); v = np.array([e.x - c.x, e.y - c.y])
             if abs(v @ u[k]) > .8 * max(np.hypot(*v), 1e-6) and q.distance(Point(a[k])) > 2: return None
         return float(np.median((right + left)[ok])), float(np.median((right - left)[ok])) / 2
@@ -518,7 +518,7 @@ def main(osm, cad, open_data, stations, outdir):
                 if LineString(seg).length > .3 and any(EDGE.contains(Point(p)) for p in seg): raw.append([w, n, ids[s], ids[j], np.array(seg, float)])
                 s = j
     log('stretches', len(raw)); sect = []
-    for w, n, _, _, p in raw: sect.append(None if w[1]['highway'] in TRACKS or nobike(w[1]) else section(LineString(p), n, w[1]['highway'] in ('service', *WALLED)) if len(p) > 1 else None)
+    for w, n, _, _, p in raw: sect.append(None if w[1]['highway'] in TRACKS or nobike(w[1]) else section(LineString(p), n, w[1]['highway'] in MINOR) if len(p) > 1 else None)
     # the middle of the street moves to the middle between the fronts: every node takes the shift that suits its streets best
     push = defaultdict(list); shift = []
     for (w, _, a, b, p), q in zip(raw, sect):
@@ -533,7 +533,9 @@ def main(osm, cad, open_data, stations, outdir):
         if i not in gid: gid[i] = len(gxy); gxy.append(tuple(p))
         return gid[i]
     for (w, _, a, b, p), q, off in zip(raw, sect, shift):
-        t = w[1]; wood = t['highway'] in TRACKS; walled = t['highway'] in WALLED; m = len(p); r = p.copy(); r[0] += move.get(a, 0); r[-1] += move.get(b, 0)
+        t = w[1]; wood = t['highway'] in TRACKS
+        walled = t['highway'] == 'pedestrian' or (t['highway'] == 'living_street' and t.get('surface') != 'asphalt')
+        m = len(p); r = p.copy(); r[0] += move.get(a, 0); r[-1] += move.get(b, 0)
         if off and m > 2:
             u = p[2:] - p[:-2]; u /= np.maximum(np.hypot(*u.T), 1e-6)[:, None]; r[1:-1] += np.column_stack([-u[:, 1], u[:, 0]]) * off
         if wood: ww = min(5, num(t.get('width')) or (2.8 if t['highway'] == 'track' else 1.4 if t['highway'] == 'path' else 2.4))
@@ -541,7 +543,7 @@ def main(osm, cad, open_data, stations, outdir):
         elif walled: ww = max(2.2, min(q[0], 14)) if q else num(t.get('width')) or 5
         else: ww = carriageway(t, q[0]) if q and t['highway'] != 'service' else min(3.6, q[0] - 1.8) if q and q[0] > 4.4 else way_width(t) + (parked(t) if not num(t.get('width')) else 0)
         if not any(AREA.contains(Point(z)) for z in r): continue
-        by_street[(t.get('name') or w[0], t['highway'], oneway(t), num(t.get('lanes')))].append((len(edges), ww, LineString(r).length))
+        by_street[(t.get('name') or w[0], t['highway'], oneway(t), num(t.get('lanes')), walled)].append((len(edges), ww, LineString(r).length))
         edges.append([gn(a, r[0]), gn(b, r[-1]), nm(t.get('name')), RANK.get(t['highway'].replace('_link', ''), 5), int(oneway(t)), ww, 0, int(num(t.get('maxspeed'), 10 if wood else 80 if nobike(t) else 30))])
         epts.append(r.astype(np.float32)); tags.append(t); flush.append(int(walled or wood)); fast.append(int(nobike(t))); level.append(int(num(t.get('layer')) or t.get('bridge', 'no') != 'no')); front_gap.append(q[0] if q else 0)
     for L in by_street.values():   # a street keeps one width where its fronts only wobble

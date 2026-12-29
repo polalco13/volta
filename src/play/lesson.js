@@ -27,7 +27,7 @@ export class Lesson {
     if (this.i >= COUNT) return; const v = Math.abs(B.v); if (T.mode === 'ground') { this.up('m', v * dt); if (I.sprint && I.go) this.up('dash', v * dt); if (I.steer < -.3 && v > 1) this.up('left', dt); if (I.steer > .3 && v > 1) this.up('right', dt); if (I.brake && v > .5 && this.was > 1.5) this.up('brake'); if (B.skid > .5 && this.c.brake) this.up('skidT', dt); if (this.c.skidT > .3) this.c.skid = 1; } if (T.mode === 'wheelie') this.up('wheel', dt); this.was = v;
     if (this.steps()[this.i].k >= .999) { this.sound.ping(784, .16, .06, 'triangle'); this.sound.ping(1047, .3, .06, 'triangle', .1); if (this.i === COUNT - 1) { this.i = COUNT; this.hold = 3.2; this.sound.found(); this.fx.burst('confetti', B); this.t0 = this.t; } else this.hold = .75; }
   }
-  show() { if (!this.on) return null; if (this.i >= COUNT) return { title: `Ara sí. ${NAME} is yours.`, text: 'The rest is under Menu, Tricks', done: true }; const s = this.steps()[this.i]; return this.hold ? { ...s, k: 1, done: true } : { ...s, title: `${this.i + 1}/${COUNT} ${s.title}` }; }
+  show() { if (!this.on) return null; if (this.i >= COUNT) return { title: `Ara sí. ${NAME} is yours.`, text: 'The rest is under Menu, Tricks', done: true }; const s = this.steps()[this.i]; return { ...s, step: this.i + 1, total: COUNT, done: !!this.hold }; }
 }
 
 const PRACTICE = {
@@ -82,6 +82,6 @@ export class Practice {
     if (this.mode === 'drive' && this.play.drive.radio.open) return null;
     const s = this.steps[this.i];
     if (!s.check) return { ...s, done: true };
-    return { ...s, title: `${this.i + 1}/${this.steps.length - 1} ${s.title}`, k: this.k, done: this.k === 1 };
+    return { ...s, step: this.i + 1, total: this.steps.length - 1, k: this.k, done: this.k === 1 };
   }
 }

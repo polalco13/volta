@@ -1,42 +1,88 @@
 import * as THREE from 'three';
 import { LAND, landUniforms } from '../../land.js';
-import { clamp } from '../../data.js';
 
-const N = 110, STEP = 2, HALF = 1.15, NOSE = 1.4, NOTICE = 3, LEAST = 45, SMOOTH = 3;
-const vertexShader = LAND + 'attribute vec3 mark; varying vec3 vMark; void main() { vMark = mark; vec4 p = modelViewMatrix * vec4(position, 1.); p.xyz += viewMatrix[1].xyz * landAt(position.xz); gl_Position = projectionMatrix * p; }';
-const fragmentShader = /* glsl */`
-varying vec3 vMark; uniform float from, to, light;
-const vec3 GO = vec3(.05, 1., .36), LIFT = vec3(1., .6, .04), BRAKE = vec3(1., .05, .1);
+const AHEAD = 210, BEND = .28, GAP = 32;
+const vertexShader = LAND + `
+attribute vec3 panel;
+varying vec3 signUV;
 void main() {
-  float u = abs(vMark.x), m = vMark.y, heat = clamp(vMark.z, 0., 1.), soft = fwidth(vMark.x) + .01, bent = m + u * 2.2, blur = fwidth(bent) + .02, d = mod(bent, 8.);
-  vec3 tint = heat < .5 ? mix(GO, LIFT, heat * 2.) : mix(LIFT, BRAKE, heat * 2. - 1.);
-  float edge = smoothstep(.88 - soft, .88 + soft, u), chevron = smoothstep(0., blur, d) * (1. - smoothstep(1.1, 1.1 + blur, d)) * (1. - smoothstep(.62 - soft, .62 + soft, u));
-  float bars = mix(step(.5, fract(m)), .5, clamp(fwidth(m) * 2., 0., 1.)), fill = .24 + heat * .3 * bars;
-  float shown = smoothstep(from, from + 3., m) * (1. - smoothstep(to - 22., to, m));
-  gl_FragColor = vec4(tint * light, max(fill, max(edge, chevron) * .92) * shown);
+  signUV = panel;
+  vec4 p = modelViewMatrix * vec4(position, 1.);
+  p.xyz += viewMatrix[1].xyz * landAt(position.xz);
+  gl_Position = projectionMatrix * p;
+}`;
+const fragmentShader = `
+varying vec3 signUV;
+uniform float light;
+void main() {
+  vec2 p = signUV.xy;
+  float rim = max(abs(p.x), abs(p.y));
+  float d = signUV.z > .5 ? abs(fract((p.y - p.x * .27) * 1.65) - .5) - .25
+                          : abs(abs(p.x + abs(p.y) * .52 - .23) - .40) - .18;
+  float aa = max(.004, fwidth(d));
+  vec3 ink = vec3(.005, .008, .016), yellow = vec3(1., .68, .035);
+  vec3 color = mix(yellow, ink, smoothstep(-aa, aa, d));
+  if (rim > .82) color = rim > .88 && rim < .96 ? vec3(1., .98, .83) : ink;
+  gl_FragColor = vec4(color * light, 1.);
 }`;
 
-/** The way to drive, drawn on the road as a band with arrows: green to go, amber to lift, red and barred to brake. Its marks lie still on the road while the car drives over them. */
+function bends(line, turns, finish) {
+  const list = turns.map(s => ({ m: s.m, turn: s.turn }));
+  for (let i = 3; i < line.length - 3 && line[i].way < finish; i++) {
+    const a = line[i - 3], b = line[i + 3], m = line[i].way;
+    const turn = Math.atan2(a.dx * b.dz - a.dz * b.dx, a.dx * b.dx + a.dz * b.dz);
+    if (Math.abs(turn) < BEND || turns.some(s => Math.abs(s.m - m) < GAP)) continue;
+    const last = list.at(-1);
+    if (last && m >= last.m && m - last.m < GAP && turn * last.turn > 0) {
+      if (Math.abs(turn) > Math.abs(last.turn)) Object.assign(last, { m, turn });
+    } else list.push({ m, turn });
+  }
+  return list.sort((a, b) => a.m - b.m);
+}
+
 export class Ribbon {
   constructor(scene, streets) {
-    this.streets = streets; const g = this.g = new THREE.BufferGeometry(), I = []; for (let i = 0; i < N - 1; i++) { const a = i * 2; I.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
-    this.xyz = new Float32Array(N * 6); this.marks = new Float32Array(N * 6); g.setAttribute('position', new THREE.BufferAttribute(this.xyz, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('mark', new THREE.BufferAttribute(this.marks, 3).setUsage(THREE.DynamicDrawUsage)); g.setIndex(I);
-    const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8, uniforms: { from: { value: 0 }, to: { value: 0 }, light: { value: 1 }, ...landUniforms }, vertexShader, fragmentShader }); m.name = 'race line'; this.uniforms = m.uniforms;
-    this.mesh = new THREE.Mesh(g, m); this.mesh.name = 'race line'; this.mesh.frustumCulled = false; this.mesh.renderOrder = 7; this.mesh.visible = false; scene.add(this.mesh); this.x = new Float32Array(N); this.z = new Float32Array(N);
+    this.scene = scene; this.streets = streets;
+    const material = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { light: { value: 1 }, ...landUniforms }, vertexShader, fragmentShader });
+    this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), material);
+    this.mesh.name = material.name = 'race bend signs'; this.mesh.visible = false; this.mesh.frustumCulled = false;
+  }
+  place(line, turns, finish) {
+    if (!this.mesh.parent) this.scene.add(this.mesh);
+    const signs = [], add = (m, side, exit) => {
+      if (m < 0 || m > finish) return;
+      const q = line.find(p => p.way >= m); if (!q) return;
+      const edge = exit ? 2 : 3.1, offset = side > 0 ? q.right + edge : -q.left - edge;
+      const x = q.x - q.dz * offset, z = q.z + q.dx * offset;
+      signs.push({ m, q, x, z, side, exit });
+    };
+    const corners = bends(line, turns, finish);
+    for (const [i, bend] of corners.entries()) {
+      const outside = -Math.sign(bend.turn);
+      add(bend.m - 19, outside, false); add(bend.m - 7, outside, false);
+      if (corners[i + 1]?.m - bend.m < GAP) continue;
+      add(bend.m + 13, -1, true); add(bend.m + 13, 1, true);
+    }
+    this.signs = signs.sort((a, b) => a.m - b.m);
+    const positions = [], panels = [], indices = [];
+    for (const { q, x, z, side, exit } of signs) {
+      const base = positions.length / 3, w = exit ? .43 : 1.55, h = exit ? 1.15 : .88, y = this.streets.height(x, z) + (exit ? 1.5 : 2.45);
+      for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+        positions.push(x - u * q.dz * w, y + v * h, z + u * q.dx * w);
+        panels.push(-u * side, v, +exit);
+      }
+      indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+    }
+    this.mesh.geometry.dispose();
+    const g = this.mesh.geometry = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    g.setAttribute('panel', new THREE.Float32BufferAttribute(panels, 3)); g.setIndex(indices); this.hide();
   }
   hide() { this.mesh.visible = false; }
-  /** line: from racingLine(); i: where on it the car is; aside: metres to the right of the line where there is room; side: metres to the right of the line where the car is, from where the band leads over; finish: metres along the way where it ends; heat(v): 0 to 1 for a place that allows v metres a second. */
-  draw(line, i, car, { aside, side, finish, heat, night }) {
-    const { x, z, xyz: P, marks: M, uniforms: U } = this, last = line.length - 1, q = line[i], at = q.m + (car.x - q.x) * q.dx + (car.z - q.z) * q.dz, from = at + car.hl + NOSE, first = Math.floor(from / STEP) * STEP, over = clamp(car.speed * .9, 12, 40); let k = Math.max(0, i - 1), end = Infinity;
-    for (let n = 0; n < N; n++) {
-      const m = first + n * STEP; while (k < last - 1 && line[k + 1].m < m) k++; const a = line[k], b = line[k + 1], t = clamp((m - a.m) / (b.m - a.m || 1), 0, 1), mix = p => a[p] + (b[p] - a[p]) * t, s = clamp((m - at) / over, 0, 1), o = clamp(aside, -mix('left'), mix('right')), offset = side + (o - side) * s * s * (3 - 2 * s);
-      x[n] = mix('x') - mix('dz') * offset; z[n] = mix('z') + mix('dx') * offset; if (mix('way') > finish || m > b.m) end = Math.min(end, m); M[n * 6 + 1] = M[n * 6 + 4] = m; M[n * 6 + 2] = M[n * 6 + 5] = heat(mix('v'));
-    }
-    for (let r = 0; r < SMOOTH; r++) for (let n = 1; n < N - 1; n++) { x[n] = (x[n - 1] + x[n] * 2 + x[n + 1]) / 4; z[n] = (z[n - 1] + z[n] * 2 + z[n + 1]) / 4; }
-    for (let n = 0; n < N; n++) {
-      const a = Math.max(0, n - 1), b = Math.min(N - 1, n + 1), dx = x[b] - x[a], dz = z[b] - z[a], l = Math.hypot(dx, dz) || 1, wx = -dz / l * HALF, wz = dx / l * HALF, y = this.streets.height(x[n], z[n]) + .03, v = n * 6;
-      P[v] = x[n] - wx; P[v + 1] = P[v + 4] = y; P[v + 2] = z[n] - wz; P[v + 3] = x[n] + wx; P[v + 5] = z[n] + wz; M[v] = -1; M[v + 3] = 1;
-    }
-    U.from.value = from; U.to.value = Math.min(end, first + (N - 1) * STEP, from + LEAST + car.speed * NOTICE); U.light.value = night ? 1.1 : 1.6; this.g.attributes.position.needsUpdate = this.g.attributes.mark.needsUpdate = true; this.mesh.visible = true;
+  draw(at, night) {
+    let first = 0; while (this.signs[first]?.m < at - 5) first++;
+    let end = first; while (this.signs[end]?.m < at + AHEAD) end++;
+    this.mesh.material.uniforms.light.value = night ? 1 : 1.7;
+    this.mesh.geometry.setDrawRange(first * 6, (end - first) * 6); this.mesh.visible = end > first;
   }
 }

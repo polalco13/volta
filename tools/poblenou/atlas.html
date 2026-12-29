@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poblenou interiors · Volta</title>
+<style>
+  :root { color-scheme: light dark; --ink: var(--foreground, light-dark(#192e40, #e1eef6)); --sub: var(--muted-foreground, light-dark(#496074, #b0c1ce)); --line: var(--border, light-dark(#ccdae2, #405565)); --spot: var(--chart-2, light-dark(#006859, #85dbc9)); --draft: var(--chart-4, light-dark(#99401b, #ffae79)); }
+  body { margin: 0 auto; max-width: 860px; color: var(--ink); font: 15px/1.45 var(--font-sans, system-ui, sans-serif) }
+  nav, header, footer, .pair { display: flex; align-items: center; gap: 8px; flex-wrap: wrap }
+  button, select { font: inherit; color: inherit; cursor: pointer; border: 1px solid var(--line); background: transparent; padding: 6px 12px; border-radius: var(--radius, 8px) }
+  select { flex: 1; min-width: 160px; max-width: 100%; margin-left: auto }
+  option { color: CanvasText; background: Canvas }
+  button[aria-pressed=true] { color: var(--primary-foreground, Canvas); background: var(--primary, CanvasText); border-color: transparent }
+  button:hover, select:hover { border-color: currentColor }
+  header, footer { justify-content: space-between }
+  header { margin: 14px 0 6px }
+  h2 { font-size: 1.17rem; margin: 0 }
+  small, footer, figcaption, details { font-size: 13px; color: var(--sub) }
+  #plates { display: flex; gap: 12px }
+  svg { display: block; width: 100%; min-width: 0; max-height: 430px; cursor: crosshair; touch-action: manipulation }
+  #plates.together svg { width: calc(50% - 6px); max-height: 506px }
+  .shell { stroke: currentColor; stroke-dasharray: 4 3; fill: currentColor; fill-opacity: .035; opacity: .5; vector-effect: non-scaling-stroke }
+  .street { font-weight: 500; fill: var(--sub) }
+  .part.entry { stroke: var(--spot); stroke-width: 5; vector-effect: non-scaling-stroke }
+  .part.rooms, .part.games { fill: var(--spot); fill-opacity: .15 }
+  .chairs { fill: currentColor; fill-opacity: .36 }
+  .part.stairs { fill: var(--steps); fill-opacity: 1 }
+  @media(max-width: 560px) { #plates { flex-wrap: wrap } #plates.together svg { width: 100% } }
+  #drawing { background: var(--card, light-dark(#f2f7fa,#192b35)); border-radius: var(--radius, 8px); padding: 16px }
+  .drawing-key { display: flex; gap: 14px; align-items: center; justify-content: space-between; margin-top: 6px; flex-wrap: wrap; font-size: 13px }
+  .physical, .sketch { display:inline-block; width: 20px; border-top: 2px solid currentColor; vertical-align: middle; margin-right: 5px }
+  .sketch { color: var(--draft); border-top-style: dashed }
+  label, summary { cursor: pointer }
+  input { vertical-align: middle; margin: 0 4px 2px 0 }
+  p { margin: 10px 0 }
+  a { color: inherit; text-underline-offset: 3px }
+  a:hover { color: var(--spot) }
+  #gallery { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(150px,100%),1fr)); gap: 10px }
+  figure { margin: 0; min-width: 0 }
+  img, video { width: 100%; aspect-ratio: 1.6; display: block; object-fit: cover; border-radius: var(--radius, 8px); background: var(--line); margin-bottom: 5px }
+  #gallery.single { grid-template-columns: minmax(0,320px) }
+  footer { margin-top: 12px; padding: 10px 0; border-top: 1px solid var(--line) }
+  summary { color: var(--ink); width: fit-content }
+  code, output { font: 12px var(--font-mono, ui-monospace, monospace) }
+  .floor, .part { vector-effect: non-scaling-stroke; stroke: currentColor; fill: currentColor; fill-opacity: .08; stroke-width: 1.25 }
+  .floor { stroke-width: 2.2; fill-opacity: .03 }
+  .inferred { color: var(--draft) }
+  .inferred .part, .floor.inferred { stroke-dasharray: 4 3 }
+  .trees, .decks, .terraces, .tiers { color: var(--spot); fill-opacity: .16 }
+  .voids { stroke-dasharray: 2 4; fill: var(--hatch); fill-opacity: 1 }
+  .columns, .seats { fill-opacity: .72; stroke: none }
+  .cores, .counters, .stage, .sofas { fill-opacity: .23 }
+  .glazing { stroke-width: 3; color: var(--spot) }
+  text { fill: currentColor; stroke: var(--card, light-dark(#f2f7fa,#192b35)); paint-order: stroke; stroke-linejoin: round; text-anchor: middle; dominant-baseline: central; font-weight: 650 }
+  @media(max-width: 520px) { select { flex-basis:100% } nav button { flex:1 } #gallery { grid-template-columns: repeat(2, minmax(0,1fr)) } #drawing { padding: 10px } .drawing-key { gap: 5px } }
+</style>
+<nav aria-label="Location">
+  <button id="itnig">Itnig</button><button id="factorial">Factorial</button>
+  <select id="picker" aria-label="Room or floor"></select>
+</nav>
+<header><h2 id="place"></h2><small id="area"></small></header>
+<div id="drawing">
+  <div id="plates"></div>
+  <div class="drawing-key"><div class="pair"><span id="solid"><i class="physical"></i><span id="basis"></span></span><span id="shellKey">Dashed: building edge</span><span id="dash"><i class="sketch"></i>Inferred</span></div><label id="toggle"><input id="layout" type="checkbox" checked>Game layout</label></div>
+</div>
+<p id="reading"></p>
+<div id="gallery"></div>
+<footer><div id="sources" class="pair"></div><output id="coords"></output></footer>
+<details><summary>Map fit and evidence</summary><p id="fit"></p><p>All dimensions are approximate. Select a point on the drawing for local metres. The city pin is a postal address, not a doorway. Address data: <a href="https://opendata-ajuntament.barcelona.cat/data/en/dataset/taula-direle">Ajuntament de Barcelona</a>, CC BY 4.0, projected to Volta. Photos are references only.</p></details>
+<script type="module">
+import { plans, sites, toWorld } from '../../src/poblenou/plan.js';
+
+const itnig = 'https://itnig.net/_astro/';
+const press = 'https://thenewbarcelonapost.com/uploads/s1/21/28/';
+const ticket = 'https://uploads.tickettailorassets.com/c_limit,w_630/v1/production/userfiles/event_description_image_127020_';
+const photos = {
+  reception: ['Reception and stair', ticket + '1784299224_65b37.jpg?_a=BAAHWXDQ'],
+  window: ['Lounge facing Itnig', ticket + '1784299198_2d31d.jpeg?_a=BAAHWXDQ'],
+  desks: ['Concrete columns and desk rows', 'https://coworkingspain.es/sites/default/files/coworking/zonahotdesk-compressed.jpg'],
+  corner: ['Window bench and glazed pods', itnig + 'pujades69.soTyGA_1_DWgYJ.webp'],
+  table: ['Timber table and task lamps', itnig + 'coworking.DmA-7P_0_Z2uvcJX.webp'],
+  door: ['Yellow-framed street entrance', itnig + 'the-garden-entrada.ebiwCpz7_Hgt9U.webp'],
+  bar: ['Bar beside the entrance', itnig + 'the-garden-barra.CsHJnTY6_1TIyIA.webp'],
+  garden: ['Cushioned timber tiers', itnig + 'the-garden-anfiteatro.CtcQ-JJ4_1oisQo.webp'],
+  hot: ['Day-pass table and mezzanine', ticket + '1784298256_f69c2.jpeg?_a=BAAHWXDQ'],
+  studio: ['Studio set · Itnig video', 'https://itnig.net/videos/podcast-room.mp4'],
+  facade: ['Original Coffice frontage', itnig + 'pujades100.BJlGGDno_2kcgQi.webp'],
+  coffee: ['Fluted bar and pastry case', 'https://www.cafedeespecialidad.cafe/wp-content/uploads/2019/06/itnig_poblenou.jpg'],
+  lobby: ['Glazed entrance and sofas', itnig + 'espacio-entrada.DpyOyKoi_10uJFB.webp'],
+  hall: ['Stone wall and roof trusses', itnig + 'hero-flexroom.B6NAugCp_ZXrkty.webp'],
+  tree: ['Stage, tree and timber rooms', itnig + 'galeria-2.CrcvIgnc_sLTdU.webp'],
+  offices: ['Poblenou desks · floor unknown', press + '33/6/oficinas-de-factorial-en-el-poblenou_23_1200x630.jpeg'],
+  red: ['Red seating · floor unknown', 'https://www.thenewbarcelonapost.com/uploads/s1/21/28/07/4/ceos-2269_36_870x682.jpeg'],
+  sign: ['Courtyard sign · Factorial', press + '32/0/jordi-romero-y-bernat-farrero-en-factorial_23_1200x630.jpeg'],
+  terrace: ['HQ terrace · Factorial Careers', 'https://api.factorialhr.com/rails/active_storage/representations/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MjQ5OTQxNTkzLCJwdXIiOiJibG9iX2lkIn19--1a71bdde7fb93cc5ccb1e5512f3473357b0485ca/eyJfcmFpbHMiOnsiZGF0YSI6eyJmb3JtYXQiOiJ3ZWJwIiwicmVzaXplX2FuZF9wYWQiOls3NDAsNTAwLHsiYWxwaGEiOnRydWV9XX0sInB1ciI6InZhcmlhdGlvbiJ9fQ==--0f9773135b4183e065d5ff1aa37b25809145d29e/Office%20spaces%20Barcelona%20Llacuna-11%20(1).jpg'],
+};
+const brochure = 'https://images1.showcase.com/d2/3Zbya06YVzr3Ch6nin0zW99jn0P7HH9rRr3nYzSCHhw/document.pdf';
+const events = ['Itnig venues', 'https://itnig.net/en/salaseventos/'];
+const news = ['The New Barcelona Post', 'https://thenewbarcelonapost.com/factorial-capta-150-millones-dolares-escala-2500-millones-valoracion'];
+const offices = [['Building C plans', brochure + '#page=18'], news];
+const upper = ['The floor wraps around the open air above the terrace. Keep the corner chamfer and the narrow bay along Llacuna. The repeated desk layout is a game suggestion, not a tenant plan.', ['offices', 'sign'], offices];
+const notes = {
+  p0: ['The entrance faces north across the junction. Both floors run along Pujades, with a shorter frontage on Àlaba. The terrace and kitchen are at the back of P0. Games and dining occupy the far corner of P1. Glovo occupied this address in 2018; the plans show Itnig’s layout, not Glovo’s.', ['reception', 'window', 'hot'], [['Itnig day pass', 'https://www.tickettailor.com/events/itnigcoworking/786691'], ['Corner address', 'https://inmuebles.jll.es/alquiler-oficinas/oficinas-en-alquiler-barcelona-08005-21646'], ['Glovo in 2018', 'https://www.ejeprime.com/oficinas/glovo-sella-el-alquiler-de-su-nueva-sede-de-5100-metros-cuadrados-en-el-22']]],
+  coworking: ['Two long desk runs face glass offices, with low sofas between concrete columns. The plywood pods stand near the window bench. The shape, desk position and distances are estimates.', ['desks', 'corner', 'table'], [['Itnig Spaces', 'https://itnig.net/en/coworking/'], ['Pujades 69 photos', 'https://coworkingspain.es/espacios/coworking/barcelona/itnig-coworking-pujades-69']]],
+  garden: ['From the terrace, pass the L-shaped bar to reach the curved seating. The supplied P0 does not identify this hall. Its street entrance and exact position relative to the offices remain unplaced.', ['door', 'bar', 'garden', 'hot'], [events, ['Room plan', itnig + 'the-garden-escuela.D40t48dn_Z8xloA.webp'], ['Day pass', 'https://www.tickettailor.com/events/itnigcoworking/786691']]],
+  studio: ['Four green chairs face each other under a soft light, with boom microphones and a dark curtain. P0 shows a podcast room beside the rear kitchen. The video does not prove that the advertised 71 m² studio is this exact room.', ['studio'], [events]],
+  cafe: ['The original frontage and the ribbed metal bar are visible in photographs. This is a separate study, not a verified passage into the Flexroom. The coworking moved across the street.', ['facade', 'coffee'], [['Itnig history', 'https://itnig.net/en/about/'], ['Café report', 'https://www.cafedeespecialidad.cafe/itnig-syra-cafe-de-especialidad/']]],
+  flex: ['From the terrace, the hall widens towards the tree and three timber meeting rooms. Keep the stone wall on the left when facing the stage. Seats and stage move between events.', ['lobby', 'hall', 'tree'], [events, ['Theatre plan', itnig + 'formato-teatro.DGQmGV4y_Z2lLohL.webp'], ['Workshop plan', itnig + 'formato-escuela.jT6C5N7l_2bM1WB.webp']]],
+  c0: ['The Llacuna entrance sits beside the lift core. The two arms on the right follow the ground-floor recess. A gathering space is a suggestion; the photos do not locate the red seating.', ['red', 'sign'], offices],
+  c1: ['The first floor spans the space beneath the terrace. Columns set the rhythm of the open floor. The desk photo shows red acoustic panels, paired monitors and pale wood planters, not a specific floor.', ['offices', 'red'], offices],
+  c2: ['The second floor opens onto the terrace above floor 1. The HQ photo shows a shade canopy, planters and café tables. The parapet and furniture positions are approximate.', ['terrace', 'sign', 'offices'], [...offices, ['Factorial Careers', 'https://careers.factorial.com/#offices']]],
+  c3: upper, c4: upper,
+  a: ['Colonial confirms two floors in A. This is its typical office plate, not an assignment to specific levels. Neither the sample partitions nor a connection to C are established.', [], [['Building A plan', brochure + '#page=12'], ['Lease announcement', 'https://www.colonial-sfl.com/sites/default/files/uploaded-files/2025-03/PR_Factorial.pdf']]],
+};
+
+const byId = id => document.getElementById(id);
+const plates = byId('plates'), picker = byId('picker'), layout = byId('layout');
+let active;
+
+function draw(map, plan) {
+  const { outline, fixed, study, basis, shell } = plan;
+  const width = Math.max(...(shell ?? outline).map(([x]) => x)), depth = Math.max(...(shell ?? outline).map(([, z]) => z));
+  const unit = Math.max((width + 2) / map.clientWidth, (depth + 2) / 430);
+  const size = shell ? 1.21 : unit * (map.clientWidth < 490 ? 10 : 13);
+  const points = polygon => polygon.map(pair => pair.join(',')).join(' ');
+  const labels = [];
+  const parts = (layer, inferred) => {
+    if (!layer) return '';
+    const shapes = [];
+    for (const [kind, items] of Object.entries(layer)) {
+      const style = `class="part ${kind}"`;
+      for (const item of items) {
+        const [x, z, w, d, count] = item;
+        if (kind === 'labels') labels.push(`<text class="${inferred ? 'inferred' : ''}" transform="translate(${x} ${z}) rotate(${d ?? 0})">${w}</text>`);
+        else if (kind === 'pods' || kind === 'terraces') shapes.push(`<polygon ${style} points="${points(item)}"/>`);
+        else if (kind === 'columns' || kind === 'trees') shapes.push(`<circle ${style} cx="${x}" cy="${z}" r="${w ?? .32}"/>`);
+        else if (kind === 'glazing' || kind === 'entry') shapes.push(`<line ${style} x1="${x}" y1="${z}" x2="${w}" y2="${d}"/>`);
+        else if (kind === 'seats') shapes.push(`<rect ${style} x="${x - .21}" y="${z - .21}" width=".42" height=".42" rx=".08"/>`);
+        else if (kind === 'tiers') for (let i = 0; i <= count; i++) {
+          const r = d - .48 * i;
+          shapes.push(`<path ${style} d="M${x} ${z-r}h${w}a${r} ${r} 0 0 1 0 ${2*r}h${-w}" style="fill:none"/>`);
+        }
+        else {
+          shapes.push(`<rect ${style} x="${x}" y="${z}" width="${w}" height="${d}"/>`);
+          if (shell && kind === 'tables') {
+            const n = Math.round(Math.max(w, d) / 1.4);
+            for (const side of [-.3, .3]) for (let i = 0; i < n; i++) {
+              const t = (i + .5) / n;
+              const cx = x + (w > d ? w * t : (side < 0 ? 0 : w) + side);
+              const cz = z + (w > d ? (side < 0 ? 0 : d) + side : d * t);
+              shapes.push(`<rect class="chairs" x="${cx-.25}" y="${cz-.25}" width=".5" height=".5" rx=".1"/>`);
+            }
+          }
+        }
+      }
+    }
+    return `<g class="${inferred ? 'inferred' : ''}">${shapes.join('')}</g>`;
+  };
+  map.setAttribute('viewBox', shell ? '-3.3 -3.2 34 54' : `-1 -1 ${width+2} ${depth+2}`);
+  map.setAttribute('aria-label', `${plan.name} · ${byId('reading').textContent}`);
+  const context = shell ? `<polygon class="shell" points="${points(shell)}"/><g font-size="1.3"><text class="street" transform="translate(-1.7 31.7) rotate(-90)">Carrer de Pujades</text><text class="street" x="21.7" y="-1.6">Carrer d’Àlaba</text><text x="1.5" y="-.4" font-size="2.3">P${plan.level}</text>${plan.level === 0 ? '<text x="6.8" y="5" transform="rotate(-45 6.8 5)">Entry</text><path d="M20.9 11H22.8 M20.9 13.2H22.1" stroke="currentColor" stroke-width=".1"/>' : ''}</g>` : '';
+  map.innerHTML = `<defs><pattern id="hatch-${plan.id}" width="1.3" height="1.3" patternUnits="userSpaceOnUse"><path d="M0 1.3L1.3 0" stroke="currentColor" opacity=".15" stroke-width=".1"/></pattern><pattern id="steps-${plan.id}" width="1" height=".47" patternUnits="userSpaceOnUse"><path d="M0 0H1" stroke="currentColor" stroke-width=".12"/></pattern></defs>${context}
+    <polygon class="floor ${basis === 'photos' ? 'inferred' : ''}" points="${points(outline)}"/>${parts(fixed, false)}${study && (!fixed || layout.checked) ? parts(study, true) : ''}
+    <g font-size="${size}" stroke-width="${size * .35}">${labels.join('')}</g>`;
+  map.style.setProperty('--hatch', `url(#hatch-${plan.id})`);
+  map.style.setProperty('--steps', `url(#steps-${plan.id})`);
+  map.onclick = event => {
+    const { x, y: z } = new DOMPoint(event.clientX, event.clientY).matrixTransform(map.getScreenCTM().inverse());
+    const city = toWorld(plan, x, z);
+    byId('coords').textContent = `Local ${x.toFixed(1)}, ${z.toFixed(1)} m` + (city ? ` · City ≈ ${city.map(v => v.toFixed(1)).join(', ')}` : '');
+  };
+}
+
+function redraw() {
+  const floors = active.shell ? plans.filter(p => p.shell) : [active];
+  plates.classList.toggle('together', floors.length > 1);
+  plates.innerHTML = floors.map(() => '<svg role="img"></svg>').join('');
+  floors.forEach((p, i) => draw(plates.children[i], p));
+}
+
+function show(plan) {
+  active = plan.shell ? plans[0] : plan;
+  const { site, id, fixed, study, frame } = active;
+  const location = sites[site];
+  const company = p => Number(p.site) ? 'itnig' : 'factorial';
+  for (const name of ['itnig', 'factorial']) byId(name).setAttribute('aria-pressed', company(plan) === name);
+  const title = p => `${company(p) === 'itnig' ? sites[p.site].street : 'Llacuna 56'} · ${p.shell ? 'P0 + P1' : p.name}`;
+  picker.replaceChildren(...plans.filter(p => company(p) === company(plan) && p.id !== 'p1').map(p => new Option(title(p), p.id)));
+  picker.value = id;
+  const [reading, gallery, sources] = notes[id];
+  byId('place').textContent = plan.shell ? 'Itnig · Former Glovo site' : plan.name;
+  byId('area').textContent = plan.shell ? 'Àlaba 61 · building ≈ 49.5 × 29.5 m' : `${plan.area ? plan.area.toLocaleString('en') + ' m² · ' : ''}${fixed ? 'Plan-based' : 'Photo study'}`;
+  byId('basis').textContent = plan.shell ? 'Supplied plan' : 'Published plan';
+  byId('shellKey').hidden = !plan.shell;
+  byId('solid').hidden = !fixed;
+  byId('dash').hidden = !study;
+  byId('toggle').hidden = !fixed || !study;
+  byId('reading').textContent = reading;
+  byId('gallery').className = gallery.length === 1 ? 'single' : '';
+  byId('gallery').innerHTML = gallery.map(key => {
+    const [caption, url] = photos[key];
+    const media = url.endsWith('.mp4') ? `<video src="${url}" controls muted playsinline preload="metadata"></video>` : `<img referrerpolicy="no-referrer" src="${url}" alt="${caption}">`;
+    return `<figure>${media}<figcaption><a href="${url}" target="_blank" rel="noreferrer">${caption}</a></figcaption></figure>`;
+  }).join('');
+  byId('sources').innerHTML = sources.map(([label, url]) => `<a href="${url}" target="_blank" rel="noreferrer">${label}</a>`).join(' · ');
+  byId('fit').textContent = `City pin (${location.pin.join(', ')}). Plot ${location.plot}, building IDs ${location.buildings.join(', ')}. ${frame ? 'Approximate origin (' + frame.slice(0, 2).join(', ') + '), rotation ' + frame[2] + '°.' : 'No world alignment for this study.'}`;
+  byId('coords').textContent = 'Select a point for x,z';
+  redraw();
+}
+
+byId('itnig').onclick = () => show(plans[0]);
+byId('factorial').onclick = () => show(plans.find(p => p.id === 'c2'));
+picker.onchange = () => show(plans.find(p => p.id === picker.value));
+layout.onchange = redraw;
+window.onresize = redraw;
+show(plans.find(p => p.id === location.hash.slice(1)) ?? plans[0]);
+</script>
+</html>

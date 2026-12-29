@@ -3,6 +3,8 @@ import { rimOf } from './blips.js';
 import { SANS } from '../type.js';
 import { at } from './ways.js';
 const W = 250, H = 164, TILT = .62, EYE = 420, R = 330, FOOT = H * .72, FW = 330, FH = 250, FV = 190; // CSS pixels: the card, its tilt (radians), the distance of the eye, half the turning sheet, where the rider stands; the turned but not yet tilted part of it: width, height, rows ahead of the rider
+const MARGIN = 64;
+const FIXED_PLACES = new Set(['bus', 'metro', 'fgc', 'dock', 'share', 'company', 'house', 'sight']);
 /** Where a logo may move to, in its own widths, when its place is taken: the nearest first. */
 const ROUND = [[0, 0], [1, 0], [-1, 0], [0, -1], [1, -1], [-1, -1], [2, 0], [-2, 0], [2, -1], [-2, -1], [0, -2], [1, -2], [-1, -2]];
 
@@ -13,6 +15,7 @@ export function riderDot(g, x, y, d, alpha) {
 }
 
 export class MiniMap {
+  #nearby;
   constructor(gps) {
     this.gps = gps; const e = this.el = document.createElement('button'); e.className = 'gps-mini'; e.title = 'City map (M)'; e.setAttribute('aria-label', 'Open the city map'); e.innerHTML = '<canvas class="gps-signs"></canvas>';
     this.sheet = document.createElement('canvas'); this.flat = document.createElement('canvas'); this.f = this.flat.getContext('2d', { alpha: false }); this.wait = 0; this.odd = false; this.signs = e.lastChild; this.g = this.sheet.getContext('2d', { alpha: false }); this.s = this.signs.getContext('2d'); this.k = 1; this.turn = 0; this.at = null; this.names = []; this.text = new Map(); this.t = 0; this.age = 9; this.asked = 0; this.fit();
@@ -30,6 +33,18 @@ export class MiniMap {
     f.setTransform(c, n, -n, c, x, y); f.drawImage(this.sheet, -q, -q); g.setTransform(1, 0, 0, 1, 0, 0); const row = v => v * EYE / (this.ct * EYE + v * this.st), step = 2;
     for (let t = 0; t < H; t += step) { const v0 = row(t - FOOT), v1 = row(Math.min(H, t + step) - FOOT), w = EYE / (EYE - (v0 + v1) / 2 * this.st), u = W / w; g.drawImage(this.flat, (FW - u) / 2 * d, (FV + v0) * d, u * d, (v1 - v0) * d, 0, t * d, W * d, step * d + .5); }
   }
+  #candidates(p) {
+    const { all, version } = this.gps.blips;
+    if (!version) return all.values();
+    const radius = R / this.k, near = this.#nearby;
+    if (near && near.all === all && near.version === version && Math.hypot(p.x - near.x, p.z - near.z) + Math.abs(radius - near.radius) < MARGIN) return near.list;
+    const list = [];
+    for (const b of all.values()) {
+      if (b.live || b.edge || !FIXED_PLACES.has(b.kind) || Math.hypot(b.x - p.x, b.z - p.z) <= radius + MARGIN) list.push(b);
+    }
+    this.#nearby = { all, version, x: p.x, z: p.z, radius, list };
+    return list;
+  }
   update(dt, p, yaw, speed, foot) {
     this.wait += dt; this.odd = !this.odd; if (this.odd && dt < .03 && this.at) return; dt = this.wait; this.wait = 0;
     const G = this.gps, T = G.tiles, d = this.d, night = G.night; this.t += dt; this.age += dt; this.p = p; const room = G.inside?.on ? G.inside.plan2d : G.norrsken?.on ? G.norrsken.plan2d : G.metro?.plan2d; /* under a roof its plan takes the place of the streets */ if (this.room !== room) { this.room = room; this.names = room?.names || []; this.age = 9; this.at = null; this.k = room ? 2.3 : 1.5; } const want = room ? 2.3 : foot ? 1.5 : Math.max(.5, 1.2 - Math.abs(speed) * .055); this.k += (want - this.k) * Math.min(1, dt * .9); this.c = Math.cos(yaw); this.n = Math.sin(yaw); this.st = Math.sin(TILT); this.ct = Math.cos(TILT);
@@ -37,7 +52,7 @@ export class MiniMap {
     const A = this.at, off = A ? Math.hypot(p.x - A.x, p.z - A.z) * this.k : 1e9, zoom = A ? this.k / A.k : 1; if (this.age > .24 && (off > 24 || zoom > 1.06 || zoom < .94 || night !== A?.night || A?.way !== G.way || A?.version !== T.version || G.way && this.age > 1) || off > 90) { this.copy(p, night); this.age = 0; }
     // the signs
     const g = this.s, X = W / 2 * d, Y = FOOT * d; g.setTransform(1, 0, 0, 1, 0, 0); this.tilt(g, yaw, p); this.write(g, X, Y, night);
-    const L = []; if (!room) for (const b of G.blips.all.values()) { if (!G.shown(b)) continue; const q = G.blips.at(b); if (!q) continue; if (!b.edge && Math.hypot(q.x - p.x, q.z - p.z) * this.k > R) continue; L.push(b); } L.sort((a, b) => G.top(a) - G.top(b)); const r = Math.round(9.5 * d);
+    const L = []; if (!room) for (const b of this.#candidates(p)) { if (!G.shown(b)) continue; const q = G.blips.at(b); if (!q) continue; if (!b.edge && Math.hypot(q.x - p.x, q.z - p.z) * this.k > R) continue; L.push(b); } L.sort((a, b) => G.top(a) - G.top(b)); const r = Math.round(9.5 * d);
     const firms = [], logo = Math.round(13 * d); // companies carry their logo, larger than other signs; those at one address stand side by side
     for (const b of L) { let [x, y, w] = this.place(b.x, b.z); const behind = !(w > 0) || w > 3; if (behind) { const l = Math.hypot(b.x - p.x, b.z - p.z) || 1, a = b.x - p.x, c = b.z - p.z; x = (a * this.c + c * this.n) / l * 999; y = (-a * this.n + c * this.c) / l * 999; } const cy = (H / 2 - FOOT), e = rimOf(x, y - cy, W / 2 - 14, H / 2 - 14); if (e && !b.edge) continue; const [sx, sy] = e ? [e[0], e[1] + cy] : [x, y]; if (b.mark && !e) { const up = Y + sy * d; G.blips.stand(g, b, X + sx * d, up, 34 * d * Math.max(.55, Math.min(1, up / (54 * d))), night); /* smaller near the far edge, so that no tower loses its top */ continue; } const firm = b.kind === 'company'; let px = X + sx * d, py = Y + sy * d; if (firm) { const free = (x, y) => x > logo && x < W * d - logo && y > logo && !firms.some(q => Math.hypot(q[0] - x, q[1] - y) < logo * 1.9), spot = ROUND.map(([i, j]) => [px + i * logo * 2, py + j * logo * 2]).find(q => free(...q)); if (spot) [px, py] = spot; firms.push([px, py]); } G.blips.draw(g, b, px, py, firm ? logo : r, { rim: !!e, turn: Math.atan2(sx, -(sy - cy)), night, t: this.t }); }
     if (!room) for (const q of [...G.riders || [], ...G.cars || []]) {

@@ -2,6 +2,10 @@
 
 One rides with one scheme at a time. It is chosen on the cover under "Ride a bike", in the menu under Ride, or with `?bike=lime` in the address, and it is kept (`volta-bike` in local storage). `src/hire/brands.js` holds the four, `src/hire/index.js` changes over. The picture of the cover shows the chosen bike at once, and the bike under the rider follows every change from the moment it is loaded (`Bike.load`), also while the rest of the game still loads.
 
+`Bike.fine()` can change the model when the graphics level changes. The opening flight rehearses on High, so `warm()` prepares both models before the first ride. Otherwise the rider can have hands but no handlebars until the background queue reaches the second model.
+
+![Bicing before and after preparing both models](opening-bike.webp)
+
 | | Bicing | Cooltra, Lime, Bolt |
 |---|---|---|
 | Taken and left at | its own docks | the city's bike stands, never at a dock |

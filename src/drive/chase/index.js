@@ -3,6 +3,9 @@ import { clamp, hash } from '../../data.js';
 import { emit, on } from '../../play/bus.js';
 import { bird } from '../../pigeon/bird.js';
 import { Unit } from './unit.js';
+import { BackupCall } from './backup.js';
+import { Awareness } from './awareness.js';
+import { Tactics } from './tactics.js';
 import { Blocks } from './block.js';
 import { Traps } from './traps.js';
 import { Radio, colour } from './radio.js';
@@ -50,14 +53,32 @@ export class Chase {
   // ---------- how it begins
   /** Somebody's car is gone and they are on the phone. */
   call({ x, z, id, name, color }) {
-    this.radio.car = called(id, name, color); this.wanted = this.drive.car; if (this.on) { this.heat = Math.min(5, this.heat + .5); return; } this.reset(); this.state = 'called'; this.left = id === 'guardia_urbana' ? 1.5 : 5 + hash(++this.k, 3) * 3; if (id === 'guardia_urbana') this.heat = 2; this.last = { x, z, yaw: this.drive.body.yaw }; this.blocks.ready(); this.signs();
+    this.radio.car = called(id, name, color); this.wanted = this.drive.car; if (this.on) { this.heat = Math.min(5, this.heat + .5); return; } this.reset(); this.state = 'called'; this.left = id === 'guardia_urbana' ? 1.5 : 5 + hash(++this.k, 3) * 3; if (id === 'guardia_urbana') this.heat = 2; this.last = { x, z, yaw: this.drive.body.yaw }; this.signs();
     this.ui.toast('The owner is calling the police', 'Get away from here.', '', 3000); emit('chasecall', { x, z });
   }
   /** A police car was hit: they do not need a phone. */
-  rammed(v) { if (this.on) return; this.reset(); this.wanted = this.drive.car; this.radio.car = this.name; const c = this.target; this.last = { x: c.x, z: c.z, yaw: this.drive.body.yaw }; this.blocks.ready(); this.signs(); this.radio.say('ram', this.last, { now: true }); this.begin(); }
-  reset() { this.board.result(null); this.t = 0; this.heat = 1; this.evade = this.caught = this.cool = this.wait = 0; this.nextBlock = 20; this.spike = 0; this.bounty = 0; this.cost = 0; this.tally = { cars: 0, down: 0, traps: 0, blocks: 0, spikes: 0, hits: 0 }; this.seen = false; this.strange = false; /** Has any of them seen the car yet? Until then passers-by tell them where it is. */ this.met = false; this.shown = 1; for (const u of this.units) this.release(u); this.units = []; }
+  rammed() { if (!this.state) this.intercept(); }
+  speeding(patrol) {
+    if (!this.state && this.drive.races.state === 'go') this.intercept(patrol);
+  }
+  intercept(patrol) {
+    this.reset(); this.wanted = this.drive.car; this.radio.car = this.name;
+    const c = this.target;
+    this.last = { x: c.x, z: c.z, yaw: this.drive.body.yaw };
+    this.signs();
+    if (patrol) { this.add({ ...patrol, v: 0 }, null); this.met = true; }
+    this.radio.say(patrol ? 'seen' : 'ram', this.last, { now: true });
+    this.begin();
+  }
+  clearOrders() {
+    this.request?.clear(); this.request = this.sending = this.tactics = null;
+    for (const u of this.units) u.order = u.attackSide = null;
+  }
+  reset() { this.clearOrders(); this.peek = this.probe = 0; this.goal = null; this.board.result(null); this.t = 0; this.heat = 1; this.evade = this.caught = this.cool = this.wait = 0; this.nextBlock = 20; this.spike = 0; this.bounty = 0; this.cost = 0; this.tally = { cars: 0, down: 0, traps: 0, blocks: 0, spikes: 0, hits: 0 }; this.seen = false; this.strange = false; /** Has any of them seen the car yet? Until then passers-by tell them where it is. */ this.met = false; this.shown = 1; for (const u of this.units) this.release(u); this.units = []; this.traffic.police = []; }
   begin() {
-    this.state = 'hunt'; this.board.open(true); this.drive.motor.choose('race'); this.drive.mood('chase'); this.recruit(); this.wait = 20; emit('pursuit', {}); this.sound.ping(196, .7, .08, 'sawtooth'); this.sound.ping(147, .9, .08, 'sawtooth', .16);
+    this.state = 'hunt'; this.blocks.ready();
+    this.awareness = new Awareness(this);
+    this.board.open(true); this.drive.motor.choose('race'); this.drive.mood('chase'); this.tactics = new Tactics(); this.recruit(); this.wait = this.units.length ? 0 : 3; emit('pursuit', {}); this.sound.ping(196, .7, .08, 'sawtooth'); this.sound.ping(147, .9, .08, 'sawtooth', .16);
     if (!this.store.told) { this.store.told = true; this.save(); setTimeout(() => this.on && this.ui.hint('Get out of their sight. On the map: <b>red triangles</b> are traps to pull down on them, <b>blue houses</b> are hideouts', 9000), 5200); }
   }
   /** Police cars that are on patrol close by turn their siren on. */
@@ -65,15 +86,16 @@ export class Chase {
 
   add(at, way) { const D = this.drive, u = new Unit({ traffic: this.traffic, streets: this.streets, obstacles: D.obstacles, room: this.room, ask: (...a) => D.gps().tiles.ask(...a) }, at, way, ++this.k, Math.floor(this.heat), D.on ? D.body.spec : undefined); this.units.push(u); this.tally.cars++; this.traffic.police = this.units.map(q => q.item); this.signs(); return u; }
   /** Another car joins in, from round a corner. */
-  async send() {
-    if (this.sending) return; this.sending = true;
+  async send(count = 1) {
+    if (this.sending || !this.on || this.state === 'called') return;
+    const request = this.sending = this.tally;
     try {
-      const S = this.streets, D = this.drive, c = this.target, v = c.speed, G = D.gps(); await G.tiles.ready; const eye = D.on ? { x: c.x, z: c.z, fx: c.fx, fz: c.fz } : { x: c.x, z: c.z, fx: 0, fz: 0 };
+      const S = this.streets, D = this.drive, c = this.target, v = c.speed, G = D.gps(); await G.tiles.ready; if (this.sending !== request) return; const eye = D.on ? { x: c.x, z: c.z, fx: c.fx, fz: c.fz } : { x: c.x, z: c.z, fx: 0, fz: 0 };
       for (let i = 0; i < 26; i++) {
         const front = hash(this.k * 7 + i, 5) < .72 && v > 6, yaw = front ? Math.atan2(c.vx, -c.vz) + (hash(i, this.k) - .5) * 2 : hash(i, this.k + 9) * 6.283, r = 120 + hash(i + 3, this.k) * 130 + (front ? v * 2.5 : 0), q = S.nearest(c.x + Math.sin(yaw) * r, c.z - Math.cos(yaw) * r, 60, 4); if (!q || S.w[q.e] < 5 || Math.hypot(q.x - c.x, q.z - c.z) < 85 || S.clear(eye.x, eye.z, q.x, q.z) && Math.hypot(q.x - c.x, q.z - c.z) < 210) continue;
-        const way = await G.tiles.ask('way', { from: [q.x, q.z], to: [c.x + c.vx * 3, c.z + c.vz * 3], mode: 'siren' }); if (!way || way.len < 40 || way.len > 900) continue; if (!this.on || this.state === 'called') return; const P = way.pts, at = { x: P[0], z: P[1], yaw: Math.atan2(P[4] - P[0], P[1] - P[5]), v: 13 }; if (!D.obstacles.free({ x: at.x, z: at.z, fx: Math.sin(at.yaw), fz: -Math.cos(at.yaw), hl: 2.6, hw: 1.1 })) continue; this.add(at, way); return;
+        const way = await G.tiles.ask('way', { from: [q.x, q.z], to: [c.x + c.vx * 3, c.z + c.vz * 3], mode: 'siren' }); if (this.sending !== request || this.units.length >= this.level.cars) return; if (!way || way.len < 40 || way.len > 900) continue; const P = way.pts, at = { x: P[0], z: P[1], yaw: Math.atan2(P[4] - P[0], P[1] - P[5]), v: 13 }; if (!D.obstacles.free({ x: at.x, z: at.z, fx: Math.sin(at.yaw), fz: -Math.cos(at.yaw), hl: 2.6, hw: 1.1 })) continue; this.add(at, way); if (--count <= 0 || this.units.length >= this.level.cars) return;
       }
-    } catch (e) { console.warn('no police car can come:', e.message); } finally { this.sending = false; }
+    } catch (e) { console.warn('no police car can come:', e.message); } finally { if (this.sending === request) this.sending = null; }
   }
   /** Out of the chase, back into the ordinary street, where it is towed or drives home when nobody looks. */
   release(u) { const T = this.traffic, v = u.item; v.chasing = false; v.racer = false; v.state.siren = 0; v.keep = 0; v.rest = 9; T.types[v.t].n++; if (!T.loose.includes(v)) { v.loose = this.drive.obstacles.asLoose(u.body, v); T.loose.push(v); } }
@@ -83,7 +105,12 @@ export class Chase {
     if (!(dt > 0) || FILM) return; const D = this.drive, c = this.target; this.marks(dt); this.traps.step(dt, D.bike.pos, (what, p, b) => this.fell(what, p, b), D.on ? D.body : null); if (D.on) { const p = this.traps.hit(D.body); if (p) this.pull(p); } this.radio.step(dt); this.board.step(dt, this); this.shelter(dt, c); this.point(dt);
     if (this.state === 'busted' || this.state === 'escaped') { this.after -= dt; this.idle(dt); if (this.after <= 0) this.close(); return; } if (!this.on) return;
     if (this.state === 'called') { if ((this.left -= dt) > 0) { this.last.yaw = D.body.yaw; return; } this.radio.say('call', this.last, { now: true }); this.last = { x: c.x, z: c.z, yaw: D.body.yaw }; return this.begin(); }
-    this.t += dt; this.climb(dt); this.look(dt, c); this.force(dt, c); this.move(dt, c); if (this.state === 'hunt') this.arrest(dt, c); this.streetwork(dt, c);
+    this.t += dt; this.climb(dt); this.awareness.step(dt); this.look(dt, c);
+    if (!this.on) return;
+    this.force(dt, c); this.move(dt, c);
+    if (this.state === 'hunt') this.arrest(dt, c);
+    if (!this.on) return;
+    this.streetwork(dt, c); this.radio.warn(dt, this);
     if (D.on) this.bounty += dt * BOUNTY.second * Math.floor(this.heat) * (this.seen ? 1 : .35); if (this.radio.idle && this.seen && c.speed > 8) this.radio.say('way', this.last);
   }
   /** Time and wrecks make it worse. */
@@ -91,7 +118,7 @@ export class Chase {
   /** Who sees the car, and what happens when nobody does. */
   look(dt, c) {
     if ((this.peek = (this.peek || 0) - dt) <= 0) {
-      this.peek = .18; const L = this.level, D = this.drive; this.strange = !!this.wanted && D.on && D.car !== this.wanted; const range = this.away ? 0 : this.hidden && this.state === 'search' ? HIDDEN : this.strange && this.state === 'search' ? STRANGER : L.sees * (this.state === 'search' ? .8 : 1); let any = false;
+      this.peek = .18; const L = this.level, D = this.drive; this.strange = !!this.wanted && D.on && D.car !== this.wanted; const range = this.away ? 0 : this.hidden && this.state === 'search' ? HIDDEN : this.strange && this.state === 'search' ? STRANGER : L.sees * (this.state === 'search' ? .8 : 1); let any = this.awareness.seesFromAir;
       for (const u of this.units) { const d = u.far(c); u.sees = !u.dead && d < range && (d < 9 || this.streets.clear(u.x, u.z, c.x, c.z)); any ||= u.sees; } if (!any && range) for (const b of this.blocks.list) if (b.state === 'up' && Math.hypot(b.x - c.x, b.z - c.z) < 60) any = true; this.seen = any;
     }
     if (this.seen && !this.met) { this.met = true; this.radio.say('seen', { x: c.x, z: c.z, yaw: this.last.yaw }, { now: true }); } if (!this.met) { this.last.x = c.x; this.last.z = c.z; if (this.t < TOLD) return; this.met = true; }
@@ -102,16 +129,28 @@ export class Chase {
   /** Keeps as many police cars in the chase as its level asks for. */
   force(dt, c) {
     for (let i = this.units.length - 1; i >= 0; i--) {
-      const u = this.units[i], d = u.far(c); if (u.dead) { if (!u.told) { u.told = true; this.tally.down++; const pts = BOUNTY.down * Math.floor(this.heat); this.bounty += pts; this.heat = Math.min(5, this.heat + .22); this.board.flash('Police car disabled', `+${pts.toLocaleString('en-US')}`); this.radio.say('down', u.body, {}); this.climbOut(u); } if (u.body.speed < .4) { this.release(u); this.units.splice(i, 1); } continue; }
+      const u = this.units[i], d = u.far(c); u.order = u.attackSide = null; if (u.dead) { if (!u.told) { u.told = true; this.tally.down++; const pts = BOUNTY.down * Math.floor(this.heat); this.bounty += pts; this.heat = Math.min(5, this.heat + .22); this.board.flash('Police car disabled', `+${pts.toLocaleString('en-US')}`); this.radio.say('down', u.body, {}); this.climbOut(u); } if (u.body.speed < .4) { this.release(u); this.units.splice(i, 1); } continue; }
       if (u.hopeless(d) || d > 150 && u.lost > 2) { this.traffic.unseen(u.item, this.drive.bike.pos) || d > 200 ? null : this.release(u); this.units.splice(i, 1); }
     }
-    this.traffic.police = this.units.map(u => u.item); const alive = this.units.length; this.wait = alive < this.level.cars ? this.wait + dt : 0; if (this.wait > (alive ? this.level.next : 3)) { this.wait = 0; this.send(); if (this.t > 30 && hash(this.k, 77) < .3) this.radio.say('back', this.last); }
+    this.traffic.police = this.units.map(u => u.item);
+    if (this.sending || this.units.length >= this.level.cars) { this.wait = 0; this.request?.clear(); this.request = null; return; }
+    if (!this.request && this.state === 'hunt') {
+      const caller = this.units.find(u => u.sees && !u.dead);
+      if (caller) { this.request = new BackupCall(this, caller); this.wait = Math.min(this.wait, this.level.next - 4); }
+    }
+    this.request?.step(dt, this); this.wait += dt;
+    if (this.backup === 0) {
+      const count = this.request ? Math.min(2, this.level.cars - this.units.length) : 1;
+      this.request?.clear(); this.request = null; this.wait = 0; this.send(count);
+      if (this.t > 30 && hash(this.k, 77) < .3) this.radio.say('back', this.last);
+    }
   }
   /** Seconds until the next car joins; null if all are there. */
-  get backup() { return this.on && this.state !== 'called' && this.units.length < this.level.cars ? Math.max(0, (this.units.length ? this.level.next : 3) - this.wait) : null; }
+  get backup() { return this.on && this.state !== 'called' && this.units.length < this.level.cars ? Math.max(0, (this.request?.seconds ?? (this.units.length ? this.level.next : 3)) - this.wait) : null; }
   climbOut(u) { const c = u.body, P = this.traffic.people, side = hash(u.n, 5) < .5 ? -1 : 1, x = c.x - c.fz * side * (c.hw + .7), z = c.z + c.fx * side * (c.hw + .7), p = P.make({ id: 'guardia', x, z, yaw: c.yaw - side * Math.PI / 2, mode: 'walk', sp: 1.2, lead: { gone: 1 } }); u.item.state.empty = 1; if (p) { this.drive.street.bodies.face(p, 9); setTimeout(() => !p.gone && this.drive.street.bodies.gest(p, 'fist', 4), 900); } }
   move(dt, c) {
     const all = this.outlines(), t = this.seen || !this.met || this.state === 'hunt' && this.evade < 2.4 ? c : null, L = [...this.units].sort((a, b) => a.far(c) - b.far(c)); this.probe = (this.probe || 0) + dt; if (!t && (!this.goal || this.probe > 7)) { this.probe = 0; this.goal = this.units.map((_, i) => { const a = this.last.yaw + (hash(++this.k, i) - .5) * (this.state === 'search' ? 5 : 1.6), r = 40 + hash(this.k, 8) * (this.state === 'search' ? 190 : 90); return { x: this.last.x + Math.sin(a) * r, z: this.last.z - Math.cos(a) * r, vx: 0, vz: 0, speed: 0 }; }); }
+    this.tactics?.step(dt, this, c);
     this.units.forEach((u, i) => { const known = !!t, slot = L.indexOf(u); if (t) this.goal = null; u.step(dt, t || this.goal[i % this.goal.length] || this.last, all, known, slot); });
     if (this.drive.on) for (const u of this.units) { if (u.touch > 0) u.touch -= dt; }
   }
@@ -123,7 +162,7 @@ export class Chase {
     let close = 0; for (const u of this.units) if (!u.dead && u.sees && u.far(c) < NEAR) close++; const slow = c.speed < (c.afoot ? 7 : CREEPS), was = this.caught; this.caught = clamp(this.caught + (close && slow && !this.away ? dt * (.85 + .1 * close) / (CAUGHT - .3 * Math.floor(this.heat)) : -dt * .55), 0, 1); if (this.caught > .3 && was <= .3) this.sound.ping(880, .15, .05, 'square'); if (this.caught >= 1) this.bust();
   }
   streetwork(dt, c) {
-    const L = this.level, D = this.drive; if (L.block && this.state === 'hunt' && this.seen && D.on && c.speed > 11 && !this.blocks.list.length && (this.nextBlock -= dt) <= 0) { const nail = this.heat >= 4 || this.heat >= 3 && hash(this.k, 21) < .45, b = this.blocks.raise(c, { nail, hidden: q => !this.streets.clear(c.x, c.z, q.x, q.z) }); this.nextBlock = b ? L.block : 2.5; if (b) { const at = { x: b.x, z: b.z, yaw: this.last.yaw }; this.radio.say(nail ? 'spikes' : 'block', at, { now: true }); this.board.flash(nail ? 'Spike strip ahead' : 'Roadblock ahead', '', 'warn'); this.k++; } }
+    const L = this.level, D = this.drive; if (L.block && this.state === 'hunt' && this.seen && D.on && c.speed > 11 && !this.blocks.list.length && (this.nextBlock -= dt) <= 0) { const nail = this.heat >= 4 || this.heat >= 3 && hash(this.k, 21) < .45, b = this.blocks.raise(c, { nail, hidden: q => !this.streets.clear(c.x, c.z, q.x, q.z) }); this.nextBlock = b ? L.block : 2.5; if (b) { const at = { x: b.x, z: b.z, yaw: this.last.yaw }; this.radio.say(b.nail ? 'spikes' : 'block', at, { now: true, side: b.nail?.side }); this.board.flash(b.nail ? `Spikes ${b.nail.side}` : 'Roadblock ahead', '', 'warn'); this.k++; } }
     this.blocks.step(dt, D.on || this.on ? c : null, (what, b) => {
       if (what === 'burst') { this.tally.spikes++; (D.body.damage ??= new Damage()).burst(D.body); this.radio.say('burst', this.last, { now: true }); this.board.flash('Tyres burst', 'A hideout has new ones', 'warn'); this.sound.one('crash', .7, { rate: 1.5 }); for (const a of [0, .07, .15]) this.sound.one('knock', .7, { rate: .6, at: a }); }
       else if (what === 'through') { this.tally.blocks++; const pts = BOUNTY.block * Math.floor(this.heat); this.bounty += pts; this.board.flash('Roadblock passed', `+${pts.toLocaleString('en-US')}`); this.radio.say('through', this.last); }
@@ -146,16 +185,27 @@ export class Chase {
   /** On both maps: traps, hideouts and, during a chase, the police. */
   signs() {
     const G = this.drive.gps(); if (!G?.blips) { this.placed = false; return; } for (const h of this.hideouts) G.blips.add({ id: 'hideout ' + h.id, x: h.x, z: h.z, icon: 'hideout', label: h.name, edge: false, data: { text: 'A side street where nobody asks questions. They stop looking sooner here, and your car is mended.' } }); for (const p of this.traps.places) { p.moved = () => { const b = G.blips.get('trap ' + p.id); if (b) { b.x = p.x; b.z = p.z; } }; G.blips.add({ id: 'trap ' + p.id, x: p.x, z: p.z, icon: 'trap', label: p.name, data: { text: 'Drive through its feet with the police behind you.' } }); }
-    for (let i = 0; i < 8; i++) G.blips.add({ id: 'cop ' + i, x: 0, z: 0, icon: 'cop', label: 'Guàrdia Urbana', edge: true, live: () => { const u = this.units[i]; return u && !u.dead && this.on ? [u.x, u.z] : null; } });
+    for (let i = 0; i < 8; i++) G.blips.add({ id: 'cop ' + i, x: 0, z: 0, icon: 'cop', label: 'Guàrdia Urbana', edge: true, live: () => { const u = this.units[i]; return u && !u.dead && this.on && u !== this.request?.caller && this.awareness?.showCop(u) ? [u.x, u.z] : null; } });
   }
 
   // ---------- how it ends
-  finish(state) { const S = this.store, D = this.drive; this.state = state; this.after = CARD; this.bounty = Math.round(this.bounty / 10) * 10; D.motor.choose('sport'); D.mood(null); this.board.open(false); this.blocks.clear(); this.hidden = null; return S; }
+  finish(state) {
+    this.clearOrders(); this.radio.quietWarnings(); this.awareness?.stop(); this.awareness = null;
+    const D = this.drive;
+    this.state = state; this.after = CARD; this.bounty = Math.round(this.bounty / 10) * 10;
+    D.motor.choose(D.races.on ? 'race' : 'sport'); D.mood(D.races.on ? 'race' : null);
+    this.board.open(false); this.blocks.clear(); this.hidden = null;
+    return this.store;
+  }
   escape() {
     const S = this.finish('escaped'), record = this.bounty > S.best; S.escapes++; S.bounty += this.bounty; S.best = Math.max(S.best, this.bounty); this.save(); this.radio.say('gone', this.last, { now: true }); for (const u of this.units) this.release(u); this.units = []; this.traffic.police = []; this.sound.found(); emit('gotaway', { bounty: this.bounty });
-    this.swap = false; this.board.result({ won: true, time: this.t, bounty: this.bounty, total: S.bounty, record, heat: Math.floor(this.heat), cost: this.cost, ...this.tally }, () => this.close());
+    this.swap = false;
+    if (this.drive.races.on) { this.board.flash('Escaped', `+${this.bounty} bounty`); return this.close(); }
+    this.board.result({ won: true, time: this.t, bounty: this.bounty, total: S.bounty, record, heat: Math.floor(this.heat), cost: this.cost, ...this.tally }, () => this.close());
   }
   bust() {
+    this.drive.races.giveUp();
+    if (this.drive.races.pending) this.drive.races.close();
     const S = this.finish('busted'), D = this.drive, R = D.races.store, fine = Math.min(R.money, FINE * Math.floor(this.heat)); S.busts++; R.money -= fine; this.save(); this.radio.say('busted', this.last, { now: true }); this.sound.ping(110, 1.2, .1, 'sawtooth'); this.sound.ping(82, 1.6, .1, 'sawtooth', .12); emit('busted', {}); D.held = true; this.caughtAt = D.on; this.officers();
     this.board.result({ won: false, time: this.t, bounty: this.bounty, fine, money: R.money, heat: Math.floor(this.heat), cost: this.cost, ...this.tally }, () => this.close());
   }
@@ -165,10 +215,12 @@ export class Chase {
   /** The result is put away. After an arrest one stands before the nearest police station, without the car. */
   async close() {
     if (this.closing || this.state !== 'busted' && this.state !== 'escaped') return; const was = this.state; this.closing = true; this.board.result(null); this.after = 1e9;
-    try { if (was === 'busted') { const D = this.drive; D.held = false; for (const u of this.units) this.release(u); this.units = []; this.traffic.police = []; if (D.on) { const v = D.car; D.leave(true); if (v) { const T = this.traffic, i = T.loose.indexOf(v); if (i >= 0) { T.loose.splice(i, 1); T.types[v.t].n--; } } else { D.out = false; D.tesla.root.position.y = -80; } } const P = D.foot.loss.police, s = P?.nearest(); if (s) { const d = P.door(s); await D.walk.set(d.x + Math.sin(d.yaw) * 1.6, d.z - Math.cos(d.yaw) * 1.6, d.yaw); this.ui.toast(s.name, 'They kept the car. You kept your shoes.', '', 4200); } } } finally { this.state = null; this.closing = false; this.swap = false; this.radio.stop(); }
+    try { if (was === 'busted') { const D = this.drive; D.held = false; for (const u of this.units) this.release(u); this.units = []; this.traffic.police = []; if (D.on) { const v = D.car; D.leave(true); if (v) { const T = this.traffic, i = T.loose.indexOf(v); if (i >= 0) { T.loose.splice(i, 1); T.types[v.t].n--; } } else { D.out = false; D.tesla.root.position.y = -80; } } const P = D.foot.loss.police, s = P?.nearest(); if (s) { const d = P.door(s); await D.walk.set(d.x + Math.sin(d.yaw) * 1.6, d.z - Math.cos(d.yaw) * 1.6, d.yaw); this.ui.toast(s.name, 'They kept the car. You kept your shoes.', '', 4200); } } } finally { this.state = null; this.closing = false; this.swap = false; this.radio.stop();
+      if (this.drive.races.pending) this.drive.races.showResult();
+    }
   }
   /** The player is somewhere else at once, by map: nobody can follow that. */
-  vanish() { if (!this.on && this.state === null) return; for (const u of this.units) this.release(u); this.units = []; this.traffic.police = []; if (this.on) this.finish(null); this.state = null; this.board.result(null); this.blocks.clear(); this.radio.stop(); this.drive.held = false; }
+  vanish() { if (!this.on && this.state === null) return; if (this.drive.races.pending) this.drive.races.close(); for (const u of this.units) this.release(u); this.units = []; this.traffic.police = []; if (this.on) this.finish(null); this.state = null; this.board.result(null); this.blocks.clear(); this.radio.stop(); this.drive.held = false; }
   /** Something was hit. what: 'wall' or a vehicle. */
   struck(blow, what) { if (what !== 'wall' && what.t !== undefined && this.traffic.types[what.t].id === 'guardia_urbana' && blow > 1.4 && !this.on && !this.state) this.rammed(what); if (!this.on || blow < 1.5) return; this.tally.hits++; this.cost += Math.round(what === 'wall' ? 120 + blow * 60 : 350 + blow * 190); if (what !== 'wall') this.bounty += BOUNTY.bump * Math.floor(this.heat); }
 }

@@ -58,4 +58,4 @@ export class Clutter {
 /** Turned by its compass yaw and leaning lx east, lz south for each metre of height. */
 const stand = q => { const c = Math.cos(q.yaw), s = Math.sin(q.yaw); return new Float32Array([c, 0, s, 0, q.lx, 1, q.lz, 0, -s, 0, c, 0, q.x, q.y ?? 0, q.z, 1]); };
 /** What people tie to street lamps. */
-export function notices(lamps) { return lamps.filter((o, i) => hash(i, 911) < .34).map((o, i) => ({ x: o.x, y: o.y, z: o.z, yaw: o.yaw + Math.floor(hash(i, 912) * 4) * Math.PI / 2 })); }
+export function notices(lamps) { return lamps.filter((o, i) => hash(i, 911) < .34).map((o, i) => o.notice = { x: o.x, y: o.y, z: o.z, yaw: o.yaw + Math.floor(hash(i, 912) * 4) * Math.PI / 2 }); }

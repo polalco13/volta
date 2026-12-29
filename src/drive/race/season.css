@@ -1,0 +1,26 @@
+.raceend:not(.off) { width: 100%; align-content: safe center; padding: 12px }
+.raceend .go { flex-wrap: wrap; justify-content: center }
+.raceend:has(.season) > :not(.season) { display: none }
+.raceend:has(.season) { background: #070808bc }
+.raceend .season { width: min(720px, 100vw - 24px); padding: clamp(14px, 3vw, 28px); background: #0e1013f5; border-top: 5px solid var(--swatch); text-align: left }
+.season header, .season nav button { display: flex; align-items: center; justify-content: space-between; gap: 8px }
+.season h3 { margin: 0; font-size: clamp(20px, 3.5vw, 32px); text-transform: uppercase; font-style: italic }
+.season p { margin: 14px 0; font: 500 15px/1.35 var(--font-sans); color: #dfdbd0 }
+.season-grid { display: grid; grid-template-columns: minmax(210px, 2fr) 3fr; gap: 18px }
+.raceend .season button { display: block; padding: 11px 12px; font-size: 16px; text-align: left; text-transform: none; transform: none; line-height: 1.12 }
+.season button:not(:disabled):hover, .season button:focus-visible { outline: 2px solid #fff; outline-offset: -2px }
+.season button:disabled { cursor: auto }
+.season .main:disabled { background: #343537; color: #dedaca }
+.raceend .season-grid button { width: 100%; margin-top: 4px; background: #fff1 }
+.raceend .season-grid button.main:not(:disabled) { background: #ffb62e }
+.raceend .season nav button { display: flex }
+.season button b, .raceend .sub strong { color: #ffce5d }
+.season nav button[aria-pressed=true] { box-shadow: inset 4px 0 var(--swatch); background: #ffffff29 }
+.season-goals b { display: inline-block; margin-right: 5px }
+.season-goals i { display: inline-block; vertical-align: middle; margin-right: 7px; width: 26px; height: 15px; background: var(--swatch); transform: skewX(-12deg) }
+@media (max-width: 580px) {
+  .season-grid { grid-template-columns: 1fr; gap: 8px }
+  .season nav { display: grid; grid-template-columns: 1fr 1fr; column-gap: 4px }
+  .raceend .season nav button { font-size: 14px; padding: 8px }
+  .season p { font-size: 13px; margin: 9px 0 }
+}

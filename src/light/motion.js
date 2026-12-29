@@ -91,17 +91,22 @@ export class Motion {
 
   /** Copies that are drawn in one go carry their steps in two attributes of the shape, which begin() fills in. A shape that several of them share only serves the first. */
   follow(mesh, state) {
-    const M = mesh.instanceMatrix, now = M.array, n = Math.min(mesh.count, M.count), changed = M.version !== state.version; state.version = M.version; state.run = changed ? state.run + 1 : 0;
+    const order = mesh.crowd?.shown === undefined ? undefined : mesh.crowd.items;
+    const M = mesh.instanceMatrix, now = M.array, n = Math.min(mesh.count, M.count), changed = M.version !== state.version && order === state.order; state.version = M.version; state.order = order; state.run = changed ? state.run + 1 : 0;
     if (!changed || this.jump) { if (state.live) this.rest(state); if (!changed) return; }
     const { geometry } = mesh, owner = this.owners.get(geometry), size = n * 16; if (!state.was || state.was.length < now.length) state.was = new Float32Array(now.length);
     if (state.run >= SETTLED && !this.jump && (!owner || owner === mesh || !this.crowds.has(owner))) {
       this.owners.set(geometry, mesh); state.shift ??= four(M.count); state.spin ??= four(M.count);
-      const A = state.shift.array, B = state.spin.array, onLand = kind(mesh.material) === HEIGHT_KIND.origin, m = this.move, held = Math.min(n, state.count);
-      for (let i = 0; i < n; i++) { if (i < held) step(state.was, i * 16, now, i * 16, onLand, m); else m.fill(0); const o = i * 4; A[o] = m[0]; A[o + 1] = m[1]; A[o + 2] = m[2]; B[o] = m[3]; B[o + 1] = m[4]; B[o + 2] = m[5]; }
+      const A = state.shift.array, B = state.spin.array, onLand = kind(mesh.material) === HEIGHT_KIND.origin, m = this.move, drawn = mesh.crowd?.drawn;
+      for (let i = 0; i < n; i++) {
+        const j = drawn && state.drawn && state.drawn[i] !== drawn[i] ? state.drawn.indexOf(drawn[i]) : i;
+        if (j >= 0 && j < state.count) step(state.was, j * 16, now, i * 16, onLand, m); else m.fill(0);
+        const o = i * 4; A[o] = m[0]; A[o + 1] = m[1]; A[o + 2] = m[2]; B[o] = m[3]; B[o + 1] = m[4]; B[o + 2] = m[5];
+      }
       sent(state.shift, n); sent(state.spin, n); state.live = true;
       if (geometry.attributes.lGoA !== state.shift) { geometry.setAttribute('lGoA', state.shift); geometry.setAttribute('lGoB', state.spin); }
     }
-    state.was.set(size === now.length ? now : now.subarray(0, size)); state.count = n;
+    state.was.set(size === now.length ? now : now.subarray(0, size)); state.count = n; state.drawn = mesh.crowd?.drawn;
   }
   rest(state) { for (const q of [state.shift, state.spin]) { q.array.fill(0); sent(q, q.count); } state.live = false; }
 

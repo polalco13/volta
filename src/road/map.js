@@ -26,7 +26,7 @@ function panotTone(name, x, grid, choice, g) {
   return nine + Math.floor(g * (diagonal - nine));
 }
 
-export function styles(S) {
+export function styles(S, flush) {
   const n = S.n, out = { pave: new Uint8Array(n), road: new Uint8Array(n), tone: new Uint8Array(n), district: new Array(n) };
   for (let e = 0; e < n; e++) {
     const o = S.at(e, S.len[e] / 2), nm = S.names[S.name[e] - 1] || '', id = S.name[e] || 5000 + e, h = hash(id, 311), g = hash(id, 312), rank = S.rank[e], w = S.w[e], d = out.district[e] = district(o.x, o.z), lane = rank > 3 && w < 7.6;
@@ -41,7 +41,7 @@ export function styles(S) {
     else if (NEW.has(d)) pave = h < .6 ? PAVE.slab : PAVE.panot;
     else if (d === 'poblenou') { if (h < .22) pave = PAVE.slab; }
     else if (d === 'montjuic' || d === 'ciutadella') pave = h < .4 ? PAVE.tar : h < .7 ? PAVE.slab : PAVE.panot;
-    out.pave[e] = pave; out.road[e] = road;
+    out.pave[e] = pave; out.road[e] = rank === 6 && !flush[e] ? ROAD.tar : road;
     const grid = GRID.has(d), choice = hash(id, 314);
     out.tone[e] = pave === PAVE.panot ? panotTone(nm, o.x, grid, choice, g) : Math.floor(g * (grid && choice < .7 ? 22 : 32));
   } return out;

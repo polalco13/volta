@@ -1,0 +1,37 @@
+#ui.racing.chasing .wanted { left: auto; right: 24px; top: 76px; text-align: right }
+#ui.racing.chasing .wanted .pips { justify-content: flex-end }
+#ui.racing.chasing .turn { top: 104px }
+#ui.racing.chasing .dispatch { top: 12px }
+@media (max-width: 1120px) {
+  #ui.racing .race { left: 14px; top: 18px; min-width: 0; width: 25vw }
+  #ui.racing .race .row { flex-wrap: wrap; gap: 2px 10px; margin: 6px 0; font-size: 16px; line-height: 1.15 }
+  #ui.racing .race .row span { width: auto }
+  #ui.racing .race ol { min-width: 0 }
+  #ui.racing .race li { font-size: 15px }
+  #ui.racing .race li i { padding-left: 0; white-space: nowrap }
+  #ui.racing.chasing .wanted { top: 64px; right: 14px }
+  #ui.racing.chasing .wanted .x { font-size: 41px }
+  #ui.racing.chasing .wanted .pips i { width: 14px }
+  #ui.racing.chasing .wanted p { font-size: 16px }
+  #ui.racing.chasing .wanted p small { font-size: 10px }
+  #ui.racing.chasing .turn { top: 98px; max-width: 45vw }
+  #ui.racing.chasing .turn b { font-size: 23px }
+  #ui.racing.chasing .turn span { max-width: 20vw }
+}
+@media (max-width: 640px) {
+  #ui.racing .race { width: 46vw }
+  #ui.racing.chasing .wanted p small { display: block }
+  #ui.racing.chasing .turn { top: 206px; max-width: 95vw }
+  #ui.racing.chasing .turn span { max-width: 45vw }
+  #ui.racing.chasing .dispatch { top: auto }
+}
+@media (max-width: 640px) and (max-height: 699px) {
+  #ui.racing.chasing .wanted p small { display: inline; margin-left: 6px }
+  #ui.racing.chasing .turn { top: 180px; padding: 5px 9px }
+  #ui.racing.chasing .turn svg { width: 40px; height: 40px }
+}
+@media (max-height: 560px) {
+  #ui.racing .race { width: 25vw }
+  #ui.racing.chasing .turn { top: 8px; max-width: 42vw }
+  #ui.racing.chasing .dispatch { top: 95px; bottom: auto; padding: 5px 9px }
+}

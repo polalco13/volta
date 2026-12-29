@@ -36,7 +36,9 @@ Every lit material takes part without being changed. three.js builds all its lit
 | streaks | `smear.js` | what an open shutter sees, 180 degrees at 60 pictures a second and never longer than 2.2 hundredths of the picture's height. Off in the menu, and from the start for whoever asks their computer for less motion |
 | print | `develop`, `mEnd` | glow, eye, curve; then writing (`writing.js`); sharpness, grain |
 
-- **Three sizes** (`quality` in `src/main.js`). The *world* is drawn small, with one sample a dot: `share` x `dpr` dots to a CSS pixel. The memory brings it up to the *finished picture*: `out` dots to a CSS pixel (High: all that the screen has, Medium 1.5, Low 1). The *canvas* has every dot of the screen at every level, so the browser never stretches it and a change of level never wipes it. `src/screen.js` counts the dots. A finished picture stops at 3840 x 2160 dots; only Ultra, which draws the world at full size too, goes beyond. Phones keep a canvas of one dot to a CSS pixel, to save memory.
+- **Three sizes** (`quality` in `src/main.js`). The *world* is drawn small, with one sample a dot: `share` x `dpr` dots to a CSS pixel. The memory brings it up to the *finished picture*: `out` dots to a CSS pixel (High: all that the screen has, Medium 1.5, Low 0.8). On Low, a 1920 × 1080 screen draws the world at 1018 × 572 and finishes it at 1536 × 864. The *canvas* has every dot of the screen at every level, so the browser never stretches it and a change of level never wipes it. `src/screen.js` counts the dots. A finished picture stops at 3840 x 2160 dots; only Ultra, which draws the world at full size too, goes beyond. Phones keep a canvas of one dot to a CSS pixel, to save memory.
+
+  ![Low at 1920 × 1080: the same view at the old size (left) and the smaller size (right)](low-frame-size.webp)
 
   ![Left before, right after: a street and the map on a screen of 2 dots to a CSS pixel. Below: rain on Low and Ultra before, then on Low and Ultra after](crisp-look.webp)
 

@@ -17,7 +17,7 @@ const BOX = [[-6, 0], [5.8, 0], [.4, -2.9], [.4, 2.9], [-5.4, 3.6], [-5.4, -3.6]
 export class Unit {
   /** at: { x, z, yaw, v }; way: how it gets to the target, from ways.js, or null; n: its number in this chase; heat: 1 to 5; prey: what the hunted car can do, as OWN in body.js. The first who come are a little slower than that, the last much faster. */
   constructor({ traffic, streets, obstacles, room, ask }, at, way, n, heat, prey = OWN) {
-    Object.assign(this, { traffic, streets, obstacles, room, ask, n, heat }); const ti = traffic.types.findIndex(t => t.id === 'guardia_urbana'), T = traffic.types[ti], heavy = heat > 3 && n % 3 === 2; this.role = n % 4;
+    Object.assign(this, { traffic, streets, obstacles, room, ask, n, heat }); const ti = traffic.types.findIndex(t => t.id === 'guardia_urbana'), T = traffic.types[ti], heavy = heat > 3 && n % 3 === 2; this.order = this.attackSide = null;
     this.body = new CarBody({ ...OWN, ...CARS.guardia_urbana, frontalArea: 2.6, mass: heavy ? HEAVY : 1820, push: Math.max(4, prey.push * FASTER(heat)), power: Math.max(62, prey.power * FASTER(heat)), top: Math.max(44, prey.top * (.9 + heat * .045)), grip: Math.max(1.02, prey.grip * (.96 + heat * .022)), hl: T.L / 2, hw: T.w, track: T.w * 1.72, front: T.L * .3, back: T.L * .31 }); this.body.frail = .22; this.body.tender = heavy ? 1 : 2.1; this.body.police = true;
     this.under = new Under(streets); this.skill = 1.04 + heat * .05; this.pilot = null; this.look = 0; this.turn = 0; this.still = this.back = this.lost = 0; this.asked = -9; this.sees = false; this.age = 0; this.seenFor = 0;
     this.item = { ...traffic.fresh(ti, 0, 0, 1, { x: 0, z: 0, dx: 0, dz: -1 }), color: 0xffffff, loose: this.body, chasing: true, racer: true, dirt: .1 }; this.item.state.siren = 1; this.body.vehicle = this.item; this.outline = { x: 0, z: 0, fx: 0, fz: -1, hl: T.L / 2, hw: T.w, v: 0, drive: true, body: this.body };
@@ -29,32 +29,36 @@ export class Unit {
 
   follow(way) { this.line = racingLine(way, this.streets); this.pilot = new Pilot(this.line, this.skill, this.n + 11); this.pilot.calm = 1e9; }
   /** Asks for the way to x, z anew, now and then; whoever is already on a good way keeps it. */
-  async route(x, z) {
+  async route(x, z, cutoff) {
     const c = this.body; if (this.asking || this.age - this.asked < WAIT) return; const end = this.line?.at(-1); if (end && this.pilot.i < this.line.length - 8 && Math.hypot(end.x - x, end.z - z) < 45) return; this.asking = true; this.asked = this.age;
-    try { const w = await this.ask('way', { from: [c.x, c.z], to: [x, z], mode: 'siren', heading: c.yaw }); if (w && w.len > 14 && w.len < 2600) this.follow(w); } catch { /* the old way is still there */ } finally { this.asking = false; }
+    try { const w = await this.ask('way', { from: [c.x, c.z], to: [x, z], mode: 'siren', heading: c.yaw }); if (w && w.len > 14 && w.len < 2600 && this.order?.cutoff === cutoff) this.follow(w); } catch { /* the old way is still there */ } finally { this.asking = false; }
   }
 
   /** target: { x, z, vx, vz, fx, fz, speed, hl, hw, afoot }, or where it was last seen; known: is it in somebody's view? slot: its place in the box. */
   step(dt, target, others, known, slot) {
-    this.age += dt; const c = this.body; if (this.dead) return this.wreck(dt); const d = this.far(target), direct = known && d < CLOSE && (d < 16 || this.streets.clear(c.x, c.z, target.x, target.z)); let h;
-    if (direct) h = this.hunt(dt, target, d, slot); else { this.route(target.x + (target.vx || 0) * 2.2, target.z + (target.vz || 0) * 2.2); h = this.pilot ? this.road(dt, others, d) : { go: 0, brake: .3, steer: 0, hold: false, stick: true }; }
+    this.age += dt; const c = this.body; if (this.dead) return this.wreck(dt);
+    const cutoff = this.order?.cutoff, goal = cutoff || target, d = this.far(goal), direct = known && d < CLOSE && (d < 16 || this.streets.clear(c.x, c.z, goal.x, goal.z)); let h;
+    if (direct) h = this.hunt(dt, target, d, slot); else { this.attackSide = null; this.route(goal.x + (goal.vx || 0) * 2.2, goal.z + (goal.vz || 0) * 2.2, cutoff); h = this.pilot ? this.road(dt, others, d) : { go: 0, brake: .3, steer: 0, hold: false, stick: true }; }
     this.drive(dt, h); if (c.speed < 1 && h.go && !(direct && d < 9)) this.jam = (this.jam || 0) + dt; else this.jam = Math.max(0, (this.jam || 0) - dt * 2); this.lost = Math.max(this.pilot && !direct ? this.pilot.lost : 0, this.jam);
   }
   road(dt, others, d) { this.pilot.pace = clamp(.96 + d / 620, 1, 1.24); if (this.pilot.i >= this.line.length - 4) return { go: 0, brake: .6, steer: 0, hold: false, stick: true }; return this.pilot.hands(dt, this.body, others, this.streets); }
 
   /** Straight at the target, round whatever is between. */
   hunt(dt, t, d, slot) {
-    const c = this.body, rx = c.x - t.x, rz = c.z - t.z, ahead = rx * t.fx + rz * t.fz, side = rz * t.fx - rx * t.fz; let gx, gz, want;
+    const c = this.body, rx = c.x - t.x, rz = c.z - t.z, ahead = rx * t.fx + rz * t.fz; let gx, gz, want;
     const place = (a, b) => { gx = t.x + t.fx * a - t.fz * b; gz = t.z + t.fz * a + t.fx * b; };
     if (t.afoot) { const l = Math.max(d, .1); gx = t.x + rx / l * 5.2; gz = t.z + rz / l * 5.2; want = clamp((d - 5.4) * 1.3, 0, 16); }
-    else if (t.speed < SLOWLY) { place(...BOX[slot % BOX.length]); const g = Math.hypot(gx - c.x, gz - c.z); want = clamp(g * 1.25 + t.speed * .8, 0, 17); if (g < 1.5) want = t.speed; }
-    else if (this.role === 3 && ahead > 3) { place(ahead + 7, clamp(-side, -1, 1) * .4 + side * .4); want = ahead < 16 ? t.speed * .72 : t.speed * .9; }
-    else if (this.role === 0 || d > 22) { const lead = clamp(d / 34, 0, .9); gx = t.x + t.vx * lead; gz = t.z + t.vz * lead; want = t.speed + clamp(d * .9, 2 + this.heat, 9 + this.heat * 4); }
-    else { const s = (this.role === 1 ? -1 : 1) * (Math.abs(side) > .8 ? Math.sign(side) * (this.role === 1 ? -1 : 1) : 1), level = Math.abs(ahead) < 3.6; if (level && Math.abs(side) < 3.6) { place(-.4, 0); want = t.speed + 3; } else { place(1.2 + t.speed * .12, s * 2.5); want = t.speed + clamp((4 - ahead) * 1.2, 1, 14); } }
+    else if (this.order) { gx = this.order.x; gz = this.order.z; want = this.order.speed; }
+    else if (t.speed < SLOWLY) { place(...(this.heat === 1 ? [-6 - slot * 5, 0] : BOX[slot % BOX.length])); const g = Math.hypot(gx - c.x, gz - c.z); want = clamp(g * 1.25 + t.speed * .8, 0, 17); if (g < 1.5) want = t.speed; }
+    else {
+      const gap = 6 + slot * 5 + t.speed * .16, aligned = c.fx * t.fx + c.fz * t.fz > .6;
+      place(aligned && ahead < 0 ? Math.max(ahead + 6, -gap + t.speed * .6) : -gap, 0);
+      want = t.speed + clamp((d - gap) * 1.2, -8, 9 + this.heat * 4);
+    }
     if ((this.look -= dt) <= 0) { this.look = .09; this.turn = this.pick(gx, gz); }
     const v = Math.max(0, c.v), sharp = Math.abs(this.turn); want = Math.min(want, sharp > 1.1 ? 7 : sharp > .55 ? 14 : 99, sharp > .16 ? Math.sqrt(11 * c.grip * Math.max(8, Math.hypot(gx - c.x, gz - c.z)) / (2 * sharp)) : 99);
     this.still = c.speed < 1.2 && want > 4 ? this.still + dt : Math.max(0, this.still - dt * 2); if (this.still > 1.1) { this.still = 0; this.back = 1.1 + (this.n % 3) * .25; }
-    const steer = clamp(Math.atan2(2 * c.length * Math.sin(this.turn), Math.max(5, 5 + v * .45)) / c.lockAt(v), -1, 1); if (this.back > 0) { this.back -= dt; return { go: 0, brake: 1, steer: -Math.sign(steer || 1) * .8, stick: true, hold: false }; }
+    const steer = clamp(Math.atan2(2 * c.length * Math.sin(this.turn), Math.max(5, 5 + v * .45)) / c.lockAt(v), -1, 1); if (this.back > 0) { this.attackSide = null; this.back -= dt; return { go: 0, brake: 1, steer: -Math.sign(steer || 1) * .8, stick: true, hold: false }; }
     return { go: v < want ? clamp((want - v) * .5, .2, 1) : 0, brake: v > want + 1 ? clamp((v - want) * .3, .15, 1) : 0, steer, stick: true, hold: sharp > 1.2 && v > 9 };
   }
   /** The bearing, seen from the bonnet, that leads to x, z and is free of walls, posts and cars. */
@@ -69,8 +73,8 @@ export class Unit {
     for (let i = 0; i < n; i++) { c.drive(dt / n, h, world); if (near) this.obstacles.settle(c, () => {}); } this.brake = h.brake > .3 || h.hold; this.tell();
   }
   /** Out of the chase: it rolls to a stop, and its lamps go dark. */
-  wreck(dt) { this.item.state.siren = 0; this.item.chasing = false; this.drive(dt, { go: 0, brake: .5, steer: this.turn > 0 ? .3 : -.3, stick: true, hold: true }); }
-  tell() { const c = this.body, v = this.item, o = this.outline; if (c.fresh) c.rest(isReady(c.x, c.z) ? this.under : null); const R = c.ride; v.x = c.x; v.z = c.z; v.yaw = c.yaw; v.v = c.v; v.brake = this.brake ? 1 : 0; v.y = R.y; v.pitch = R.pitch + c.pitch * SWAY; v.roll = -R.lean - c.lean * SWAY; o.x = c.x; o.z = c.z; o.fx = c.fx; o.fz = c.fz; o.v = c.v; }
+  wreck(dt) { this.order = this.attackSide = null; this.item.state.siren = 0; this.item.chasing = false; this.drive(dt, { go: 0, brake: .5, steer: this.turn > 0 ? .3 : -.3, stick: true, hold: true }); }
+  tell() { const c = this.body, v = this.item, o = this.outline; if (c.fresh) c.rest(isReady(c.x, c.z) ? this.under : null); const R = c.ride; v.x = c.x; v.z = c.z; v.yaw = c.yaw; v.v = c.v; v.brake = this.order?.flash ?? (this.brake ? 1 : 0); v.y = R.y; v.pitch = R.pitch + c.pitch * SWAY; v.roll = -R.lean - c.lean * SWAY; o.x = c.x; o.z = c.z; o.fx = c.fx; o.fz = c.fz; o.v = c.v; }
   /** No use any more: too far behind, or stuck. */
   hopeless(d) { return d > GONE || d > BEHIND && !this.sees && this.age > 9 || this.lost > HOPELESS && d > 40; }
 }

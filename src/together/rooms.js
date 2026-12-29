@@ -20,9 +20,9 @@ export class Rooms {
   /** Where one is and what one does, as put() of wire.js wants it; to be called about ten times a second. Tells it to the rooms: at once while something changes, every two seconds while all stands still. */
   tell(s, waiting = false) {
     const now = this.now(), want = wanted(s.x, s.z, new Set(this.lines.keys()), s.way); for (const k of want) if (!this.lines.has(k) && now >= this.again) this.open(k); for (const [k, l] of this.lines) if (!want.includes(k)) this.close(k, l);
-    if (waiting) return;
+    if (waiting || !this.people.size) return;
     const same = this.sent && ['x', 'y', 'z', 'yaw', 'v', 'lean', 'steer', 'pitch', 'way', 'flags', 'count', 'car', 'wrecked'].every(k => Math.abs(s[k] - this.sent[k]) < .015 || s[k] === this.sent[k]); if (now - this.sentAt < (same ? QUIET : BIT)) return; this.sent = { ...s }; this.sentAt = now;
-    for (const l of this.lines.values()) if (l.ready && l.ws.bufferedAmount < 2000) {
+    for (const l of this.lines.values()) if (l.ready && l.slots.size && l.ws.bufferedAmount < 2000) {
       put(this.buffer, 0, { ...s, t: now }, l.cx, l.cz);
       const bytes = this.buffer.buffer;
       l.ws.send(!l.cars && s.way === 'car' ? withoutCars(new Uint8Array(bytes), 0).buffer : bytes.slice(0));
@@ -31,7 +31,7 @@ export class Rooms {
   /** The police cars after the player here, for those rooms that pass them on: { id, x, z, yaw, v, dents, wrecked }. An empty list is told once. */
   escort(units) {
     const now = this.now(); if (!units.length && !this.escorted || now - (this.escortAt || 0) < ESCORTS) return; this.escortAt = now; this.escorted = units.length > 0;
-    for (const l of this.lines.values()) if (l.ready && l.convoy && l.ws.bufferedAmount < 2000) l.ws.send(putConvoy(units, now, l.cx, l.cz));
+    for (const l of this.lines.values()) if (l.ready && l.slots.size && l.convoy && l.ws.bufferedAmount < 2000) l.ws.send(putConvoy(units, now, l.cx, l.cz));
   }
   open(k) {
     const [cx, cz] = k.split('_').map(Number); let ws; try { ws = new this.Line(this.url(k)); } catch { this.failed(); return; } ws.binaryType = 'arraybuffer'; const l = { ws, cx, cz, ready: false, slots: new Map() }; this.lines.set(k, l);

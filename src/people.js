@@ -9,15 +9,15 @@ import { reachFrom } from './sticky.js';
 import { Crowd, loadBody } from './people/crowd.js'; import { solve, stride } from './people/pose.js'; import { things } from './people/things.js'; import { CAST, palette, IDS, AREAS, MIX, looks } from './people/cast.js';
 import { OUTFITS, outfitFile } from './people/wardrobe.js';
 const MAX = 220, SEE = 95, GONE = 118, TAU = Math.PI * 2;
-export const bodies = () => Promise.all(IDS.map(id => loadBody(id).catch(e => { console.error(e); return null; }))).then(L => L.filter(Boolean));
+export const bodies = size => Promise.all(IDS.map(id => loadBody(id, { size }).catch(e => { console.error(e); return null; }))).then(L => L.filter(Boolean));
 
 const view = new Frustum(), projection = new Matrix4(), walker = new Sphere(undefined, 3);
 function setView(camera) {
   view.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
 }
-function inView(p, lift) {
-  walker.center.set(p.x, p.y + H(p.x, p.z) + 1 - lift, p.z);
-  return view.intersectsSphere(walker);
+function inView(p, lift, bounds = walker) {
+  bounds.center.set(p.x, p.y + H(p.x, p.z) + 1 - lift, p.z);
+  return view.intersectsSphere(bounds);
 }
 function show(C, p, part) {
   C.add(C.main, part, p.row);
@@ -36,7 +36,7 @@ export class People {
     // the album looks for passers-by by these four names; everyone counts as one of them
     this.walkers = ['ped_man', 'ped_woman', 'ped_city', 'ped_young'].map(id => ({ id, size: 1.75, a: { items: [], meshes: [] }, get list() { return this.a.items; }, place() {}, draw() {} })); this.kind = Object.fromEntries(this.walkers.map(w => [w.id, w]));
   }
-  async load(say) { this.crowd = new Crowd(await bodies(), things(), 240, 32); this.B = Object.fromEntries(this.crowd.bodies.map(b => [b.id, b])); this.ids = IDS.filter(i => this.B[i]); this.scene.add(this.crowd); this.walkers[0].a.meshes.push(this.crowd); say?.(); return this; }
+  async load(say, size) { this.crowd = new Crowd(await bodies(size), things(), 240, 32); this.B = Object.fromEntries(this.crowd.bodies.map(b => [b.id, b])); this.ids = IDS.filter(i => this.B[i]); this.scene.add(this.crowd); this.walkers[0].a.meshes.push(this.crowd); say?.(); return this; }
   /** Where people stop in a cell: beside its street furniture (c.L) and at its painted crossings (x, z, road direction, road width, 1 for a zebra). */
   *add(c) {
     const L = c.L, S = this.s, cross = c.pack.get('cross').subarray(0, c.pack.head.cross * 5), mine = c.people = []; let nth = 0; const base = (c.cx + 64) * 128 + c.cz + 64, note = (g, o, x, z) => { g.add(o, x, z, x, z); mine.push([g, o, x, z]); }, add = (o, lx, lz, turn, how) => { const f = [Math.sin(o.yaw), -Math.cos(o.yaw)], x = o.x - f[1] * lx - f[0] * lz, z = o.z + f[0] * lx - f[1] * lz; note(this.spots, { x, z, yaw: o.yaw + turn, id: base * 65536 + ++nth, ...how }, x, z); }; yield;
@@ -80,10 +80,10 @@ export class People {
   room(e, s, sd) { const S = this.s, o = S.at(e, s), h = S.w[e] / 2; let w = 0; for (const d of [-.4, 0]) if (S.resolve({ x: o.x - o.dz * (h + d) * sd, z: o.z + o.dx * (h + d) * sd }, .2)) return 0; /* a wall right on the kerb: no pavement here */ for (let d = .5; d < 7; d += .5) { const q = { x: o.x - o.dz * (h + d) * sd, z: o.z + o.dx * (h + d) * sd }; const out = S.surface(q.x, q.z) < 1; if (S.resolve(q, .28)) break; /* what lies behind a wall is a yard, and nobody gets out of it */ if (out) { if (w || d > 1.6) break; continue; } w = d; } return w; }
   spawn(x, z, near) {
     const S = this.s, a = this.rnd() * TAU, r = near + this.rnd() * (SEE - near), px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r; // sometimes somebody who is waiting or sitting
-    if (this.rnd() < .5) { for (const s of this.spots.near(px, pz, 26)) if (!this.taken.has(s.id) && this.rnd() < .5) { this.taken.add(s.id); if (hash(s.id, 77) > s.p || Math.hypot(s.x - x, s.z - z) < Math.min(near, 5) || (s.how === 'sit' && U.uWet.value > .25) || (s.how !== 'sit' && (S.resolve({ x: s.x, z: s.z }, .2) || (s.how !== 'bus' && s.how !== 'work' && S.bumpPosts({ x: s.x, z: s.z }, .16)))) || S.surface(s.x, s.z) < 1) continue; const p = this.make({ id: s.who || this.who(s.x, s.z, 'still'), x: s.x, z: s.z, yaw: s.yaw + (this.rnd() - .5) * .3, mode: s.how === 'sit' ? 'sit' : 'stand', sit: s.seat || 0, spot: s.id, how: s.how, home: [s.x, s.z, s.yaw] }); if (p) { if (p.R === 'push' && s.how !== 'bus') { p.L = p.R = null; p.has = []; p.s0.L = p.s0.R = null; } if (s.how !== 'sit' && !p.has.length && this.rnd() < .5) { p.L = p.R = p.s0.L = p.s0.R = this.rnd() < .45 ? 'folded' : 'pocket'; } } return; } }
+    if (this.rnd() < .5) { for (const s of this.spots.near(px, pz, 26)) if (!this.taken.has(s.id) && this.rnd() < .5) { this.taken.add(s.id); if (hash(s.id, 77) > s.p || Math.hypot(s.x - x, s.z - z) < Math.min(near, 5) || (s.how === 'sit' && U.uWet.value > .25) || (s.how !== 'sit' && (S.resolve({ x: s.x, z: s.z }, .2) || (s.how !== 'bus' && s.how !== 'work' && S.bumpPosts({ x: s.x, z: s.z }, .16)))) || S.surface(s.x, s.z) < 1) continue; const p = this.make({ ambient: true, id: s.who || this.who(s.x, s.z, 'still'), x: s.x, z: s.z, yaw: s.yaw + (this.rnd() - .5) * .3, mode: s.how === 'sit' ? 'sit' : 'stand', sit: s.seat || 0, spot: s.id, how: s.how, home: [s.x, s.z, s.yaw] }); if (p) { if (p.R === 'push' && s.how !== 'bus') { p.L = p.R = null; p.has = []; p.s0.L = p.s0.R = null; } if (s.how !== 'sit' && !p.has.length && this.rnd() < .5) { p.L = p.R = p.s0.L = p.s0.R = this.rnd() < .45 ? 'folded' : 'pocket'; } } return; } }
     const q = S.nearest(px, pz, 24, 6); if (!q || S.len[q.e] < 8 || S.atCrossing?.(q.x, q.z, 3)) return; const sd = this.rnd() < .5 ? 1 : -1, w = this.room(q.e, q.s, sd); if (!w) return; if (w < 2.2) { const i = S.at(q.e, q.s), h = S.w[q.e] / 2 + w + .9; const y = { x: i.x - i.dz * h * sd, z: i.z + i.dx * h * sd }; if (S.surface(y.x, y.z) === 0 && !S.resolve({ x: y.x - i.dz * -.5 * sd, z: y.z + i.dx * -.5 * sd }, .3) && !S.resolve(y, .3)) return; } /* road again behind it: an island, not a pavement */ if (this.rnd() > .35 + .25 * this.crowdAt(px, pz)) return; const dir = this.rnd() < .5 ? 1 : -1, off = this.lane(w, dir * sd), o = S.at(q.e, q.s), h = S.w[q.e] / 2 + off, X = o.x - o.dz * h * sd, Z = o.z + o.dx * h * sd; if (Math.hypot(X - x, Z - z) < near || S.resolve({ x: X, z: Z }, .3)) return; for (const p of this.p) if (Math.abs(p.x - X) + Math.abs(p.z - Z) < 1) return;
-    const id = this.who(X, Z), C = CAST[id], sp = (C.speed || 1.32) * (.84 + this.rnd() * .32), yaw = Math.atan2(o.dx * dir, -o.dz * dir), p = this.make({ id, x: X, z: Z, yaw, mode: 'walk', e: q.e, s: q.s, sd, dir, off, sp, v: sp, go: 1, room: w }); if (!p) return; // friends
-    const n = C.tags?.includes('solo') || w < 1.4 ? 0 : (g => g < .56 ? 0 : g < .88 ? 1 : g < .96 ? 2 : 3)(this.rnd()); for (let i = 0; i < n; i++) { const f = this.who(X, Z, C.tags?.[0]), F = CAST[f]; if (F.tags?.includes('solo')) continue; const m = this.make({ id: f, x: X - Math.sin(yaw) * .8 * (i >> 1), z: Z + Math.cos(yaw) * .8 * (i >> 1), yaw, mode: 'walk', lead: p, slot: [(i & 1 ? -1 : 1) * (.66 + this.rnd() * .16), i > 1 ? 1.1 + this.rnd() * .25 : (this.rnd() - .5) * .45], sp, v: sp, go: 1 }); if (m) { p.team ||= [p]; p.team.push(m); m.team = p.team; if (i === 0) { p.off = Math.max(.75, Math.min(p.off, w - .9)); p.sp = m.sp = Math.min(p.sp, 1.28); m.ph = (p.ph + .5 * this.rnd()) % 1; } } }
+    const id = this.who(X, Z), C = CAST[id], sp = (C.speed || 1.32) * (.84 + this.rnd() * .32), yaw = Math.atan2(o.dx * dir, -o.dz * dir), p = this.make({ ambient: true, id, x: X, z: Z, yaw, mode: 'walk', e: q.e, s: q.s, sd, dir, off, sp, v: sp, go: 1, room: w }); if (!p) return; // friends
+    const n = C.tags?.includes('solo') || w < 1.4 ? 0 : (g => g < .56 ? 0 : g < .88 ? 1 : g < .96 ? 2 : 3)(this.rnd()); for (let i = 0; i < n; i++) { const f = this.who(X, Z, C.tags?.[0]), F = CAST[f]; if (F.tags?.includes('solo')) continue; const m = this.make({ ambient: true, id: f, x: X - Math.sin(yaw) * .8 * (i >> 1), z: Z + Math.cos(yaw) * .8 * (i >> 1), yaw, mode: 'walk', lead: p, slot: [(i & 1 ? -1 : 1) * (.66 + this.rnd() * .16), i > 1 ? 1.1 + this.rnd() * .25 : (this.rnd() - .5) * .45], sp, v: sp, go: 1 }); if (m) { p.team ||= [p]; p.team.push(m); m.team = p.team; if (i === 0) { p.off = Math.max(.75, Math.min(p.off, w - .9)); p.sp = m.sp = Math.min(p.sp, 1.28); m.ph = (p.ph + .5 * this.rnd()) % 1; } } }
   }
   lane(w, way = 0) { if (w < 1.2) return w * .7; let r = this.rnd(); if (way && w > 1.7) r = way > 0 ? r * .55 : .45 + r * .55; return clamp(.6 + r * (w - .75), .6, 4.6); } /* those who go one way mostly keep to the kerb and the others to the walls, so that streams pass each other */
   /** Which street a walker takes at the end of this one: straight on over the side road, or round the corner. */
@@ -120,9 +120,42 @@ export class People {
   crossing(p) { for (const c of this.cross.near(p.x, p.z, 5)) { const dx = c.x - p.x, dz = c.z - p.z, al = dx * c.c + dz * c.s; if (Math.abs(al) > 2.2 || Math.hypot(dx, dz) > c.w / 2 + 5 || p.last === c.i) continue; p.last = c.i; if (Math.abs(this.s.w[p.e] - c.w) > 3.5) continue; if (hash(p.n, c.i) < (c.zebra ? .5 : .42)) return c; } return null; }
   /** The bell: everyone close by looks round, and whoever is in the way steps aside. */
   bell(x, z) { for (const p of this.p) { const d = Math.hypot(p.x - x, p.z - z); if (d < 22) { p.heed = this.t + .12 + d * .02 + hash(p.n, 5) * .25; p.stop = p.heed + 1.4 + hash(p.n, 6) * 1.4; } } }
+  outOfSight(B, near, radius) {
+    setView(this.cam);
+    const lift = under(this.cam), bounds = new Sphere(undefined, radius);
+    const keep = [B, this.cam.position, ...this.riders];
+    if (this.left) keep.push(this.left);
+    return p => {
+      if (inView(p, lift, bounds)) return false;
+      for (const r of keep) if (Math.hypot(p.x - r.x, p.z - r.z) < near) return false;
+      return true;
+    };
+  }
+  trimCrowd(B, want) {
+    const away = this.outOfSight(B, 22, 3);
+    const idle = p => (p.ambient || p.how === 'sight') && !p.gone && !p.ctl && !p.g && !p.fallen &&
+      !p.road && !p.hop && !p.over && p.mode !== 'cross' && !this.inScene?.(p) && away(p);
+    let left = Math.min(6, this.p.length - want);
+    for (let i = this.p.length - 1; i >= 0 && left; i--) {
+      const p = this.p[i];
+      if (p.team) {
+        if (p.team[0] !== p || p.team.length > left || !p.team.every(idle)) continue;
+        for (const q of p.team) q.gone = 1;
+        left -= p.team.length;
+      } else if (idle(p)) {
+        p.gone = 1;
+        left--;
+      }
+    }
+    this.trimIn = left ? .5 : .1;
+  }
   update(dt, B, t, on, cars) {
     const C = this.crowd; if (!C) return; this.t += dt; this.clock = t; this.cars = cars; this.B0 = this.left || B; const L = this.p, S = this.s; if (!on || this.hush) { C.visible = false; for (const w of this.walkers) w.a.items.length = 0; this.touch = null; return; }
     const want = Math.round(Math.min(MAX, 128 * this.crowdAt(B.x, B.z) * Math.min(1, this.density) * (U.uNight.value > .5 ? .72 : 1) * (U.uWet.value > .25 ? .8 : 1))), cold = L.length < Math.min(24, want * .3) && !(this.soft > this.t);
+    if (this.trimIn != null) {
+      if (L.length <= want) this.trimIn = null;
+      else if (this.cam?.isPerspectiveCamera && (this.trimIn -= dt) <= 0) this.trimCrowd(B, want);
+    }
     this.worksites?.staff(B, want);
     this.queue?.update(B, want);
     this.tourists?.update(B, want, cold);

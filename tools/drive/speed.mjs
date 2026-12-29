@@ -1,11 +1,13 @@
 // Does the city keep up with a car? Leads a plain box of a car's size along a real street at a steady speed.
-//   node tools/drive/speed.mjs <url> <granvia|diagonal|litoral> <km/h> <time|look|film> [--metres 2500] [--cpu 4] [--out work/drive]
 // time: with traffic, notes every frame, every cell, and every vehicle that appears where one can see it. look: without traffic, keeps a picture every 100 m, then goes back, waits until all has arrived and takes the same picture again. film: every second frame as a small picture.
 import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import { open } from '../chrome.mjs';
 
 const [url, street, kmh, way] = process.argv.slice(2), option = (name, other) => { const i = process.argv.indexOf('--' + name); return i < 0 ? other : process.argv[i + 1]; };
 const NAMES = { granvia: ['Gran Via de les Corts Catalanes'], diagonal: ['Avinguda Diagonal'], litoral: ['Ronda Litoral'] }, metres = +option('metres', 2500), cpu = +option('cpu', 1), folder = path.join(option('out', 'work/drive'), `${street}-${kmh}-${way}${cpu > 1 ? '-cpu' + cpu : ''}`);
-if (!NAMES[street] || !+kmh || !['time', 'look', 'film'].includes(way)) { console.error('usage: speed.mjs <url> <granvia|diagonal|litoral> <km/h> <time|look|film>'); process.exit(2); }
+const quality = option('quality', 'high')?.toLowerCase(), channel = option('browser', 'chrome');
+if (!NAMES[street] || !+kmh || !['time', 'look', 'film'].includes(way) || !['low', 'auto', 'high'].includes(quality) || !['chrome', 'msedge'].includes(channel)) {
+  console.error('usage: speed.mjs <url> <granvia|diagonal|litoral> <km/h> <time|look|film> [--quality low|auto|high] [--browser chrome|msedge] [--metres 2500] [--cpu 4] [--out work/drive]'); process.exit(2);
+}
 fs.rmSync(folder, { recursive: true, force: true }); fs.mkdirSync(folder, { recursive: true });
 
 /** In the page: the longest way in one piece along the main lanes of a street, as points and the metres up to each. */
@@ -40,13 +42,35 @@ function rig(P) {
   const T = L.traffic, spawn = T.spawnCar.bind(T), seen = v => { const s = Math.sin(B.yaw), k = -Math.cos(B.yaw), ex = B.pos.x - s * 6.2, ez = B.pos.z - k * 6.2, dx = v.x - ex, dz = v.z - ez, d = Math.hypot(dx, dz); return dx * s + dz * k > d * .67 && L.streets.clear(ex, ez, v.x, v.z) ? d : 0; };
   T.spawnCar = (...a) => { const n = T.v.length; spawn(...a); if (R.on && T.v.length > n) { R.born++; const d = seen(T.v.at(-1)); if (d) R.pops.push(+d.toFixed(0)); } };
   const free = m => { for (let q = 0; q <= 900; q += 32) { const [px, pz] = spot(m + q), key = Math.floor(px / 512) + '_' + Math.floor(pz / 512); if (cells.all.has(key) && cells.live.get(key)?.state !== 'ready') return q; } return 900; };
-  const raf = window.requestAnimationFrame.bind(window); let last = 0; window.requestAnimationFrame = f => raf(t => { const a = performance.now(); f(t); const js = performance.now() - a; for (const c of cells.live.values()) if (!R.asked.has(c)) R.asked.set(c, a); if (R.on && last && t === last && R.frames.length) R.frames.at(-1)[1] = +(R.frames.at(-1)[1] + js).toFixed(2); else if (R.on && last) R.frames.push([+(t - last).toFixed(2), +js.toFixed(2), +D.at.toFixed(1), free(D.at), cells.missing(), L.traffic.v.length]); last = t; });
+  const raf = window.requestAnimationFrame.bind(window), motion = L.finish.motion;
+  let last;
+  window.requestAnimationFrame = f => raf(t => {
+    const before = motion.frame, a = performance.now(); f(t);
+    if (motion.frame === before || t === last) return;
+    const js = performance.now() - a;
+    for (const c of cells.live.values()) if (!R.asked.has(c)) R.asked.set(c, a);
+    if (R.on && last !== undefined) R.frames.push([+(t - last).toFixed(2), +js.toFixed(2), +D.at.toFixed(1), free(D.at), cells.missing(), L.traffic.v.length]);
+    last = t;
+  });
   D.go = (from, v) => { D.at = from; D.v = 0; D.want = v; D.still = null; D.clock = null; D.last = 0; };
 }
 
-const load = () => os.loadavg()[0].toFixed(1), g = await open('about:blank', { w: 1280, h: 720 }), p = g.p; p.setDefaultTimeout(240000); const before = load();
-await p.goto(url); await p.waitForFunction(() => window.LDN); await p.waitForTimeout(2500); await p.keyboard.press('Enter');
-await p.evaluate(() => { LDN.ride(); LDN.fly = null; LDN.A.when('noon'); LDN.A.quality('high'); }); await p.waitForTimeout(800); await p.evaluate(() => { LDN.ui?.close?.(); });
+const load = () => os.loadavg()[0].toFixed(1), g = await open('about:blank', { w: 1280, h: 720, channel }), p = g.p; p.setDefaultTimeout(240000); const before = load();
+await p.goto(url); await p.waitForFunction(() => window.LDN || document.querySelector('.err'));
+if (!await p.evaluate(() => !!window.LDN)) { console.error('Game failed to start. Check the build and WebGL 2 support.'); await g.close(); process.exit(1); }
+const system = { platform: process.platform, browser: `${channel} ${g.b.version()}` };
+if (way === 'time') {
+  system.renderer = await p.evaluate(() => {
+    const gl = LDN.renderer.getContext(), info = gl.getExtension('WEBGL_debug_renderer_info');
+    return info && gl.getParameter(info.UNMASKED_RENDERER_WEBGL);
+  });
+  if (!system.renderer || /swiftshader|llvmpipe|softpipe|swrast|software|basic render driver|basic display adapter|\bwarp\b|gdi generic/i.test(system.renderer)) {
+    console.error(`Hardware rendering required. WebGL renderer: ${system.renderer || 'unknown'}`); await g.close(); process.exit(1);
+  }
+  system.backend = system.renderer.match(/Direct3D\d+|D3D\d+|Metal|Vulkan|OpenGL(?: ES)?/i)?.[0] ?? 'unknown';
+}
+await p.waitForTimeout(2500); await p.keyboard.press('Enter');
+await p.evaluate(k => { LDN.ride(); LDN.fly = null; LDN.A.when('noon'); LDN.A.quality(k); }, quality); await p.waitForTimeout(800); await p.evaluate(() => { LDN.ui?.close?.(); });
 const way0 = await p.evaluate(road, NAMES[street]), length = way0.at(-1)[2], v = +kmh / 3.6, from = Math.max(0, Math.min(length - metres - 200, street === 'litoral' ? 300 : (length - metres) / 2)), run = Math.min(metres, length - from - 60);
 if (way === 'look') await p.evaluate(() => { LDN.traffic.density = 0; LDN.traffic.clear(); Object.defineProperty(LDN.traffic, 'buses', { get: () => null, set() {} }); });
 await p.evaluate(rig, way0);
@@ -57,7 +81,11 @@ if (way === 'time') {
   await p.evaluate(([m, v]) => { DRIVE.go(m, v); }, [from, v]); await p.waitForTimeout(v / 9 * 1000 + 300); await p.evaluate(() => { REC.on = true; LDN.cells.stats.worst = 0; });
   await p.waitForFunction(m => DRIVE.at >= m, from + run, { polling: 200 }); const R = await p.evaluate(() => { REC.on = false; return { frames: REC.frames, cells: REC.cells, pops: REC.pops, born: REC.born, worst: [LDN.cells.stats.worst, LDN.cells.stats.worstIn], level: LDN.finish.level }; });
   const col = i => R.frames.map(f => f[i]), at = (L, q) => [...L].sort((a, b) => a - b)[Math.min(L.length - 1, Math.floor(L.length * q))], dt = col(0), js = col(1), ahead = R.cells.filter(c => c[3]);
-  const sum = { street, kmh: +kmh, cpu, metres: Math.round(run), frames: dt.length, fps: +(1000 / (dt.reduce((a, b) => a + b, 0) / dt.length)).toFixed(1), mid: at(dt, .5), p99: at(dt, .99), longest: Math.max(...dt), over34: dt.filter(d => d > 34).length, over60: dt.filter(d => d > 60).length, jsMid: at(js, .5), jsLongest: Math.max(...js), freeAhead: Math.min(...col(3)), nearestShown: ahead.length ? Math.min(...ahead.map(c => c[1])) : null, slowestCell: Math.max(0, ...R.cells.map(c => c[2])), cells: R.cells.length, cellStep: R.worst, cars: at(col(5), .5), born: R.born, appearInSight: R.pops.length, nearestAppearing: Math.min(...R.pops, 999), level: R.level, load: [before, load()], errors: [...new Set(g.errors)].filter(e => !/404/.test(e)).slice(0, 3) };
+  if (!dt.length) { console.error('No frames at speed. Increase --metres.'); await g.close(); process.exit(1); }
+  const over60 = dt.filter(d => d > 60).length;
+  const sum = { ...system, quality, street, kmh: +kmh, cpu, metres: Math.round(run), frames: dt.length, fps: +(1000 * dt.length / dt.reduce((a, b) => a + b)).toFixed(1),
+    mid: at(dt, .5), p95: at(dt, .95), p99: at(dt, .99), longest: Math.max(...dt), over34: dt.filter(d => d > 34).length, over60, over60Pct: +(100 * over60 / dt.length).toFixed(2),
+    jsMid: at(js, .5), jsLongest: Math.max(...js), freeAhead: Math.min(...col(3)), nearestShown: ahead.length ? Math.min(...ahead.map(c => c[1])) : null, slowestCell: Math.max(0, ...R.cells.map(c => c[2])), cells: R.cells.length, cellStep: R.worst, cars: at(col(5), .5), born: R.born, appearInSight: R.pops.length, nearestAppearing: Math.min(...R.pops, 999), level: R.level, load: [before, load()], errors: new Set(g.errors.filter(e => !/404/.test(e))).size };
   fs.writeFileSync(path.join(folder, 'run.json'), JSON.stringify({ sum, ...R })); console.log(JSON.stringify(sum));
 } else if (way === 'film') {
   await p.evaluate(([m, v, end]) => { const F = LDN.finish, was = F.render.bind(F); let n = 0; window.FILM = []; F.render = (...a) => { const r = was(...a); if (DRIVE.still === null && DRIVE.at < end && n++ % 2 === 0) { const o = new OffscreenCanvas(960, 540); o.getContext('2d').drawImage(LDN.renderer.domElement, 0, 0, 960, 540); FILM.push([performance.now(), o.convertToBlob({ type: 'image/jpeg', quality: .9 })]); } return r; }; DRIVE.go(m, v); }, [from, v, from + run]);

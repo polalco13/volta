@@ -53,6 +53,17 @@ export class Racks {
     for (const d of made) for (const s of d.slots) { this.grid.add(s, s.b.x, s.b.z, s.b.x, s.b.z); this.dress(s, this.who(s.at[0], s.at[1], s.at[2])); }
   }
   remove(c) { this.cells.delete(c.key); for (const d of c.racks || []) { this.here.delete(d); for (const s of d.slots) { this.grid.take(s, s.b.x, s.b.z, s.b.x, s.b.z); this.slots.delete(s.key); } d.slots = []; } c.racks = null; }
+  /** Takes just this unit and its bikes out of a rack. Adjacent stands stay in service. */
+  smash(o) {
+    for (let i = 0; i < PLACES.length; i++) {
+      const s = this.slots.get(keyOf(o.x, o.z, i)); if (!s) continue;
+      this.dress(s, null);
+      this.grid.take(s, s.b.x, s.b.z, s.b.x, s.b.z);
+      this.slots.delete(s.key);
+      s.d.slots = s.d.slots.filter(q => q !== s);
+    }
+    this.version++;
+  }
   slot(o, i, c, d) {
     const [u, way] = PLACES[i], cs = Math.cos(o.yaw), sn = Math.sin(o.yaw), key = keyOf(o.x, o.z, i), j = n => hash(dm(o.x) + i * 17, dm(o.z) + n) - .5, v = -.10 * way + j(1) * .12, yaw = o.yaw + (way > 0 ? 0 : Math.PI) + j(2) * .07, b = { x: o.x + cs * u - sn * v, y: o.y, z: o.z + sn * u + cs * v, yaw, gone: true, state: {} };
     const s = { key, at: [o.x, o.z, i], c, d, rack: true, out: way, b, p: { x: b.x, z: b.z, yaw, state: { light: 0 } }, shown: {}, who: undefined, hers: false }; this.slots.set(key, s); return s;

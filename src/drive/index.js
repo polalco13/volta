@@ -35,7 +35,7 @@ export class Drive {
   /** o: { scene, bike, foot, walk, pigeon, traffic, streets, street, cells, ground, ui, sound, I, K, keys, fx, gps(), hour(), glide(seconds), mode(), busy(), prepare(object), arrive(x, z), saved(), save(), now(): the clock of the lights } */
   constructor(o) {
     Object.assign(this, o); this.on = false; /** The player's own car: `out` while it stands somewhere. */ this.mine = new CarBody(TESLAS['3'].spec); this.mine.player = true; this.tesla = null; this.out = false; /** The stolen vehicle one sits in, or null; `body` and `looks` are those of the car one drives. */ this.car = null; this.body = this.mine; this.looks = null; this.view = new CarView(this.bike.feel, this.ui.saved);
-    this.obstacles = new Obstacles(o); this.leap = new Leap({ people: this.traffic.people, bodies: this.street.bodies, streets: this.streets }); this.hud = new DriveHud(this.ui, this); this.motor = new Motor(this.sound);
+    this.obstacles = new Obstacles({ ...o, dockBikes: this.foot.props.dockBikes }); this.leap = new Leap({ people: this.traffic.people, bodies: this.street.bodies, streets: this.streets }); this.hud = new DriveHud(this.ui, this); this.motor = new Motor(this.sound);
     this.under = new Under(this.streets);
     this.outline = { x: 0, z: 0, fx: 0, fz: -1, hl: this.mine.hl, hw: this.mine.hw, v: 0 }; this.limit = this.mine.top; this.knock = 0; this.held = false; this.walk.drive = this; this.races = new Races(this, o); this.extras = extras(this, o);
     this.selfDrive = new SelfDrive(this);
@@ -111,7 +111,7 @@ export class Drive {
   /** The charging point within reach, looked for a few times a second. */
   plug(p) {
     const now = performance.now(); if (now - (this.asked || 0) < 250) return this.found; this.asked = now; this.found = null; let best = PLUG;
-    for (const c of this.cells.live.values()) for (const q of c.L?.things?.carregador || []) { const d = Math.hypot(q.x - p.x, q.z - p.z); if (d < best) { best = d; this.found = q; } }
+    for (const c of this.cells.live.values()) for (const q of c.L?.things?.carregador || []) { const d = Math.hypot(q.x - p.x, q.z - p.z); if (!q.gone && d < best) { best = d; this.found = q; } }
     return this.found;
   }
   /** The car button or N calls a replacement after a wreck. E boards a parked car or takes one from a charging point. */
@@ -132,7 +132,7 @@ export class Drive {
     if (bird.on) { this.bike.pos.set(g.x, 0, g.z); this.pigeon.back(summon); } this.walk.begin(true); if (!this.walk.free) return;
     if (!summon && from !== 'pigeon') this.glide(own ? .7 : 1.1);
     if (!own) this.mine.damage?.mend(this.mine); this.car = null; this.body = this.mine; this.looks = this.tesla; this.out = false; this.stand(g.x, g.z, g.yaw); this.seat();
-    this.details ??= Promise.all([this.tesla.equip(this.prepare), this.races.ready(), ...this.extras.map(q => q.ready?.())]).catch(e => console.error(e));
+    this.details ??= Promise.all([this.tesla.equip(this.prepare), ...this.extras.map(q => q.ready?.())]).catch(e => console.error(e));
   }
   /** Behind the wheel of somebody else's car. v: the vehicle of the traffic; body: how it drives. */
   board(v, body) { this.hot ??= new HotLook(this.scene, this.streets); this.car = v; this.body = body; this.looks = this.hot; this.glide(.7); this.stand(body.x, body.z, body.yaw); this.seat(); }
@@ -218,6 +218,11 @@ export class Drive {
     if (this.leaving) { if (c.speed < .6) { this.leaving = false; this.leave(); return; } if (h.go) this.leaving = false; else { h.brake = c.v > 0 ? 1 : 0; h.hold = true; } }
     this.boost.lend(c); if (!this.races.on) c.frail = this.chase.on ? .7 : 1; const kind = this.streets.surface(c.x, c.z), world = { kind, under: this.under.look(c.x, c.z), ground: GROUND[kind] || GROUND[0], wet: U.uWet.value, climb, limit: Math.min(this.limit, c.top) }, n = Math.max(1, Math.ceil(c.speed * dt / .35)); let worst = 0;
     const contact = (blow, t, what) => {
+      if (what === 'prop') {
+        this.motor.smash(blow);
+        for (const q of this.extras) q.touch?.(Math.min(5, blow * .35), t, what);
+        return;
+      }
       this.motor.rub(c, t, what); if (blow > worst) worst = blow;
       for (const q of this.extras) q.touch?.(blow, t, what);
       if (blow > .4) this.struck(blow, t, what);

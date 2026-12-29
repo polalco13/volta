@@ -122,6 +122,16 @@ export const RACES = [ // night: the clock goes to night for this race and back 
   { id: 'vf_poligon', name: 'The trading estate', text: 'Wide roads, square corners, and streets called Wine, Cava and Macabeu.', rivals: 6, at: [[41.33043, 1.68051], [41.33381, 1.6749], [41.33255, 1.67012]] },
   { id: 'vf_nit', name: 'Night of Sant Fèlix', text: 'After the fireworks: la Girada and the ring road, by headlight.', rivals: 6, night: true, at: [[41.337, 1.7], [41.33594, 1.70478], [41.33855, 1.70698], [41.34733, 1.70815]] },
 ];
+/** The season: where each rival is at home, what they say of it, and the race one has to win besides. All INVENTED. */
+export const SEASON = {
+  nit: { name: 'Quim, taxi 14', home: 'vf_nit', second: 'vf_estacio', trick: 'I have driven people home from the Festa Major for thirty years. I know that road asleep.' },
+  corall: { name: 'Marta de la Girada', home: 'vf_ronda', second: 'vf_nit', trick: 'La Girada means the bend. I grew up in it.' },
+  brasa: { home: 'vf_poligon', second: 'vf_vinyes', trick: 'I learnt to drive on Carrer del Cava. On a Sunday. It was empty.' },
+  pols: { home: 'vf_estacio', second: 'vf_poligon', trick: 'I have never missed the R4. It has often missed me.' },
+  seda: { home: 'vf_santpau', second: 'vf_ronda', trick: 'We carried the lunch up to Sant Pau on foot, sweetheart. This is easier.' },
+  ona: { home: 'vf_vinyes', second: 'vf_santpau', trick: 'My car makes no noise. The vines like that.' },
+  fletxa: { home: 'vf_poligon', second: 'vf_estacio', trick: 'Half of my parcels are corks.' },
+};
 export const TRAPS = [ // all INVENTED
   { id: 'vf_barcelona', kind: 'barrels', name: 'Barrels on the Avinguda de Barcelona', at: [41.34762, 1.7094], side: 1 },
   { id: 'vf_mar', kind: 'barrels', name: 'Barrels on the Ronda de Mar', at: [41.33594, 1.70478], side: 1 },
@@ -137,10 +147,12 @@ export const HIDEOUTS = [
 ];
 /** What the police say differently here (src/drive/chase/radio.js), and where the roads lead: towards the east, south, west and north. */
 export const RADIO = {
-  heat: ['This is getting serious. Heat level {n}.', 'Level {n}. Wake up the others. Both of them.', 'Level {n}. Tell the mayor the balcony has to wait.'],
-  down: ['We are out. The car is finished. We are fine.', 'Unit down. We will take the R4.', 'Our car is wrecked. The siren still works.'],
+  down: { mute: true, en: 'Our car’s wrecked. We’re taking the R4.' },
+  barrels: { mute: true, en: 'Barrels! Full ones. It was a good year, too.' },
+  barcelona: { mute: true, en: 'Heading for Barcelona. · {street}' }, coast: { mute: true, en: 'Heading for the sea. · {street}' },
+  tarragona: { mute: true, en: 'Heading for Tarragona. · {street}' }, vines: { mute: true, en: 'Heading for the vines. · {street}' },
 };
-export const ROADS = ['towards Barcelona', 'towards the sea', 'towards Tarragona', 'towards the vines'];
+export const ROADS = { barcelona: 'Barcelona', coast: 'the sea', tarragona: 'Tarragona', vines: 'the vines' };
 /** Missions of src/play/missions.js that need something only Barcelona has. */
 export const ELSEWHERE = new Set(['thief', 'macba', 'transit', 'interview', 'basilica', 'row', 'zoo', 'boost']);
 /** Where pigeons gather: lat, lon, how many. */

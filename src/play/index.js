@@ -84,7 +84,10 @@ export class Play {
     const H = this.hud, mode = this.mode(), riding = mode === 'ride', L = this.tutorial(mode)?.show(), R = riding && this.runs.now, Z = riding && this.snatch?.run.on;
     this.missions.check(mode);
     const busy = R || Z || this.left > 0 || this.drive.races.state || this.drive.chase.state || this.drive.taxi.on || this.walk.foot.ask.open;
-    this.missions.show(this.day.on && !busy ? mode : null);
+    const learnt = riding ? this.saved.taught && !this.lesson.on : mode === 'foot' ? this.saved.strolled : this.saved.lessons?.[mode];
+    const available = this.day.on && !busy && !this.drive.radio.open;
+    this.missions.show(available && learnt ? mode : null);
+    H.shortcuts(available && !this.keys.pad ? mode : null);
     H.teach(L); H.heat(this.heat.stars); H.timer(R ? R.t : Z ? Z.t : null, R ? num(this.runs.points) + ' points' : Z ? (Z.t > 0 ? `€${num(Z.cash)} sold` : 'Lose them!') : ''); H.todo(R ? this.runs.board() : Z ? this.snatch.run.board() : L || !riding ? null : this.dares.board()); const m = riding && !R && !Z && !L && !this.left && this.runs.at(); if (m && !this.hinted) { this.hinted = true; this.ui.hint(`${this.keys.cap('enter')} Run: ${m.name}. Two minutes, ten goals`); } else if (!m && this.hinted) { this.hinted = false; if (/Run: /.test(this.ui.h0 || '')) this.ui.hint(''); }
   }
   /** The bell has been rung (told by src/main.js, whichever key or button it was). */

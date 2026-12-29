@@ -8,7 +8,7 @@ import { Grid } from './streets.js';
 import { HIDDEN as WITHOUT } from './hidden.js'; import { CITY, BCN } from './city.js';
 import { terminalPolygons } from './harbour/terminals/footprints.js';
 import { shedAll } from './lean.js';
-import { whole } from './land.js';
+import { screen, whole } from './land.js';
 import * as masons from './mason.js';
 import { slim, pack } from './slim.js'; export { pack };
 import { above, reachFrom } from './sticky.js';
@@ -17,7 +17,12 @@ const cache = new Map();
 /** A finished model, near (0) or far (1). `small` merges it for crowds. */
 export function model(id, detail = 0, small = true) { const k = id + detail + small; if (!cache.has(k)) cache.set(k, !CAT[id] ? Promise.resolve(null) : (!small && !detail && CAT[id].meta?.kind === 'landmark' ? masons.near(id, CAT[id].meta, materials()).then(c => c || compile(CAT[id], detail, rest)) : compile(CAT[id], detail, !small && !detail ? rest : null)).then(async c => { if (detail === 1 && !small) masons.far(id, c); if (small) return pack(c); for (const p of c.list) { if (p.slot !== 'extra') slim(p.geo); else p.geo.boundingSphere ?? p.geo.computeBoundingSphere(); if (!detail && p.geo.attributes.position.count > 20000) await rest(); } return c; }).catch(e => { if (e.message === 'later') { cache.delete(k); return 'later'; } console.error('model ' + id + ': ' + e.message); return null; })); return cache.get(k); }
 /** Starts on the skyline before the map has arrived; World.build then finds the shapes ready made. */
-export async function early() { LAZY.on = true; for (const m of landmarks()) { await model(m.meta.id, 1, false); await new Promise(r => setTimeout(r)); } }
+export async function early() {
+  LAZY.on = true;
+  const L = landmarks(); let i = 0;
+  const one = async () => { while (LAZY.on && i < L.length) { await model(L[i++].meta.id, 1, false); await rest(); } };
+  await Promise.all([one(), one(), one(), one()]);
+}
 /** After loading: the crowds have what they need, and what is asked for later is built afresh. */
 export const forget = () => cache.clear();
 /** One detailed model that shares nothing with the city, for the album's own little stage. */
@@ -68,6 +73,7 @@ export class Fleet {
     const close = reachFrom(near * detail, rise);
     for (const q of live ? this.list : this.grid.near(x, z, far)) { if (q.gone) continue; const d = q.d = Math.hypot(q.x - x, q.z - z); if (d < close) n.push(q); else if (d < far) f.push(q); }
     if (n.length > maxNear) { n.sort((p, q) => p.d - q.d); f.push(...n.splice(maxNear)); } if (f.length > maxFar) { f.sort((p, q) => p.d - q.d); f.length = maxFar; } this.a.items = n; this.b && (this.b.items = f);
+    if (!live && screen.ask && this.a.c.meta.kind === 'street' && !this.a.c.meta.place?.moves) { this.a.placed = n; if (this.b) this.b.placed = f; }
   }
   draw(t) { this.a.pose(t, true); this.b?.pose(t, true); }
   tick(t) { if (this.moving && this.a.items.length) this.a.pose(t, true); }

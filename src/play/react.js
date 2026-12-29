@@ -13,6 +13,11 @@ export class Street {
     this.people.tourists = new Tourists(this.people, this.bodies);
     this.people.worksites = this.worksites = new Worksites(this);
     this.honk = new Honk({ scene: o.scene, traffic: o.traffic, voices: this.voices, sound: o.sound }); this.thieves = new Thieves({ scene: o.scene, people: this.people, streets: o.streets, props: o.props, bodies: this.bodies, voices: this.voices, ui: o.ui });
+    this.people.inScene = p => {
+      if (p.given || p.robbed || p === this.thieves.play?.snatch.target) return true;
+      const job = this.thieves.job;
+      return job && (job.who === p || job.t === p || job.cop === p || job.crew?.has(p));
+    };
     this.flush = o.sp.head.sections.flush ? o.sp.get('flush') : null; this.lanes = new Grid(24); if (o.sp.head.sections['bike.at']) { const L = o.sp.lines('bike'), I = o.sp.get('bikeinfo'); for (let i = 0; i < L.n; i++) { const p = L.of(i), w = I[i * 5 + 3] / 20 + .35; for (let k = 0; k + 3 < p.length; k += 2) this.lanes.add([p[k], p[k + 1], p[k + 2], p[k + 3], w], p[k], p[k + 1], p[k + 2], p[k + 3]); } }
     // a jump to another part of town empties the street: whoever was in the middle of something is gone
     const T = o.traffic, P = this.people, clear = P.clear.bind(P), empty = T.clear.bind(T); P.clear = () => { for (const p of P.p) p.gone = 1; clear(); this.voices.hush(); this.bodies.clear(); this.thieves.drop(); }; T.clear = () => { for (const v of T.v) v.gone = 1; empty(); };

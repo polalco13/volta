@@ -3,8 +3,8 @@ import * as THREE from 'three';
 import { project } from './data.js';
 import { H, owns, FLAT } from './land.js';
 
-/** Metres over the ground at meta.at, where the rule below would be wrong. The rows of the Olympic stadium go down into the hill; the squares follow the ground themselves. */
-const LEVEL = { estadi_olimpic: 2.7, placa_catalunya: 0, park_guell: 0, castell_montjuic: 0 };
+/** Metres over the ground at meta.at, where the rule below would be wrong. The rows of the Olympic stadium go down into the hill; the squares follow the ground themselves; the church in Gràcia stands at the height of its door on the square, with its back in the slope. */
+const LEVEL = { estadi_olimpic: 2.7, placa_catalunya: 0, park_guell: 0, castell_montjuic: 0, sant_joan_gracia: 0 };
 /** These are gardens, water or bridges, or have walls that go down by themselves: nothing to build a footing under. */
 const OPEN = /^(pont_|rambla_de_mar|park_guell|laberint|placa_catalunya|parc_|font_|cascada|castell_montjuic)/;
 const DEEPEST = 16, STEP = 3;

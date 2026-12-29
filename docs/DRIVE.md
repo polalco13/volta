@@ -12,7 +12,7 @@ While one drives, `bike.pos` is where the car is, as it is where she is on foot.
 | `body.js` | Four wheels with their own speed, grip and springs. Motor, brakes, handbrake and blows. No three.js. `OWN` holds the measures: 201 km/h maximum, 0 to 100 km/h in 4.4 s. `GROUND`: what each surface holds |
 | `under.js`, `rough.js` | Height and surface under each wheel, including kerbs, dropped kerbs and setts |
 | `touch.js` | Where the outline of a car touches a wall, a post, another vehicle. No three.js |
-| `obstacles.js` | What is solid. A vehicle hit at more than 6 km/h, or a parked one at more than 3 km/h, leaves its place and slides (`traffic.loose`) until it stands; it is towed away when nobody looks. Scooters and cargo bikes are moved aside, never hit |
+| `obstacles.js` | The player's car breaks lamps, bollards, parked bikes and other light street furniture. Each impact costs 4% of speed, with no dents or wear. Trees and buildings stay solid. A vehicle hit at more than 6 km/h, or a parked one at more than 3 km/h, leaves its place and slides (`traffic.loose`) until it stands; it is towed away when nobody looks. Riders on scooters and cargo bikes move aside |
 | `damage.js`, `dents.js`, `steal.js`, `boost.js`, `chase/` | See [CHASE](CHASE.md) |
 | `dash.js`, `engine.js` | The dial at the bottom right; gears and engine of a stolen petrol car |
 | `leap.js` | Nobody is run over: walkers in the way leap aside in time. If a wall stops them the car brakes |

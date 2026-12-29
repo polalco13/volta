@@ -38,8 +38,9 @@ export class CarLook {
   }
   paint(index = DEFAULT_PAINT) {
     this.colour = index;
-    this.coat.color.setRGB(...COLOURS[index].base);
-    this.own?.materials.wear(index);
+    if (this.racePaint) this.coat.color.set(this.racePaint);
+    else this.coat.color.setRGB(...COLOURS[index].base);
+    this.own?.materials.wear(index, this.racePaint);
   }
   /** Keeps the current car on the road until the detailed body and cabin can replace it. */
   async equip(prepare) {

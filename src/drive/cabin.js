@@ -40,7 +40,7 @@ class RearView {
   objects = [];
 
   /** A flat list for this render only. Keep the street lights, including the borrowed headlamp, so Three uses the same programs as the main view. */
-  street({ scene, cells, sky, traffic, bike }, { x, z, fx, fz }) {
+  street({ scene, cells, sky, traffic, bike, clock }, { x, z, fx, fz }) {
     const list = this.objects; list.length = 0;
     for (const o of scene.children) if (o.isLight || o === sky.dome || !o.crowd && o.name.startsWith('green:') && !o.name.endsWith(':shade')) list.push(o);
     if (bike.lampL.parent !== scene) list.push(bike.lampL);
@@ -57,6 +57,7 @@ class RearView {
         if (back > 0 && Math.abs(dx * fz - dz * fx) < 1.04 * back + type.L * .5) distance = Math.min(distance, back);
       }
       if (distance > 26) continue;
+      near.pose(clock, true);
       for (const o of near.meshes) if (o.visible && o.count && (distance < 12 || o.joint === near.root)) list.push(o);
     }
     return list;

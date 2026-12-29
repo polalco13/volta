@@ -5,7 +5,7 @@ export const RACES = !BCN ? town.RACES : [
   { id: 'platja', name: 'From Colom to the beach', text: 'Along the old harbour and out to the Port Olímpic.', rivals: 7, at: [[41.3757, 2.1777], [41.3812, 2.1830], [41.3880, 2.1960], [41.3925, 2.2020]] },
   { id: 'diagonal', name: 'Diagonal Mar', text: 'Glòries to the Fòrum. The streets go round, the squares go straight.', rivals: 6, at: [[41.40274, 2.19085], [41.4062, 2.2000], [41.4095, 2.2105], [41.4100, 2.2170]] },
   { id: 'arago', name: 'Carrer d’Aragó', text: 'Down one side of the Eixample and back up the other.', rivals: 6, at: [[41.3825, 2.1500], [41.3905, 2.1610], [41.3985, 2.1715], [41.4045, 2.1798]] },
-  { id: 'sagrada', name: 'Round the Sagrada Família', text: 'Corner after corner. Whoever knows the pavements wins.', rivals: 5, at: [[41.4055, 2.1700], [41.4030, 2.1790], [41.4100, 2.1770], [41.4115, 2.1735]] },
+  { id: 'sagrada', name: 'Round the Sagrada Família', text: 'Five laps. Last place drops out each lap until two race for the win.', rivals: 5, elimination: true, at: [[41.4055, 2.1700], [41.40229, 2.17609], [41.40608, 2.17669], [41.40863, 2.17092]] },
   { id: 'tibidabo', name: 'Up to Tibidabo', text: 'From the Diagonal to the foot of the mountain, uphill all the way.', rivals: 5, at: [[41.3975, 2.1480], [41.4050, 2.1400], [41.4110, 2.1335], [41.4165, 2.1300]] },
   { id: 'montjuic', name: 'The bends of Montjuïc', text: 'Climb past the Poble Espanyol, sweep round the stadium and make for Miramar.', rivals: 4, at: [[41.37142, 2.15081], [41.36555, 2.14731], [41.36615, 2.15569], [41.36834, 2.16057], [41.37016, 2.16879]] },
   { id: 'lescorts', name: 'Camp Nou to Sants', text: 'A hard left round the ground. Save some brakes for the right into Numància.', rivals: 5, at: [[41.37986, 2.11901], [41.38030, 2.12497], [41.38313, 2.12922], [41.38562, 2.13654], [41.38073, 2.14217]] },
@@ -18,12 +18,13 @@ export const RACES = !BCN ? town.RACES : [
 export const PRIZES = [300, 150, 75];
 
 /** Who one meets at the start. car: a vehicle of src/traffic.js; skill: how much of the road's grip they dare to use. */
-export const RIVALS = [
-  { name: 'Quim, taxi 2214', car: 'car_saloon', kit: 'nit', color: 0x242333, skill: .97, says: ['Night rate applies. Even at noon.', 'I know a way round. I always know a way round.'] },
-  { name: 'Marta de Gràcia', car: 'car_small', kit: 'corall', color: 0xed1934, skill: .95, says: ['I gave up a parking space for this.', 'If you scratch it, you find me a new space.'] },
-  { name: 'Nil, 19', car: 'car_hatch', kit: 'brasa', color: 0xff6414, skill: .99, says: ['Does your mum know you have the car?', 'I passed the test on Tuesday.'] },
-  { name: 'Doctora Puig', car: 'car_saloon', kit: 'pols', color: 0xf6f5eb, skill: .96, says: ['I have a patient at the finish. He is early.', 'This will not hurt. Me.'] },
-  { name: 'Àvia Rosario', car: 'car_hatch', kit: 'seda', color: 0x8531b9, skill: .98, says: ['I drove here before there were one-way streets.', 'Seat belt, sweetheart. I am not going to wait.'] },
-  { name: 'Senyor Vilar', car: 'car_electric', kit: 'ona', color: 0x1354de, skill: .94, says: ['Eleven per cent battery. That is plenty for you.', 'I charge at home. And I win at home.'] },
-  { name: 'Toni, parcels', car: 'car_saloon', kit: 'fletxa', color: 0xb6ed24, skill: .93, says: ['Your parcel gets there before you do.', 'Two hundred stops today. You are one of them.'] },
+const DRIVERS = [
+  { name: 'Quim, taxi 2214', home: 'granvia', trick: 'On Gran Via I pick my lane two lights ahead.', car: 'car_saloon', kit: 'nit', color: 0x242333, skill: .97, says: ['Night rate applies. Even at noon.', 'I know a way round. I always know a way round.'] },
+  { name: 'Marta de Gràcia', home: 'gracia', trick: 'I can turn this little car on a tile in Gràcia.', car: 'car_small', kit: 'corall', color: 0xed1934, skill: .95, says: ['I gave up a parking space for this.', 'If you scratch it, you find me a new space.'] },
+  { name: 'Nil, 19', home: 'meridiana', trick: 'On Meridiana I win the first fifty metres.', car: 'car_hatch', kit: 'brasa', color: 0xff6414, skill: .99, says: ['Does your mum know you have the car?', 'I passed the test on Tuesday.'] },
+  { name: 'Doctora Puig', home: 'guinardo', trick: 'I know when to put my foot down on the climb to Guinardó.', car: 'car_saloon', kit: 'pols', color: 0xf6f5eb, skill: .96, says: ['I have a patient at the finish. He is early.', 'This will not hurt. Me.'] },
+  { name: 'Àvia Rosario', home: 'montjuic', trick: 'Lift on those long Montjuïc bends and you’ll lose me, sweetheart.', car: 'car_hatch', kit: 'seda', color: 0x8531b9, skill: .98, says: ['I drove here before there were one-way streets.', 'Seat belt, sweetheart. I am not going to wait.'] },
+  { name: 'Senyor Vilar', home: 'diagonal', trick: 'I save the battery for the long straights on Diagonal.', car: 'car_electric', kit: 'ona', color: 0x1354de, skill: .94, says: ['Eleven per cent battery. That is plenty for you.', 'I charge at home. And I win at home.'] },
+  { name: 'Toni, parcels', home: 'lescorts', trick: 'I squeeze past delivery vans in Sants every morning.', car: 'car_saloon', kit: 'fletxa', color: 0xb6ed24, skill: .93, says: ['Your parcel gets there before you do.', 'Two hundred stops today. You are one of them.'] },
 ];
+export const RIVALS = BCN ? DRIVERS : DRIVERS.map(r => ({ ...r, ...town.SEASON[r.kit] }));

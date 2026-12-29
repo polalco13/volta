@@ -3,23 +3,24 @@ import { wallTouch, postTouch, carTouch } from './touch.js';
 import { hurt } from './damage.js';
 
 const AROUND = 2.7, SHOVED = 1.6, BUDGED = .9, MOST = 14, CORNER = .45, POLE = .55, SLIP = .13, ASIDE = 1.1, DEEP = .05, PATIENCE = 4;
+const BREAK_LOSS = .04;
 const massOf = T => T.L > 7 ? 1e7 : T.L > 5.2 ? 2600 : T.L > 4.6 ? 1650 : 1350;
 
-/** Everything solid the car can drive into. Walls and posts stay where they are; a vehicle that is hit hard, in its lane or parked, is knocked out of its place and slides until its tyres stop it (`traffic.loose`). Every blow damages both sides (damage.js). Scooters and cargo bikes are never hit: they are moved aside. */
+/** The player's car can break street furniture. Hard hits can knock vehicles loose. Riders on two wheels move aside. */
 export class Obstacles {
-  constructor({ streets, traffic }) { this.streets = streets; this.traffic = traffic; this.fixed = new LooseBody(1e7, 1, 1); /** Outlines of what lies in the road for a while: barriers, rubble. */ this.heap = []; /** The player's own car while it stands somewhere. */ this.mine = null; }
+  constructor({ streets, traffic, dockBikes }) { this.streets = streets; this.traffic = traffic; this.dockBikes = dockBikes; this.fixed = new LooseBody(1e7, 1, 1); /** Outlines of what lies in the road for a while: barriers, rubble. */ this.heap = []; /** The player's own car while it stands somewhere. */ this.mine = null; }
 
   outline(v) { const T = this.traffic.types[v.t]; return { x: v.x, z: v.z, fx: Math.sin(v.yaw), fz: -Math.cos(v.yaw), hl: T.L / 2, hw: T.w }; }
 
-  /** Calls fn(touch) for every wall, post and parked car that o is in. Walls come last, so that nothing ends up inside a house. */
+  /** Yields contacts without moving or breaking anything. Walls come last so nothing ends up inside a house. */
   *still(o) {
     const S = this.streets, reach = Math.max(AROUND, o.hl + .3);
     for (const [bx, bz, dx, dz, hl, hw, , car] of S.parking?.boxes.near(o.x, o.z, reach) || []) { if (car) continue; const t = carTouch(o, { x: bx, z: bz, fx: dx, fz: dz, hl, hw }); if (t) yield t; }
     for (const q of S.parking?.stood?.near(o.x, o.z, reach) || []) { const t = carTouch(o, q); if (t) { t.parked = q; yield t; } }
     for (const q of this.heap) { const t = carTouch(o, q); if (t) yield t; }
     if (this.mine && this.mine !== o) { const t = carTouch(o, this.mine); if (t) yield t; }
-    for (const [x, z, r] of S.posts.near(o.x, o.z, reach)) { const t = postTouch(o, x, z, r); if (t) yield t; }
-    for (const i of S.solid.near(o.x, o.z, reach)) { const w = S.sw, k = i * 4, t = wallTouch(o, w[k], w[k + 1], w[k + 2], w[k + 3]); if (t) yield t; }
+    for (const q of S.posts.near(o.x, o.z, reach)) { const t = postTouch(o, ...q); if (t) { t.prop = q.prop; yield t; } }
+    for (const i of S.solid.near(o.x, o.z, reach)) { const w = S.sw, k = i * 4, t = wallTouch(o, w[k], w[k + 1], w[k + 2], w[k + 3]); if (t) { t.prop = S.wallProps?.get(i); yield t; } }
   }
 
   /** Is there room for outline o, with nobody standing or driving there? */
@@ -69,24 +70,27 @@ export class Obstacles {
     const s = Math.sign(t.side), k = 1 - .25 * wide; body.vx *= k; body.vz *= k; return { ...t, nx: -body.fz * s, nz: body.fx * s, depth: t.radius ? wide : Math.min(wide, SLIP) };
   }
 
-  /** Whoever pushes on against a lamp post or a sign comes off it to the nearer side, instead of standing there for ever. */
+  /** Steers a car pushing against a narrow solid post towards the nearer side. */
   round(body, t) {
     if (!t.radius || t.radius > .5 || body.speed > 2.5 || !(body.gas > .1 || body.pedal > .1) || Math.abs(t.nx * body.fx + t.nz * body.fz) < .75) return;
     const s = Math.sign(t.side) || 1, d = s * ASIDE * body.lasted; body.x -= body.fz * d; body.z += body.fx * d; body.yaw += (t.nx * body.fx + t.nz * body.fz < 0 ? s : -s) * .35 * body.lasted; body.turn();
   }
 
-  /** All that body is in at this moment, as [touch, the vehicle or null]. Scooters are left out: they are moved aside. */
-  *touches(body) {
+  /** Yields hard contacts as [touch, vehicle or null]. Only the main collision pass collects breakables. */
+  *touches(body, breakables) {
     const T = this.traffic;
     for (const v of T.v) {
       if (v.gone || v === T.aboard || T.types[v.t].slow || Math.abs(v.x - body.x) > 14 || Math.abs(v.z - body.z) > 14) continue;
       const t = carTouch(body, this.outline(v)); if (t) yield [t, v];
     }
     for (const L of [T.loose, T.racers, T.police || []]) for (const v of L) { if (v.loose === body) continue; const t = carTouch(body, v.loose); if (t) yield [t, v]; }
-    for (const t of this.still(body)) yield [t, null];
+    for (const t of this.still(body)) {
+      if (body.player && t.prop) breakables?.push(t);
+      else yield [t, null];
+    }
   }
 
-  /** Frees body from all it is in. tell(blow, touch, what) hears of every knock: metres a second, the touch, and 'wall' or the vehicle. */
+  /** Resolves contacts. tell(speed, touch, what) gets the impact speed in m/s and 'wall' or a vehicle, or the approach speed and 'prop' for a break. */
   settle(body, tell) {
     const T = this.traffic, slid = [];
     for (const v of T.v) {
@@ -94,7 +98,20 @@ export class Obstacles {
       const t = carTouch(body, this.outline(v)); if (!t) continue;
       const right = t.nx * Math.cos(v.yaw) + t.nz * Math.sin(v.yaw); this.shift(v, -(Math.sign(right) || 1) * (t.depth + .25));
     }
-    const met = [...this.touches(body)]; if (!met.length) { this.stood(body); return; }
+    const breakables = body.player && body.speed > 0 ? [] : null, met = [...this.touches(body, breakables)];
+    if (breakables && this.dockBikes) {
+      for (const item of this.dockBikes.grid.near(body.x, body.z, body.hl + 1)) {
+        if (item.gone) continue;
+        const t = postTouch(body, item.x, item.z, .5);
+        if (t) { t.prop = { item, fleet: this.dockBikes }; breakables.push(t); }
+      }
+    }
+    if (breakables?.length) {
+      const speed = body.speed;
+      body.vx *= 1 - BREAK_LOSS; body.vz *= 1 - BREAK_LOSS;
+      for (const t of breakables) if (this.streets.smash(t.prop)) tell(speed, t, 'prop');
+    }
+    if (!met.length) { this.stood(body); return; }
     for (const [t, v0] of met) {
       const g = this.glance(body, t); let v = v0; if (t.parked && !t.parked.gone && T.loose.length < MOST && this.approach(body, g, { yaw: 0, v: 0 }) > BUDGED) v = this.unpark(t.parked);
       const hard = v && !v.loose && this.approach(body, g, v) > SHOVED && T.types[v.t].L < 7 && T.loose.length < MOST;

@@ -4,7 +4,8 @@ import * as THREE from 'three';
 import { hash } from '../data.js';
 import { Grid } from '../streets.js';
 import { SIDE } from '../city.js';
-import { cutGeometry } from '../land.js';
+import { FLAT, grid } from '../land.js';
+import { cutInSteps } from '../land-grid.js';
 export const WHITE = [152, 150, 143], YELLOW = [158, 104, 10], BLUE = [18, 58, 114], GREEN = [24, 84, 48]; // out of 255, as light reflected (not screen values)
 const BL = 512, Y = .010;
 
@@ -18,7 +19,25 @@ export class Paint {
   bar(x1, z1, x2, z2, wid, c, wear) { const L = Math.hypot(x2 - x1, z2 - z1); if (L > .02) this.mark((x1 + x2) / 2, (z1 + z2) / 2, (x2 - x1) / L, (z2 - z1) / L, L, wid, c, wear); }
   /** A line that follows flat points [x, z, ...], shifted sideways by off (plus is right). */
   line(p, off, wid, c = WHITE, wear = .3, from = 0, to = p.length / 2 - 1) { if (to <= from) return; const b = this.at(p[from * 2], p[from * 2 + 1]); let s = 0, o = 0; for (let k = from; k <= to; k++) { const a = Math.max(from, k - 1), q = Math.min(to, k + 1); let x1 = p[k * 2] - p[a * 2], z1 = p[k * 2 + 1] - p[a * 2 + 1], x2 = p[q * 2] - p[k * 2], z2 = p[q * 2 + 1] - p[k * 2 + 1]; const l1 = Math.hypot(x1, z1), l2 = Math.hypot(x2, z2); if (l1 < 1e-5) { x1 = x2; z1 = z2; } if (l2 < 1e-5) { x2 = x1; z2 = z1; } const m1 = Math.hypot(x1, z1) || 1, m2 = Math.hypot(x2, z2) || 1; let nx = -(z1 / m1 + z2 / m2), nz = x1 / m1 + x2 / m2; const l = Math.hypot(nx, nz) || 1; nx /= l; nz /= l; const cs = 1 / Math.max(.5, nx * -z1 / m1 + nz * x1 / m1); s += l1; const A = (off - wid / 2) * cs, B = (off + wid / 2) * cs; o = b.v(p[k * 2] + nx * A, p[k * 2 + 1] + nz * A, s, -1, c, wear, wid / 2); b.v(p[k * 2] + nx * B, p[k * 2 + 1] + nz * B, s, 1, c, wear, wid / 2); if (k > from) b.I.push(o - 2, o - 1, o, o, o - 1, o + 1); } }
-  build(mat, put) { const out = []; for (const b of this.b.values()) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(b.P.slice(0, b.n * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(b.n * 4).map((_, i) => i % 4 === 1 ? 127 : 0), 4, true)); g.setAttribute('aU', new THREE.BufferAttribute(b.U.slice(0, b.n * 3), 3)); g.setAttribute('aP', new THREE.BufferAttribute(b.C.slice(0, b.n * 4), 4, true)); g.setIndex(new THREE.BufferAttribute(b.n > 65535 ? new Uint32Array(b.I) : new Uint16Array(b.I), 1)); cutGeometry(g); g.computeBoundingSphere(); const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.renderOrder = 1; put(m); out.push(m); } this.b = null; return out; }
+  *build(mat, put) {
+    const out = [];
+    for (const b of this.b.values()) {
+      let P = b.P.slice(0, b.n * 3), U = b.U.slice(0, b.n * 3), C = b.C.slice(0, b.n * 4), I = b.I;
+      if (!FLAT) {
+        const r = yield* cutInSteps(grid(), P, I, { aU: [U, 3], aP: [C, 4] });
+        P = r.P; I = r.I; U = r.more.aU[0];
+        const paint = r.more.aP[0]; C = new Uint8Array(paint.length);
+        for (let i = 0; i < C.length; i++) C[i] = Math.round(paint[i]);
+      }
+      const g = new THREE.BufferGeometry(), n = P.length / 3, N = new Int8Array(n * 4);
+      for (let i = 1; i < N.length; i += 4) N[i] = 127;
+      g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 4, true));
+      g.setAttribute('aU', new THREE.BufferAttribute(U, 3)); g.setAttribute('aP', new THREE.BufferAttribute(C, 4, true));
+      g.setIndex(new THREE.BufferAttribute(n > 65535 ? new Uint32Array(I) : new Uint16Array(I), 1)); g.computeBoundingSphere();
+      const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.renderOrder = 1; put(m); out.push(m); yield;
+    }
+    this.b = null; return out;
+  }
 }
 
 /** Goes `d` metres along from s on street e (way: 1 or -1), on through plain joints between two pieces. Null at a junction or the end. */

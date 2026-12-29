@@ -86,6 +86,8 @@ export const LOOKS = {
   m01k: { likeness: true, from: 'Male_Adult_01', sex: 'm', years: 26, wears: 'free', bare: .3, lash: .4, lashC: 0x1c120c, tired: .1, seed: 106, ...BROWN },
   m05p: { likeness: true, from: 'Male_Adult_05', sex: 'm', years: 52, wears: 'smart', bare: .3, lash: .3, lashC: 0x1c120c, tired: .4, seed: 107, ...BROWN },
   salgueda: { likeness: true, from: 'Sports_Male_04', sex: 'm', years: 28, wears: 'free', bare: .18, lash: .5, lashC: 0x201613, tired: .08, seed: 110, dye: [.65, .006], ease: { mouthSmileLeft: .33, mouthSmileRight: .25, cheekSquintLeft: .1 }, ...BROWN },
+  bernat: { likeness: true, from: 'Sports_Male_04', sex: 'm', years: 41, wears: 'smart', bare: .2, lash: .4, lashC: 0x211c14, tired: .14, seed: 92, ease: { mouthSmileLeft: .33, mouthSmileRight: .39, cheekSquintLeft: .13, cheekSquintRight: .16 }, ...BROWN },
+  jordi: { likeness: true, from: 'Medical_Male_02', sex: 'm', years: 40, wears: 'free', bare: .2, lash: .4, lashC: 0x191510, tired: .13, seed: 91, dye: [.66, .004], ease: { mouthSmileLeft: .38, mouthSmileRight: .32, cheekSquintLeft: .08 }, ...DARK },
   alberto: { ...rosas, ease: { browInnerUp: .12, mouthSmileLeft: .16, eyeWideRight: .11 } },
   alejandro: { ...rosas, ease: { eyeSquintLeft: .15, eyeSquintRight: .15, mouthSmileRight: .12 } },
   sm4r: { likeness: true, from: 'Sports_Male_04', sex: 'm', years: 38, wears: 'free', bare: .22, lash: .5, lashC: 0x17130f, tired: .09, seed: 108, dye: [.72, .004], ease: { eyeWideLeft: .39, eyeWideRight: .37, cheekSquintLeft: .16, cheekSquintRight: .16, mouthSmileLeft: .43, mouthSmileRight: .36 }, iris: 0x412c1a, core: 0x59402a },
