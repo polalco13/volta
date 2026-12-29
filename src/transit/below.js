@@ -2,7 +2,7 @@
 //   street   the eye is above the ground. Where stairs lead down near by, the pavement is cut open with a stencil and the real steps show through it
 //   mouth    the eye is under the ground but may look up through the opening: first the street, then this world over it, which covers everything but the opening
 //   below    only this world is drawn
-import { MetroPlan } from './map.js';
+import { BCN } from '../city.js'; import { MetroPlan } from './map.js';
 import * as THREE from 'three'; import { U, clamp, lerp } from '../data.js'; import { L } from '../light/chunks.js'; import { LOOK } from '../light/finish.js'; import { H } from '../land.js'; import { sunMap } from '../lean.js';
 import { emit } from '../play/bus.js'; import { COMMON } from './kit/surface.js'; import { Mirror } from './kit/mirror.js'; import { breath } from './kit/shape.js'; import { Entrances, seen } from './entrance.js'; import { Above } from './above.js'; import { WELL } from './kit/halls.js';
 
@@ -50,7 +50,7 @@ export class Below {
     if (!S) return null;
     const lines = new Set((S.facts.parts || []).flatMap(q => q.line.split('/')));
     const level = S.platformLevels.get(F.floor.now) ?? 1;
-    return { street: S.facts.name, hood: [`Floor -${level}`, ...lines].join(' · '), cross: '', two: true };
+    return { street: S.facts.name, hood: [S.facts.halls?.length || BCN ? `Floor -${level}` : 'Platform', ...lines].join(' · '), cross: '', two: true };
   }
   /** TRAINS, BUSES and others: { update(dt) before she moves, frame(dt, camera) before a picture }. */
   use(part) { this.parts.push(part); return part; }

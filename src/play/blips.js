@@ -26,7 +26,7 @@ export const ICONS = {
   sight: { c: '#10307a', top: 12, name: 'Sights', d: 'M0-8 2.4-2.8 8-2.2 3.8 1.6 5 7.2 0 4.3-5 7.2-3.8 1.6-8-2.2-2.4-2.8Z' },
   door: { c: '#8a5a1c', top: 13, name: 'Open doors', d: 'M-6 9V-3C-6-10 6-10 6-3V9M-9 9H9M0-7.5V9M2.5 2V3.5' },
   house: { c: '#0f7a55', top: 11, name: 'Modernista houses', d: 'M-7 8V-2C-7-8 7-8 7-2V8ZM-2.5 8V2C-2.5-1 2.5-1 2.5 2V8' },
-  metro: { c: '#d2232a', top: 22, name: 'Metro entrances', d: 'M-7 6.5V-6L0 2L7-6V6.5' },
+  metro: BCN ? { c: '#d2232a', top: 22, name: 'Metro entrances', d: 'M-7 6.5V-6L0 2L7-6V6.5' } : { c: '#c96f00', top: 22, name: 'Train station', d: 'M-4.5 7V-7H1A4.2 4.2 0 0 1 1 1.4H-4.5M.6 1.4L5.2 7' },
   fgc: { c: '#5f9e1f', top: 21, name: 'FGC entrances', d: 'M-5-7H5L7-2V5H-7V-2ZM-6.5-1H6.5M-4 8.5-6 10.5M4 8.5 6 10.5M-4 2H-3.5M3.5 2H4' },
   bus: { c: '#1f5f99', top: 9, name: 'Bus stops', d: 'M-7-7H7V5H-7ZM-7-1H7M-4 5V8M4 5V8M-4.5 2.2H-4M4 2.2H4.5' },
   shop: { c: '#8a6d3b', top: 10, name: 'Shops', d: 'M-7-3-5-8H5L7-3C7 0 3.5 0 3.5-3 3.5 0 0 0 0-3 0 0-3.5 0-3.5-3-3.5 0-7 0-7-3M-6 0V8H6V0' },

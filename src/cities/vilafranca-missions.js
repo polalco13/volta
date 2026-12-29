@@ -3,7 +3,7 @@
 /** Where the foreman of the harvest waits, among the vines below Sant Pau. */
 export const HARVEST = { at: [41.35669, 1.68617] };
 /** The door of the cellar. */
-export const CELLAR = { at: [41.35300, 1.68400] };
+export const CELLAR = { at: [41.352804, 1.683967], yaw: 285 }; // yaw: the way one goes in
 /** Where the beasts of the Festa Major stand: [lat, lon] and the way they look, in degrees. That they stand there, and on every day of the year, is INVENTED; what is said of them is not (ca.wikipedia.org). */
 export const BEASTS = [
   { id: 'drac_vilafranca', name: "El Drac", at: [41.346717, 1.697259], yaw: 0, text: "Written about since 1600. 3.95 metres, 107 kilos, and six places for fire: three in the mouth, one on each wing, one on the tail." },
