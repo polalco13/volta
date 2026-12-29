@@ -74,7 +74,7 @@ export class Props {
   async build(say, used, renderer) {
     await doorsReady;
     const { w, s: S } = this, make = async (id, o, r) => { const f = await w.add(id, [], o); say?.(); if (f) { weather(f); this.crowds.set(id, { f, r }); } };
-    for (const [id, [o, r]] of Object.entries(STREET)) if (used[id]) for (const m of modelsOf(id)) await make(m, o, r);
+    for (const [id, [o, r]] of Object.entries(STREET)) if (used[id] || id === 'tube_entrance' && doors().length) for (const m of modelsOf(id)) await make(m, o, r);
     await make('bicing_dock', { near: 26, far: 190, maxNear: 60, maxFar: 700, farShadow: false }); this.dockPosts = this.crowds.get('bicing_dock')?.f; await make('bicing_bike', { near: 13, far: 190, maxNear: 26, maxFar: 420 }); this.dockBikes = this.crowds.get('bicing_bike')?.f; await make('bicing_totem', { near: 40, far: 300 }, .3);
     for (const b of SHARED) { const id = BRANDS[b].bike, f = await this.still(new Still(this.scene, id, [], { near: 15, far: 130, maxNear: 8, maxFar: 44, farShadow: false })); if (f) { weather(f); this.crowds.set(id, { f }); } say?.(); }
     this.racks = await new Racks(this).load(); await this.shared.first(this.racks);

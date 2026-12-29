@@ -2,7 +2,7 @@
 import * as THREE from 'three'; import { T, track, point } from '../timetable.js'; import { Shape, Way, breath } from './shape.js'; import { signs, hang, Screen, plainStreet } from './signs.js'; import { screen } from './screen.js';
 
 export const RAIL = -1.05;
-const wide = line => /^L1$/.test(line) ? 1.62 : /^(L6|L7|S|L8|R|FGC)/.test(line) ? 1.48 : 1.44; // from the middle of the track to the rim of the platform
+const wide = line => /^L1$/.test(line) ? 1.62 : line === 'R4' ? 1.58 : /^(L6|L7|S|L8|R|FGC)/.test(line) ? 1.48 : 1.44; // from the middle of the track to the rim of the platform
 const gauge = line => line === 'L1' ? 1.674 : 1.435, dark = c => new THREE.Color(c).getHSL({}).l;
 
 /** The tracks of a part: which run through it, where they lie. Null if the timetable does not know it. */

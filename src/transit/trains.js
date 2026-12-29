@@ -1,4 +1,5 @@
 // The trains of this minute, drawn where the timetable has them. src/transit/stock/ makes them, src/transit/ride.js lets her ride.
+import { BCN } from '../city.js';
 import * as THREE from 'three';
 import { on } from '../play/bus.js';
 import { H } from '../land.js'; import { now } from './clock.js'; import { net, T, runs, place, path } from './timetable.js';
@@ -15,9 +16,9 @@ export function carFloor(F, S, kind) {
 export class Trains {
   constructor(below) { this.below = below; this.G = below.G; this.views = new Map(); this.pool = []; this.tunnels = new Tunnels(below); this.country = new Country(below, this.tunnels); this.t = 9; this.sides = new Map(); this.list = []; this.rail = { kind: ['metro', 'rail', 'funicular'], near: { x: 0, z: 0, r: SIGHT } }; this.wait = null; }
   async start() {
-    await net(); (await import('./special/urquinaona/rails.js')).settle(); T.ground = T.ground || H; this.tunnels.survey();
-    await shapes('9000'); await new Promise(r => setTimeout(r, 60));
-    this.pool.push(await this.make('9000', T.lines.find(l => l.id === 'L4')));
+    await net(); if (BCN) (await import('./special/urquinaona/rails.js')).settle(); T.ground = T.ground || H; this.tunnels.survey();
+    const [first, line] = BCN ? ['9000', 'L4'] : ['465', 'R4']; await shapes(first); await new Promise(r => setTimeout(r, 60));
+    this.pool.push(await this.make(first, T.lines.find(l => l.id === line)));
     new Ride(this);
     on('ridealong', run => {
       if (run.pattern.bus) return;

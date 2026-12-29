@@ -1,10 +1,28 @@
 // The missions of Vilafranca that stand in for those Barcelona alone can offer (src/play/missions.js), and the places they need.
 // What was read, what is estimated and what is made up: docs/CITIES.md. Places are [lat, lon] unless a line says otherwise.
+/** Where the foreman of the harvest waits, among the vines below Sant Pau. */
+export const HARVEST = { at: [41.35669, 1.68617] };
+/** The door of the cellar. */
+export const CELLAR = { at: [41.35300, 1.68400] };
+/** Where the beasts of the Festa Major stand: [lat, lon] and the way they look, in degrees. */
+export const BEASTS = [
+  { id: 'drac_vilafranca', at: [41.34672, 1.69700], yaw: 0 },
+  { id: 'aliga_vilafranca', at: [41.34672, 1.69700], yaw: 0 },
+  { id: 'gegants_vilafranca', at: [41.34672, 1.69700], yaw: 0 },
+  { id: 'nans_vilafranca', at: [41.34672, 1.69700], yaw: 0 },
+];
 /** By what one moves in: [id, title, hint, place on the map or nothing]. */
 export const MISSIONS = {
   ride: [
     ['thief', 'Catch the pickpocket at the market', 'Ride along the stalls on Rambla de Sant Francesc until somebody takes your phone. Then ride the marked thief down; E shoves the others aside.', { name: 'The market', at: [41.34533, 1.69832] }],
     ['square', 'Land a trick before the basilica', 'Steps, a ramp and a ledge stand on Plaça de Jaume I. Ride up the steps and hop off the far side.', { name: 'Plaça de Jaume I', at: [41.34699, 1.69688] }],
+  ],
+  foot: [
+    ['train', 'Take the R4', 'Go down the station stairs on Plaça de l’Estació, wait on either platform (T brings the next train) and walk in through an open door.', { name: 'Station', at: [41.34436, 1.70306] }],
+    ['harvest', 'Work a day of the grape harvest', 'The foreman waits at the end of a row below Sant Pau. Cut ripe bunches, leave the green ones, and hear whether you are hired.', { name: 'The harvest', at: HARVEST.at }],
+    ['crypt', 'Go down to the crypt of the basilica', 'In through the front door of Santa Maria, up the nave, and down the stairs on the right before the altar.', { name: 'Basilica of Santa Maria', at: [41.34690, 1.69728] }],
+    ['cellar', 'Riddle and serve in a cava cellar', 'Go down into the cellar at Mastinell. Give every bottle on the rack an eighth of a turn, then open one for the guests.', { name: 'Cava cellar', at: CELLAR.at }],
+    ['beasts', 'Find the beasts of the Festa Major', 'The dragon, the eagle, the giants and the big-heads stand about the old town. Look at each of them closely.', { name: 'The dragon', at: BEASTS[0].at }],
   ],
   drive: [
     ['straight', 'Boost between the vines', 'Hold Shift with W on the long straight to Sant Jaume dels Domenys, west of town.', { name: 'The straight between the vines', at: [41.33878, 1.68028] }],

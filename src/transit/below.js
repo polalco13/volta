@@ -41,6 +41,7 @@ export class Below {
   }
   /** Where she is, for the plate that names the street above ground: the station and its lines, or the train and its next stop. Null in the street. */
   get place() {
+    if (this.G.vila?.place) return this.G.vila.place; // a room of Vilafranca
     if (this.norrsken?.on) return this.norrsken.place;
     if (this.temple?.on) return this.temple.place;
     if (this.tunnelWalk?.place) return this.tunnelWalk.place;

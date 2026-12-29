@@ -89,7 +89,8 @@ export class Missions {
     on('wheeling', ({ dist }) => { if (dist >= 10) this.complete('ride', 'wheelie'); });
     on('snatch', e => { if (e.value != null) this.complete('ride', 'phone'); });
     on('thiefdown', () => this.complete('ride', 'thief'));
-    on('board', () => this.complete('foot', 'transit'));
+    on('board', e => this.complete('foot', BCN ? 'transit' : e.car?.train ? 'train' : ''));
+    on('vila', ({ id }) => this.complete('foot', id)); // what only Vilafranca has: src/vila
     on('inside', e => { if (e.on && !e.bird) this.complete('foot', 'basilica'); });
     on('rowed', () => this.complete('foot', 'row'));
     on('watchedanimal', () => this.complete('foot', 'zoo'));
@@ -107,7 +108,7 @@ export class Missions {
     on('gotaway', () => this.complete('drive', 'escape'));
   }
   complete(mode, id) {
-    if (this.done[id] || !this.play.day.on || this.play.mode() !== mode) return;
+    if (!id || this.done[id] || !this.play.day.on || this.play.mode() !== mode) return;
     this.done[id] = true;
     this.play.ui.save();
     this.changed = true;

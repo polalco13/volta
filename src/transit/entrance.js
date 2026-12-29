@@ -1,7 +1,9 @@
 // The way down. Far off an entrance is the model of src/models/metro_entrada.js with its painted well. When the station below it stands, the card is taken away, the pavement is cut open with a stencil, and the real steps show through the hole: the same mesh that is walked on, and that is seen from below a moment later.
+import { BCN } from '../city.js';
 import * as THREE from 'three'; import { H } from '../land.js'; import { BUILT, doors, stand } from './doors.js'; import { WELL } from './kit/halls.js'; import { GONE } from '../models/metro_entrada.js';
 import { T } from './timetable.js';
 const NEAR = 75, FAR = 240, HOLE = 45; // metres: a station is built, is let go, shows its steps
+const RAIL = BCN ? 'Metro' : 'Station';
 
 function stairs(m) {
   const flights = m.S.floors.pieces.filter(q => q.zone === m.zone && q.steps).map(q => {
@@ -47,7 +49,7 @@ export class Entrances {
   }
   landing(p) {
     const door = this.nearestStairs(p);
-    return door && `Metro · ${T.stations.get(door.station)?.name || 'Stairs'}`;
+    return door && `${RAIL} · ${T.stations.get(door.station)?.name || 'Stairs'}`;
   }
   approach(block = false) {
     const F = this.b.foot;
@@ -79,7 +81,7 @@ export class Entrances {
     if (!d) return '';
     if (this.waiting === d) return '<span class="metro-stairs">Opening the station…</span>';
     const name = T.stations.get(d.station)?.name?.replace(/[<&]/g, '');
-    return `<kbd class="tap">E</kbd> <b class="metro-stairs">↓ Metro stairs</b>${name ? ' · ' + name : ''}`;
+    return `<kbd class="tap">E</kbd> <b class="metro-stairs">↓ ${RAIL} stairs</b>${name ? ' · ' + name : ''}`;
   }
   key(k) {
     if (k !== 'use') return false;
