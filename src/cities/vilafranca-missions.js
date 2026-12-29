@@ -4,12 +4,12 @@
 export const HARVEST = { at: [41.35669, 1.68617] };
 /** The door of the cellar. */
 export const CELLAR = { at: [41.35300, 1.68400] };
-/** Where the beasts of the Festa Major stand: [lat, lon] and the way they look, in degrees. */
+/** Where the beasts of the Festa Major stand: [lat, lon] and the way they look, in degrees. That they stand there, and on every day of the year, is INVENTED; what is said of them is not (ca.wikipedia.org). */
 export const BEASTS = [
-  { id: 'drac_vilafranca', at: [41.34672, 1.69700], yaw: 0 },
-  { id: 'aliga_vilafranca', at: [41.34672, 1.69700], yaw: 0 },
-  { id: 'gegants_vilafranca', at: [41.34672, 1.69700], yaw: 0 },
-  { id: 'nans_vilafranca', at: [41.34672, 1.69700], yaw: 0 },
+  { id: 'drac_vilafranca', name: "El Drac", at: [41.346717, 1.697259], yaw: 0, text: "Written about since 1600. 3.95 metres, 107 kilos, and six places for fire: three in the mouth, one on each wing, one on the tail." },
+  { id: 'aliga_vilafranca', name: "L'Àliga", at: [41.347451, 1.69766], yaw: 280, text: "Written about since 1601. It wears the arms on its chest, holds a dove in its beak, and dances with 106 kilos on somebody’s shoulders." },
+  { id: 'gegants_vilafranca', name: "Ferragut i Elisenda", at: [41.346132, 1.698604], yaw: 120, text: "Written about since 1600. Since 1929 they are dressed after the Catholic Monarchs." },
+  { id: 'nans_vilafranca', name: "Els Nans", at: [41.347942, 1.696991], yaw: 180, text: "They dance ahead of the giants. Whoever is inside looks out through the mouth." },
 ];
 /** By what one moves in: [id, title, hint, place on the map or nothing]. */
 export const MISSIONS = {
