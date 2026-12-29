@@ -1,1 +1,6 @@
 {"r":"1183005CF9718S","ok":1,"o":"Fg Fd Fg Fd Fg","base":"rd dfc7ae","wall":"st e2cdb6","bal":"n","blind":"b","f":1,"style":"other","up":"WWWW","how":"shut","trim":"b98f72","top":"cornice","on":"Carrer de Peguera"}
+{"r":"1084511CF9718S","ok":1,"o":"Ad Fg","base":"rd bcb0a3","wall":"st c2b7aa","bal":"n","blind":"w","f":2,"style":"old","up":"WWW SSS","how":"shut","trim":"b4a89b","top":"plain","on":"Carrer de Peguera"}
+{"r":"1084510CF9718S","ok":1,"o":"Fg Fg Fd Fg","base":"bk b99d79","wall":"bk bfa37f","bal":"n","blind":"w","f":1,"style":"brick60","up":".WW","how":"none","trim":"b0937a","top":"eaves","on":"Carrer de Peguera"}
+{"r":"1084301CF9718S","ok":1,"o":"Fw Fd Fw Fw","base":"bk b3604a","wall":"bk b8654e","bal":"b","blind":"w","f":3,"style":"modern","up":"LLWSWB LLWSWB LLWSWB","how":"roll","trim":"dccfbd","top":"plain","rail":"solid","tent":"ddd6c8","cut":1,"on":"Carrer de Peguera"}
+{"r":"1084509CF9718S","ok":1,"o":"Fg Fg Fg Fg","base":"bk b99a70","wall":"bk bb9d74","bal":"n","blind":"n","f":0,"style":"other","on":"Carrer de Peguera | carrer de l'Escorxador"}
+{"r":"1185601CF9718N","ok":1,"o":"Fg Fw Fw Fw","base":"rd e6e0d3","wall":"st eae5d9","bal":"b","blind":"w","f":3,"style":"modern","up":"WWWWWW WLLWWW WLLWWW","how":"roll","trim":"e0dacd","top":"eaves","rail":"bars","cut":1,"doubt":1,"on":"Carrer de Peguera | Carrer de Torrelles de Foix"}

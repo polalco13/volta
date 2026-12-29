@@ -27,3 +27,8 @@
 {"r":"1282517CF9718S","ok":1,"o":"Ad","base":"ss b5aa94","wall":"ss c4b79c","bal":"s","blind":"n","f":2,"style":"old","up":"BW SS","how":"none","trim":"b3a78d","top":"eaves","fr":2,"on":"Carrer de la Font"}
 {"r":"1282521CF9718S","ok":1,"o":"Ad As","base":"ss c1a57e","wall":"ss c9ac83","bal":"s","blind":"n","f":2,"style":"old","up":"WBW SSS","how":"none","trim":"c0a47a","top":"eaves","on":"Carrer de la Font"}
 {"r":"1282519CF9718S","ok":1,"o":"Bs Bs Fd Bs Bs","base":"gd 3b3835","wall":"st cbae95","bal":"s","blind":"b","f":5,"style":"render60","up":"JGJGJ JGJGJ JGJGJ JGJGJ JGJGJ","how":"roll","trim":"d8cfc4","top":"plain","life":1,"on":"Carrer de la Font"}
+{"r":"1383508CF9718S","ok":1,"o":"Fd Fs","base":"ss dccbb0","wall":"st e8bd98","bal":"n","blind":"n","f":2,"style":"modern","up":"G G","how":"none","trim":"c9c4b8","top":"cornice","life":1,"on":"Carrer de la Font"}
+{"r":"1383205CF9718S","ok":1,"o":"Ag Fd Ag","base":"rd b8a588","wall":"st ceb077","bal":"s","blind":"w","f":2,"style":"old","up":"BWB BWB","how":"roll","trim":"e8e5dc","top":"eaves","on":"Carrer de la Font"}
+{"r":"1383203CF9718S","ok":1,"o":"Fw","base":"rd b8aea1","wall":"st cdb9a2","bal":"s","blind":"w","f":3,"style":"old","up":"WB WB WW","how":"over","trim":"bca58c","top":"eaves","on":"Carrer de la Font"}
+{"r":"1383509CF9718S","ok":1,"o":"Fs","base":"rd bf7a76","wall":"st c27f7b","bal":"n","blind":"n","f":1,"style":"old","up":"WJ","how":"none","trim":"dedacd","top":"eaves","life":1,"on":"Carrer de la Font"}
+{"r":"1483806CF9718S","ok":1,"o":"Fd Fw Fw Fw","base":"rd aeaba7","wall":"st c7c5c2","bal":"s","blind":"w","f":3,"style":"old","up":"BWWSW WWWSW WWWSW","how":"roll","trim":"8b8a88","top":"eaves","on":"Carrer de la Font | Carrer de Sant Jocund"}

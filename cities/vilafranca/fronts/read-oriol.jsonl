@@ -8,3 +8,7 @@
 {"r":"0980408CF9708S","ok":1,"o":"Fd Fg Fd","base":"rd d8d0c4","wall":"st dad3c7","bal":"n","blind":"n","f":0,"style":"other","on":"Carrer d'Oriol"}
 {"r":"0981612CF9708S","ok":1,"o":"Fw Fd Fg Fw Fw","base":"ss cabfb3","wall":"sg d6cabd","bal":"n","blind":"n","f":2,"style":"modern","up":"WWWWWW WWWWWW","how":"none","trim":"c4b7a9","top":"plain","on":"Carrer d'Oriol"}
 {"r":"1080627CF9718S","ok":1,"o":"Fg","base":"rd bda98c","wall":"st b9ad9d","bal":"n","blind":"b","f":2,"style":"render60","up":"WW WW","how":"shut","trim":"a99d8e","top":"plain","on":"Carrer d'Oriol"}
+{"r":"0881503CF9708S","ok":1,"o":"Fs Fd","base":"rd c7a37f","wall":"st c6b3a2","bal":"b","blind":"w","f":4,"style":"render60","up":"WLW WGW WGW WGW","how":"roll","trim":"c0ad9c","top":"plain","pan":"9b5a4a","rail":"bars","on":"Carrer d'Oriol"}
+{"r":"0881513CF9708S","ok":1,"o":"Fg Fg Fd Fs Fs Fs Fs","base":"gg a3958f","wall":"bk d8bda8","bal":"s","blind":"y","f":3,"style":"modern","up":"BJTT.J JJTT.J JBTT.J","how":"shut","trim":"55565c","top":"plain","cut":1,"on":"Carrer d'Oriol | Carrer d'Eugeni d'Ors"}
+{"r":"0881504CF9708S","ok":1,"o":"Fd Fg","base":"rd d8ac55","wall":"st dfb35c","bal":"b","blind":"n","f":2,"style":"render60","up":"GG LLL","how":"none","trim":"d0a24e","top":"plain","rail":"bars","on":"Carrer d'Oriol"}
+{"r":"0881505CF9708S","ok":1,"o":"Fg Fg","base":"rd c87343","wall":"st 94512f","bal":"n","blind":"n","f":2,"style":"public","up":"WTTT SSGGG","how":"none","trim":"8a4a2b","top":"waves","on":"Carrer d'Oriol"}

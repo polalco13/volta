@@ -17,3 +17,7 @@
 {"r":"1381215CF9718S","ok":1,"o":"Bs Fs Fd Fs","base":"gg b38163","wall":"st cf9a77","bal":"n","blind":"w","f":3,"style":"modern","up":"WGWG WGWG WGWG","how":"roll","trim":"b98567","top":"plain","on":"Carrer de Puigmoltó"}
 {"r":"1382313CF9718S","ok":1,"o":"Ac Ac Ad","base":"ss c2a679","wall":"st d8bf84","bal":"c1","blind":"b","f":1,"style":"rich","up":"LLL","how":"shut","trim":"d3a183","top":"balus","iron":"belly","awn":"e6b91e","on":"Carrer de Puigmoltó"}
 {"r":"1381214CF9718S","ok":1,"o":"Fs Fs Fs","base":"rd bfb3a5","wall":"st b9a083","bal":"s","blind":"n","f":2,"style":"early","up":"BBB WWB","how":"none","trim":"a99174","top":"cornice","iron":"belly","on":"Carrer de Puigmoltó"}
+{"r":"1383519CF9718S","ok":1,"o":"Fd","base":"rd dbc59f","wall":"st e6d4b1","bal":"n","blind":"w","f":2,"style":"old","up":".W SS","how":"over","trim":"c9b28b","top":"eaves","on":"Carrer de Puigmoltó"}
+{"r":"1383516CF9718S","ok":1,"o":"Fd Fw","base":"rd e4cda8","wall":"st e6e1d6","bal":"n","blind":"w","f":2,"style":"old","up":"J G","how":"roll","trim":"d8d3c8","top":"eaves","on":"Carrer de Puigmoltó"}
+{"r":"1383518CF9718S","ok":1,"o":"Fd Fg","base":"rd ddbfa7","wall":"st e6ccb7","bal":"s","blind":"w","f":2,"style":"modern","up":"LL .B","how":"roll","trim":"d9c0ac","top":"eaves","rail":"bars","on":"Carrer de Puigmoltó"}
+{"r":"1383517CF9718S","ok":1,"o":"Ad Fd","base":"rd d8caac","wall":"st e2d8c1","bal":"s","blind":"b","f":2,"style":"old","up":"BW BW","how":"over","trim":"cfc4ac","top":"cornice","life":1,"on":"Carrer de Puigmoltó"}
