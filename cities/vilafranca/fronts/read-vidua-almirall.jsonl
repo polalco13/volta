@@ -1,0 +1,6 @@
+{"r":"0878105CF9707N","ok":1,"o":"Fw Fw","base":"rd d9785c","wall":"st dd7d61","bal":"n","blind":"n","f":0,"style":"other","yard":1,"on":"Carrer de la Vídua Almirall"}
+{"r":"0879513CF9707N","ok":1,"o":"Fw Fw Fd Fg","base":"rd d8c59e","wall":"st dccaa5","bal":"n","blind":"b","f":0,"style":"other","on":"Carrer de la Vídua Almirall"}
+{"r":"0879512CF9707N","ok":1,"o":"Fg Fs Fd","base":"rd e6e5e0","wall":"st ecebe6","bal":"n","blind":"n","f":1,"style":"render60","up":"WWW","how":"none","trim":"d8d7d2","top":"plain","on":"Carrer de la Vídua Almirall"}
+{"r":"0879511CF9707N","ok":1,"o":"Fg Fg Fd","base":"rd c09a78","wall":"st c4956b","bal":"n","blind":"b","f":1,"style":"old","up":"WWW","how":"over","trim":"b48862","top":"eaves","on":"Carrer de la Vídua Almirall | Carrer Jaume Balmes"}
+{"r":"0878002CF9707N","ok":1,"o":"Fd Fg","base":"rd aea69e","wall":"st b2aaa2","bal":"n","blind":"b","f":2,"style":"render60","up":"WWW WWW","how":"roll","trim":"6e4b42","top":"plain","on":"Carrer de la Vídua Almirall"}
+{"r":"0878003CF9707N","ok":1,"o":"Fd Fw Fg Fw","base":"rd e4e3da","wall":"st e8e7de","bal":"n","blind":"w","f":1,"style":"render60","up":"WWW","how":"roll","trim":"8a5648","top":"cornice","on":"Carrer de la Vídua Almirall"}

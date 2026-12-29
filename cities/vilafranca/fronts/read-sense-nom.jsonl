@@ -1,0 +1,8 @@
+{"r":"0782531CF9708S","ok":1,"o":"Fg Fg","base":"rd bfb3a6","wall":"st c4b9ac","bal":"n","blind":"n","f":0,"style":"other","graf":1,"on":"-"}
+{"r":"0782528CF9708S","ok":1,"o":"Fg","base":"tl 6b4a38","wall":"st c9d2c8","bal":"n","blind":"n","f":2,"style":"modern","up":".G .W","how":"none","trim":"8e4a3e","top":"plain","on":"-"}
+{"r":"1581366CF9718S","ok":1,"o":"Fs","base":"rd e2cf9f","wall":"st e8d6a8","bal":"b","blind":"w","f":3,"style":"modern","up":"L L L","how":"shut","trim":"86827f","top":"plain","rail":"bars","on":"-"}
+{"r":"1581367CF9718S","ok":1,"o":"Fg Fw Fd","base":"gg cfcac2","wall":"st e4cfc6","bal":"n","blind":"w","f":2,"style":"render60","up":"WWS WWS","how":"roll","trim":"dcc7be","top":"plain","doubt":1,"on":"-"}
+{"r":"0781303CF9708S","ok":1,"o":"Fw Fw Fw Fw","base":"bk b4623f","wall":"bk b86643","bal":"b","blind":"w","f":4,"style":"modern","up":"WBWLLWBW WBWLLWBW WBWLLWBW WBWLLWBW","how":"roll","trim":"e5d3b8","top":"eaves","rail":"bars","tent":"e2d8c0","cut":1,"on":"-"}
+{"r":"0781302CF9708S","ok":1,"o":"Fs Sc Ss Ss","base":"ss d6cdbd","wall":"bk b86643","bal":"b","blind":"w","f":4,"style":"modern","up":"WBWLLWBW WBWLLWBW WBWLLWBW WBWLLWBW","how":"roll","trim":"e5d3b8","top":"eaves","rail":"bars","tent":"e2d8c0","cut":1,"awn":"a8505a","on":"-"}
+{"r":"1581362CF9718S","ok":1,"o":"Fg Fg Fd","base":"rd cbb9a6","wall":"bk a5492f","bal":"b","blind":"w","f":3,"style":"modern","up":"LLLL LLLL LLLL","how":"roll","trim":"d8cab8","top":"plain","rail":"bars","on":"-"}
+{"r":"1581365CF9718S","ok":0}
