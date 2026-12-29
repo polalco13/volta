@@ -130,7 +130,7 @@ export class Traps {
   build(p) {
     if (!this.shapes) this.make(); const home = new THREE.Group(), K = KINDS[p.kind], parts = K.parts().map((q, i) => ({ ...q, i, p: new THREE.Vector3(...q.at), q: new THREE.Quaternion().setFromEuler(new THREE.Euler(...q.turn)), done: false })), by = new Map(); home.name = 'trap ' + p.id; home.position.set(p.x, 0, p.z); home.rotation.y = Math.atan2(p.nx, p.nz);
     for (const q of parts) (by.get(q.shape) || by.set(q.shape, []).get(q.shape)).push(q); const meshes = [...by].map(([shape, L]) => { const [g, m] = this.shapes[shape], o = new THREE.InstancedMesh(g, m, L.length); o.frustumCulled = false; o.castShadow = shape !== 'net'; o.receiveShadow = true; home.add(o); return { o, L }; });
-    const t = { home, parts, meshes, sprung: 0, t: 0, heaps: [], hits: new Set() }; this.place(t); home.visible = false; Promise.resolve(this.prepare?.(home)).then(() => { this.scene.add(home); home.visible = true; }); return t;
+    const t = { home, parts, meshes, sprung: 0, t: 0, heaps: [], hits: new Set() }; this.place(t); home.visible = false; Promise.resolve(this.prepare?.(home)).then(() => { if (this.live.get(p) !== t) return; /* given up while it was made ready */ this.scene.add(home); home.visible = true; }); return t;
   }
   place(t) { const M = new THREE.Matrix4(), s = new THREE.Vector3(); for (const { o, L } of t.meshes) { L.forEach((q, i) => o.setMatrixAt(i, M.compose(q.p, q.q, s.set(...q.scale)))); o.instanceMatrix.needsUpdate = true; } }
 
@@ -166,7 +166,6 @@ export class Traps {
   }
   /** What lies there now is in the way, for everybody. */
   lay(p, t) { for (const q of t.parts) { const s = SOLID[q.shape]; if (!s || q.shape === 'plank' && q.i % 4 || q.shape === 'bag') continue; const A = new THREE.Vector3(1, 0, 0).applyQuaternion(q.q), l = Math.hypot(A.x, A.z) || 1, ax = A.x / l, az = A.z / l, [x, z] = this.world(p, q.p.x, q.p.z); if (q.p.z < .8 && !q.wheel) continue; t.heaps.push({ x, z, fx: p.nx * az + p.nz * ax, fz: p.nz * az - p.nx * ax, hl: q.wheel ? 2.3 : s[0], hw: q.wheel ? 2.1 : s[2] * .8, mass: HEAVY }); } this.obstacles.heap.push(...t.heaps); }
-  clear() { for (const [p, t] of [...this.live]) this.drop(p, t); }
 }
 
 /** A barrel on its side: staves, six iron hoops, and the heads set in a little. */
