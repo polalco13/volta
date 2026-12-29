@@ -1,5 +1,5 @@
 // A room behind a door of Vilafranca. It is made with the kit of the stations, stands deep under its true place, and is drawn while she is in it, as a station is.
-// o: { id, name, hood, door: [x, z, yaw] in the world (yaw: the way one goes in), reach, enter, leave (words), depth, build(S, tools) -> { start: [x, y, z, yaw], out: [x, z] }, people(S) -> [{ id, x, y, z, yaw }] }
+// o: { id, name, hood, door: [x, z, yaw] in the world (yaw: the way one goes in), frame (where the room has its origin, if not in the door), reach, enter, leave (words), depth, build(S, tools) -> { start: [x, y, z, yaw], out: [x, z] }, people(S) -> [{ id, x, y, z, yaw }] }
 import * as THREE from 'three';
 import { H } from '../land.js';
 
@@ -28,7 +28,7 @@ export class Room {
   get on() { return !!this.S && this.F.floor === this.S.floors; }
   need() { return this.built ||= this.build().catch(e => { console.error('room ' + this.o.id, e); this.built = null; throw e; }); }
   async build() {
-    const { station } = await import('../transit/kit/index.js'), { o } = this, [x, z, yaw] = o.door, S = station(o.id, { x, z, yaw, y: H(x, z) - (o.depth || 60) }); this.plan = await o.build(S, this); S.group.updateMatrixWorld(true); await this.G.below.ready(S.group); this.G.below.scene.add(S.group); S.live = true; return this.S = S;
+    const { station } = await import('../transit/kit/index.js'), { o } = this, [x, z, yaw] = o.frame || o.door, S = station(o.id, { x, z, yaw, y: H(x, z) - (o.depth || 60) }); this.plan = await o.build(S, this); S.group.updateMatrixWorld(true); await this.G.below.ready(S.group); this.G.below.scene.add(S.group); S.live = true; return this.S = S;
   }
   /** Where she is, in the frame of the room. */
   get at() { const { x, z, yaw } = this.S.frame, dx = this.F.pos.x - x, dz = this.F.pos.z - z, c = Math.cos(yaw), s = Math.sin(yaw); return [dx * c + dz * s, this.F.y - this.S.frame.y, -dx * s + dz * c]; }

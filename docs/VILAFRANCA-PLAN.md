@@ -17,7 +17,7 @@ Barcelona gana en cantidad. Vilafranca puede ganar en **verdad por metro cuadrad
 | Retos de la paloma | 13 | 13 | 13 |
 | Lugares con ficha | 46 | 50 | 50 |
 | Paradas de la ruta modernista | 16 | 33 | 33 |
-| Modelos de monumentos | 152 | 36 | 25 |
+| Modelos de monumentos | 152 | 37 | 25 |
 | Fachadas copiadas de la casa real | unas 2.900 | 582 | 587, después 1.399 |
 | Rampas y bordillos para trucos / saltos / pruebas | 34 / 14 / 11 | 18 / 8 / 6 | 18 / 8 / 6 |
 | Carreras / controles / escondites de coche | 12 / 11 / 11 | 6 / 7 / 8 | 6 / 5 / 8 |
@@ -42,7 +42,7 @@ Primero una calle piloto, **Carrer de la Cort**, para decidir el nivel de detall
 **Se prueba:** pasear de la Rambla a la basílica y reconocer cada casa.
 
 ### 2. Monumentos y ruta modernista (grande)
-- **Modelos propios:** Palau Reial (Vinseum), Palau Baltà, Sant Joan, Sant Francesc, la Trinitat, la estación, la Casa de la Festa Major, Cal Figarot, Casa Miró, Casa Berger, Casa Guasch, Casa de la Font-rodona, monument a Milà i Fontanals, monument als Falcons y dos o tres cavas. **Hechos todos menos las cavas**, y además otras casas de la ruta: 36 modelos en total.
+- **Modelos propios:** Palau Reial (Vinseum), Palau Baltà, Sant Joan, Sant Francesc, la Trinitat, la estación, la Casa de la Festa Major, Cal Figarot, Casa Miró, Casa Berger, Casa Guasch, Casa de la Font-rodona, monument a Milà i Fontanals, monument als Falcons y dos o tres cavas. **Hechos todos menos las cavas**, y además otras casas de la ruta: 37 modelos en total, con el Casino (y su discoteca por dentro: `src/vila/casino.js`).
 - **Las 33 paradas de la ruta modernista oficial** (la edición de 2025 tiene 33, no 34), con dirección, año y arquitecto, como colección que se completa a pie o en bici. **Hecho:** 3,9 km; 27 paradas con modelo propio y 6 con la fachada leída de su foto.
 - Álbum de fotos propio. **Hecho:** 36 fotos guía, 155 placas de casas antiguas y los monumentos dibujados en el mapa.
 
