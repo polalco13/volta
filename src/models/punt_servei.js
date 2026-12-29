@@ -1,0 +1,3 @@
+// The yellow post at the edge of Plaça de Sant Joan. It is on the photographs; what it is for was not found out, so nothing is written on it.
+export const meta = { id: 'punt_servei', name: 'Yellow post', kind: 'street', about: 'Everybody meets at the yellow post. Nobody knows what is in it.' };
+export function build(k, detail) { const n = detail ? 8 : 28, Y = 0xd9a514; return { parts: { paint: [k.lathe([[.27, 0], [.27, .05], [.24, .07], [.24, 1.32], [.27, 1.34], [.27, 1.46], [.2, 1.54], [0, 1.57]], Y, n), ...(detail ? [] : [k.put(k.box(.24, .5, .012, 0xc49210), { at: [0, .75, -.238] }), k.cyl(.018, .018, .02, 0x3a3a38, 10, .08, .78, -.246, Math.PI / 2)])] } }; }
