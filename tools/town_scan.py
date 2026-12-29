@@ -197,6 +197,19 @@ def height(t, P):
     s = P @ np.array(t[:2]) > t[2]; y = np.empty(len(P)); y[s] = height(t[3], P[s]); y[~s] = height(t[4], P[~s]); return y
 
 
+def shape(t):
+    """What one would call such a roof."""
+    e = ends(t); n = sum(q[4] for q in e) or 1; up = [(np.degrees(np.arctan2(q[1], q[0])), q[4] / n) for q in e if np.hypot(q[0], q[1]) >= .055]; tilt = sum(w for _, w in up)
+    if tilt < .15: return 'flat' if len(e) == 1 else 'flat, on several levels'
+    if tilt < .8: return 'part tiled slope, part terrace'
+    ways = []   # slopes that fall the same way, give or take 30 degrees, are one
+    for a, w in sorted(up, key=lambda q: -q[1]):
+        k = next((k for k in ways if abs((k[0] - a + 180) % 360 - 180) < 30), None)
+        if k: k[1] += w
+        elif w > .08: ways.append([a, w])
+    return ('one slope', 'one slope', 'two slopes', 'hipped')[len(ways)] if len(ways) < 4 else 'hipped'
+
+
 def paint(c, tiled):
     """The colour of a roof as the plane saw it, without the haze of the air: three digits, red green blue. A warm slope is tiled, and tiles are redder than they look from up there."""
     import colorsys
@@ -215,7 +228,7 @@ def axes_of(S):
 def roofs(out):
     from collections import Counter
     from scipy.spatial import cKDTree
-    out = Path(out); town = Town(); K = known(); R = pickle.load(open(out / 'fit.pkl', 'rb')); L = land.load(city.DATA / 'land.json'); street = axes_of(land.Streets(city.DATA / 'streets.json')); why = Counter(); H, C = [], town.col
+    out = Path(out); town = Town(); K = known(); R = pickle.load(open(out / 'fit.pkl', 'rb')); L = land.load(city.DATA / 'land.json'); street = axes_of(land.Streets(city.DATA / 'streets.json')); why, kinds = Counter(), Counter(); H, C = [], town.col
     soil = np.concatenate([np.load(f)['soil'] for f in sorted(out.glob('cut-*.npz'))]).astype(float); lift = soil[:, 1] - land.heights(L, soil[:, 0], soil[:, 2]); road = street(soil[:, [0, 2]], 12) < 12; tree = cKDTree(soil[:, [0, 2]]); raster = town.raster()
     edge = np.concatenate([np.load(f)['roof'][:, :4] for f in sorted(out.glob('cut-*.npz'))]); edge = edge[np.argsort(edge[:, 0], kind='stable')]; at = np.searchsorted(edge[:, 0], np.arange(1, town.n + 2))
     import shapely
@@ -247,15 +260,15 @@ def roofs(out):
         def tidy(t):
             if isinstance(t[-1], list): return [round(np.degrees(np.arctan2(t[1], t[0])) % 360, 1), round(t[2] * 100), tidy(t[3]), tidy(t[4])]
             level = np.hypot(t[0], t[1]) < .055; return [round((t[2] + up) * 100), paint(t[3], False)] if level else [round(t[0] * 1000), round(t[1] * 1000), round((t[2] + up) * 100), paint(t[3], True)]
-        H.append([int(town.gid[i]), round(c[0] * 10), round(c[1] * 10), round(lip * 100), tidy(T)]); stats.append((i, eave if eave is not None else np.nan, top, lip, r['median'], r['good'], r['area'], len(ends(T)), max(np.hypot(q[0], q[1]) for q in ends(T)), float(np.median(lift[near]))))
+        kinds[shape(T)] += 1; H.append([int(town.gid[i]), round(c[0] * 10), round(c[1] * 10), round(lip * 100), tidy(T)]); stats.append((i, eave if eave is not None else np.nan, top, lip, r['median'], r['good'], r['area'], len(ends(T)), max(np.hypot(q[0], q[1]) for q in ends(T)), float(np.median(lift[near]))))
     (city.DATA / 'roofs.json').write_text(json.dumps(dict(about='Roofs from the laser scan: LiDAR Territorial 2021-2023, Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0. Made by tools/town_scan.py; src/roofs.js explains the numbers.', houses=H), ensure_ascii=False, separators=(',', ':'))); np.save(out / 'stats.npy', np.array(stats))
-    s = np.array(stats); print('measured', len(H), 'of', town.n, 'left by rule', dict(why)); print('off by, median', round(float(np.median(s[:, 4])), 3), 'm; within 30 cm', round(100 * float(np.average(s[:, 5], weights=s[:, 6]))), '% of the roof area')
+    s = np.array(stats); print('measured', len(H), 'of', town.n, 'left by rule', dict(why)); print('kinds', dict(kinds.most_common())); print('off by, median', round(float(np.median(s[:, 4])), 3), 'm; within 30 cm', round(100 * float(np.average(s[:, 5], weights=s[:, 6]))), '% of the roof area')
     print('size', (city.DATA / 'roofs.json').stat().st_size // 1024, 'KB')
 
 
 # ---------- trees
 GROUND = [6, 10, 14, 22, 2]   # where a tile keeps its pavement, grass, gravel, sand and carriageway, as in src/cells-worker.js
-KEEP = 1.0, .55, .95   # metres a trunk keeps from walls, the carriageway and street furniture
+KEEP = 1.45, .72, .95   # metres a trunk keeps from walls, the carriageway and street furniture
 ALONG = {'platanus': 1, 'celtis': 2, 'tipuana': 3, 'styphnolobium': 4, 'sophora': 4, 'tilia': 5, 'phoenix': 6, 'washingtonia': 6, 'pinus': 7, 'cupressus': 8, 'jacaranda': 9, 'citrus': 10, 'olea': 10, 'prunus': 12, 'populus': 13, 'quercus': 14}   # the groups of src/green/place.js
 STREET, PARK, YARD = (2, 3, 5, 4), (7, 7, 14, 1, 2), (10, 14, 7, 12, 2)   # ESTIMATED: what stands along a street, in a park, in a garden, where the map does not say
 
@@ -310,12 +323,14 @@ def trees(out, osm):
         keep = [] if not len(P) else [(*P[k, 1:3], *G[k]) for k in np.flatnonzero(~seen(P[:, 1], P[:, 2]))]; q = leaf[(leaf[:, 0] > x0) & (leaf[:, 0] < x0 + N * STEP) & (leaf[:, 2] > z0) & (leaf[:, 2] < z0 + N * STEP)]
         if not len(q): tally['as before'] += len(P); continue
         top = np.zeros((N, N), np.float32); np.maximum.at(top, (((q[:, 2] - z0) / STEP).astype(int), ((q[:, 0] - x0) / STEP).astype(int)), q[:, 3]); found, L = crowns(top)
-        im = Image.new('L', (N, N)); ink = ImageDraw.Draw(im); V, I = get('v').astype(float), get('i')   # what lies underfoot; the cells next door are looked up for the rim only by their houses
-        for t in head['tiles']:
+        im = Image.new('L', (N, N)); V, I = get('v').astype(float), get('i')   # what lies underfoot; the cells next door are looked up for the rim only by their houses
+        for t in head['tiles']:   # a tile's shapes may reach over its rim, where the next one counts
+            w = [round((t[0] * head['tile'] - x0) / STEP), round((t[1] * head['tile'] - z0) / STEP)]; full = im; m = round(head['tile'] / STEP); im = Image.new('L', (m, m)); ink = ImageDraw.Draw(im)
             for k, o in enumerate(GROUND):
                 if o + 3 >= len(t) or not t[o + 3]: continue
-                c = np.column_stack([V[0::2] / 100 - 20 + t[0] * head['tile'] - x0, V[1::2] / 100 - 20 + t[1] * head['tile'] - z0]) / STEP - .5
-                for tri in I[t[o + 2]:t[o + 2] + t[o + 3]].reshape(-1, 3) + t[o]: ink.polygon([tuple(c[w]) for w in tri], fill=k + 1)
+                c = np.column_stack([V[0::2] / 100 - 20, V[1::2] / 100 - 20]) / STEP - .5
+                for tri in I[t[o + 2]:t[o + 2] + t[o + 3]].reshape(-1, 3) + t[o]: ink.polygon([tuple(c[v]) for v in tri], fill=k + 1)
+            full.paste(im, w); im = full
         under = np.asarray(im); grid = np.indices((N, N)) * STEP + STEP / 2; zz, xx = grid[0] + z0, grid[1] + x0; bad = (nd.distance_transform_edt(~house) * STEP < KEEP[0]) | (nd.distance_transform_edt(under != 5) * STEP < KEEP[1])
         def disc(x, z, r):
             a, b = int((z - z0 - r) / STEP), int((x - x0 - r) / STEP); c = slice(max(0, a), max(0, a + int(2 * r / STEP) + 3)), slice(max(0, b), max(0, b + int(2 * r / STEP) + 3)); bad[c] |= (xx[c] - x) ** 2 + (zz[c] - z) ** 2 < r * r
