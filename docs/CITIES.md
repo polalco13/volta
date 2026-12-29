@@ -53,7 +53,8 @@ Downloads go to `raw/`, results between the steps to `work/v/`; neither is in th
 | Direction of the rows of vines | **estimated**: along the longer side of each field. The distance between rows is 2.8 m everywhere |
 | Pitched roofs of tiles in the old town | **estimated** by rule; the Cadastre does not draw roofs |
 | Most street trees, benches, lamps, and the trees in the woods | **estimated** by rule; 723 trees and 11 benches are on the map |
-| Fronts of 582 houses, all but five of those within 250 m of Plaça de la Vila | read by eye from the Cadastre's photographs, floor by floor: `cities/vilafranca/fronts`. Two had no photograph and were read from the edge of the one next door. The photographs are some ten years old. The side of a corner house that is not on the photograph is **estimated** |
+| Fronts of 1,196 houses: all but five within 250 m of Plaça de la Vila and 614 more up to 400 m | read by eye from the Cadastre's photographs, floor by floor: `cities/vilafranca/fronts`. A few had no photograph of their own and were read from the edge of the one next door. The photographs are some ten years old; 34 houses of the outer ring were partly hidden and are marked `doubt`. The side of a corner house that is not on the photograph is **estimated**, and so are the colours of doors and garages, plants, and which terraces have their canvas out |
+| Attic floors, and bare walls above one-floor fronts, where the map is taller than the photograph | height from the Cadastre, windows **estimated** |
 | The other five | **estimated**: three have an empty photograph, one was being rebuilt, one was still a plot |
 | Brick and granite underfoot in Carrer de la Cort | seen on the same photographs; the widths are **estimated** |
 | What the shops there sell, where the map has no name | **invented**, and they carry no sign |
@@ -118,4 +119,4 @@ Sources do not agree on some years: Casa Estadella is Santiago Güell 1905 in th
 
 ## Still missing
 
-Buses do not run. Only the station, the basilica, the cava cellar and the discotheque of the Casino can be entered. The R4 goes as far as Els Monjos and La Granada, and these two halts have no way out: one crosses to the other platform and rides home. Only the houses within 250 m of Plaça de la Vila have their real fronts. Their roofs, the paving and the lamps of the squares and most shop names there are not copied yet. The porches can be looked into, not walked through.
+Buses do not run. Only the station, the basilica, the cava cellar and the discotheque of the Casino can be entered. The R4 goes as far as Els Monjos and La Granada, and these two halts have no way out: one crosses to the other platform and rides home. Only the houses within 400 m of Plaça de la Vila have their real fronts. Their roofs, the paving and the lamps of the squares and most shop names there are not copied yet. The porches can be looked into, not walked through.
