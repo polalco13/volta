@@ -1,1 +1,31 @@
 {"r":"0983521CF9708S","ok":1,"o":"Aw Ad Aw Aw Ad","base":"ss d9c9a5","wall":"ss ddcdab","bal":"s","blind":"b","f":2,"style":"old","up":".BBB OOOOO","how":"open","trim":"cfbf9b","top":"eaves","on":"Carrer de Ferran"}
+{"r":"0883331CF9708S","ok":1,"o":"Fg Fd","base":"rd e0cfa3","wall":"bk b06e4a","bal":"b","blind":"n","f":2,"style":"brick60","up":"LL LL","how":"none","trim":"e6d6ad","top":"plain","rail":"solid","on":"Carrer de Ferran"}
+{"r":"0883334CF9708S","ok":1,"o":"Fd Fg","base":"ss bbb09b","wall":"st d99465","bal":"s","blind":"n","f":2,"style":"modern","up":"BBB BBB","how":"none","trim":"ebe9e4","top":"eaves","fr":1,"on":"Carrer de Ferran"}
+{"r":"0883329CF9708S","ok":1,"o":"Fg Fd Fg","base":"rd aca78f","wall":"st b3ae97","bal":"s","blind":"b","f":2,"style":"early","up":"WG BB","how":"shut","trim":"a8a38c","top":"balus","on":"Carrer de Ferran"}
+{"r":"0883328CF9708S","ok":1,"o":"Fd Fg","base":"rd b5b09c","wall":"st bdb9a5","bal":"n","blind":"w","f":2,"style":"render60","up":".WW WWW","how":"roll","trim":"b3ae9a","top":"plain","on":"Carrer de Ferran"}
+{"r":"0883327CF9708S","ok":1,"o":"Fd Fd Fw","base":"rd cfa191","wall":"st eccaba","bal":"n","blind":"w","f":2,"style":"render60","up":"WW GG","how":"roll","trim":"e3c1b1","top":"plain","on":"Carrer de Ferran"}
+{"r":"0883326CF9708S","ok":1,"o":"Fd Fg","base":"rd c4a197","wall":"st dfc1b8","bal":"c","blind":"w","f":2,"style":"render60","up":"G LL","how":"roll","trim":"b58f86","top":"eaves","iron":"belly","on":"Carrer de Ferran"}
+{"r":"0883325CF9708S","ok":1,"o":"Fd Fg","base":"rd c3b4a9","wall":"st efe6da","bal":"n","blind":"w","f":2,"style":"render60","up":"G G","how":"roll","trim":"cf9e88","top":"eaves","on":"Carrer de Ferran"}
+{"r":"0883324CF9708S","ok":1,"o":"Fg Fd","base":"rd c4bda6","wall":"st c9c2ab","bal":"n","blind":"n","f":0,"style":"other","on":"Carrer de Ferran"}
+{"r":"0883323CF9708S","ok":1,"o":"Fg Fg Fd","base":"rd c1b1a4","wall":"st c9bdb1","bal":"s","blind":"w","f":3,"style":"old","up":"JG BB SS","how":"roll","trim":"cfa493","top":"eaves","fr":1,"on":"Carrer de Ferran"}
+{"r":"0883322CF9708S","ok":1,"o":"Fw Fd Sg","base":"rd d9ccc8","wall":"st e2d8d4","bal":"n","blind":"b","f":1,"style":"render60","up":"..G","how":"roll","trim":"cfc3be","top":"plain","on":"Carrer de Ferran"}
+{"r":"0883319CF9708S","ok":1,"o":"Fg Fx","base":"rd c8c3b1","wall":"st d3cfbe","bal":"n","blind":"n","f":0,"style":"other","on":"Carrer de Ferran"}
+{"r":"0883316CF9708S","ok":1,"o":"Fg Fd","base":"rd c9c0a2","wall":"st d0c7a9","bal":"n","blind":"b","f":2,"style":"render60","up":"GW GW","how":"roll","trim":"c5bc9e","top":"cornice","on":"Carrer de Ferran | Carrer de Ponent"}
+{"r":"0883318CF9708S","ok":1,"o":"Fg Fd Fw","base":"rd a9abaf","wall":"st b9bcc0","bal":"n","blind":"b","f":2,"style":"render60","up":"JWWG JWW.","how":"roll","trim":"d1cdb7","top":"cornice","on":"Carrer de Ferran"}
+{"r":"0883317CF9708S","ok":1,"o":"Fg Sg","base":"rd a9a595","wall":"st b9b9ae","bal":"s","blind":"g","f":2,"style":"old","up":"WB SW","how":"over","trim":"e3dfd3","top":"eaves","on":"Carrer de Ferran | Carrer de Ponent"}
+{"r":"0983527CF9708S","ok":1,"o":"Fg","base":"sp a9a9a6","wall":"st efede7","bal":"b","blind":"b","f":2,"style":"modern","up":"BB .B","how":"none","trim":"e3e1da","top":"eaves","yard":1,"life":1,"on":"Carrer de Ferran"}
+{"r":"0883755CF9708S","ok":1,"o":"Fx Fg Fx","base":"rd e9ab86","wall":"st f0c6a6","bal":"n","blind":"n","f":0,"style":"early","fr":1,"on":"Carrer de Ferran"}
+{"r":"0883756CF9708S","ok":1,"o":"Fw Fd Fw","base":"rd e3ab8c","wall":"st edc3a8","bal":"n","blind":"g","f":0,"style":"early","fr":1,"on":"Carrer de Ferran"}
+{"r":"0883712CF9708S","ok":1,"o":"Fg Fd","base":"rd b09a80","wall":"st b8a68c","bal":"c","blind":"b","f":2,"style":"old","up":"G LL","how":"roll","trim":"c4b8a6","top":"eaves","on":"Carrer de Ferran"}
+{"r":"0883714CF9708S","ok":1,"o":"Fg Fd","base":"rd e2d7bd","wall":"st ece2cb","bal":"s","blind":"b","f":2,"style":"old","up":"G B","how":"roll","trim":"e6dbc1","top":"eaves","on":"Carrer de Ferran"}
+{"r":"0883713CF9708S","ok":1,"o":"Fd Fw","base":"rd e6c677","wall":"st ebe6da","bal":"s","blind":"b","f":3,"style":"early","up":"BB WB WB","how":"over","trim":"e4dcc4","top":"plain","iron":"belly","fr":1,"on":"Carrer de Ferran"}
+{"r":"0883715CF9708S","ok":1,"o":"Fg","base":"rd d58a5b","wall":"st dc8c56","bal":"s","blind":"b","f":1,"style":"old","up":"B","how":"roll","trim":"e9e5da","top":"eaves","fr":1,"life":1,"on":"Carrer de Ferran"}
+{"r":"0883757CF9708S","ok":1,"o":"Fd Fw","base":"rd dcc395","wall":"st e6cf9f","bal":"s","blind":"w","f":1,"style":"render60","up":".B","how":"shut","trim":"d8bf90","top":"plain","on":"Carrer de Ferran"}
+{"r":"0883718CF9708S","ok":1,"o":"Fd Fc Fg","base":"rd 9b6f58","wall":"st a3745c","bal":"b","blind":"w","f":3,"style":"render60","up":"LL LL LL","how":"roll","trim":"93877a","top":"plain","cut":1,"on":"Carrer de Ferran"}
+{"r":"0883719CF9708S","ok":1,"o":"Fd Fg","base":"rd d2c5b1","wall":"st d9cdb9","bal":"n","blind":"b","f":1,"style":"render60","up":"WG","how":"roll","trim":"cfc2ad","top":"plain","on":"Carrer de Ferran"}
+{"r":"0883720CF9708S","ok":1,"o":"Ad Aw","base":"sp c9c2b4","wall":"st d3ccbd","bal":"n","blind":"b","f":1,"style":"modern","up":"G","how":"roll","trim":"c9c2b4","top":"eaves","on":"Carrer de Ferran"}
+{"r":"0883721CF9708S","ok":1,"o":"Fw Fd Fw","base":"rd c78d72","wall":"st edd6c5","bal":"n","blind":"g","f":0,"style":"early","on":"Carrer de Ferran"}
+{"r":"0883722CF9708S","ok":1,"o":"Fw Fw Fw Fd","base":"rd c4c0b6","wall":"st dedcd6","bal":"n","blind":"b","f":4,"style":"render60","up":"WWW WWW WWW WWW","how":"roll","trim":"b5b0a4","top":"eaves","cut":1,"on":"Carrer de Ferran"}
+{"r":"0883723CF9708S","ok":1,"o":"Fw Fw Fd Fw","base":"rd c4bfb2","wall":"st dcd9d0","bal":"n","blind":"b","f":4,"style":"render60","up":"WWW WWW WWW WWW","how":"roll","trim":"b5b0a4","top":"eaves","cut":1,"on":"Carrer de Ferran"}
+{"r":"0982001CF9708S","ok":1,"o":"Fd Fg Sg","base":"rd a6998c","wall":"st b5a595","bal":"s","blind":"n","f":3,"style":"old","up":"WJJ WBW SSS","how":"none","trim":"d0c7ba","top":"eaves","on":"Carrer de Ferran"}
+{"r":"0982003CF9708S","ok":1,"o":"Fx Fd Fd Fd Fg","base":"rd bfae8e","wall":"st c6b697","bal":"s","blind":"y","f":2,"style":"render60","up":"WWSSW BBBB","how":"roll","trim":"bcab8b","top":"plain","on":"Carrer de Ferran"}

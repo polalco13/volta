@@ -1,1 +1,16 @@
 {"r":"1481807CF9718S","ok":1,"o":"As As As As","base":"ss dcd8cb","wall":"st d0c1ab","bal":"s","blind":"n","f":2,"style":"modern","up":"BBBB BBBB","how":"none","trim":"d9d3c6","top":"cornice","on":"Carrer de Santa Clara"}
+{"r":"1581357CF9718S","ok":1,"o":"Fs Fs Fs","base":"gg b9bdb8","wall":"st c9c2b4","bal":"b","blind":"n","f":7,"style":"render60","up":"WWLLLWW WWLLLWW WWLLLWW WWLLLWW WWLLLWW WWLLLWW WWLLLWW","how":"none","trim":"c5beb0","top":"plain","rail":"solid","on":"Carrer de Santa Clara | Muralla de Sant Magí"}
+{"r":"1581358CF9718S","ok":1,"o":"Fs","base":"rd eaa93a","wall":"st dfcfb8","bal":"n","blind":"b","f":1,"style":"render60","up":"WW","how":"roll","trim":"c8a878","top":"plain","on":"Carrer de Santa Clara"}
+{"r":"1482519CF9718S","ok":1,"o":"Fs Fs Fs Fs","base":"rd 6a696c","wall":"st a9a9b0","bal":"n","blind":"n","f":2,"style":"office","up":"XXXX GGGG","how":"none","trim":"9b9ba2","top":"plain","on":"Carrer de Santa Clara"}
+{"r":"1482516CF9718S","ok":1,"o":"Fs Ss Fs Fd Fg","base":"rd cfcdcb","wall":"st c6c3c0","bal":"n","blind":"n","f":2,"style":"early","up":"...G ...G","how":"none","trim":"b5b2ae","top":"plain","on":"Carrer de Santa Clara"}
+{"r":"1482515CF9718S","ok":1,"o":"Fg","base":"rd bbb0a1","wall":"st c3b8a9","bal":"n","blind":"n","f":0,"style":"other","cut":1,"on":"Carrer de Santa Clara"}
+{"r":"1482514CF9718S","ok":1,"o":"Fw Fw","base":"rd bbb0a1","wall":"st c3b8a9","bal":"n","blind":"n","f":0,"style":"other","cut":1,"on":"Carrer de Santa Clara"}
+{"r":"1482513CF9718S","ok":1,"o":"Fw Fw Fg","base":"rd b5aba0","wall":"st bdb3a8","bal":"n","blind":"n","f":0,"style":"other","on":"Carrer de Santa Clara"}
+{"r":"1482525CF9718S","ok":1,"o":"Fg","base":"rd b5aba0","wall":"st b8b0a9","bal":"n","blind":"n","f":0,"style":"other","on":"Carrer de Santa Clara"}
+{"r":"1482512CF9718S","ok":1,"o":"Fd Fw","base":"rd dcdcda","wall":"st e6e6e4","bal":"b","blind":"y","f":1,"style":"render60","up":"LL","how":"none","trim":"cfd3cf","top":"eaves","rail":"bars","doubt":1,"on":"Carrer de Santa Clara"}
+{"r":"1482511CF9718S","ok":1,"o":"Fg Fd Fw","base":"rd d6c49d","wall":"st ddcca6","bal":"n","blind":"y","f":1,"style":"render60","up":"GG","how":"roll","trim":"cbb994","top":"plain","doubt":1,"on":"Carrer de Santa Clara"}
+{"r":"1482510CF9718S","ok":1,"o":"Fg Fd","base":"rd bab9b8","wall":"st c3c2c3","bal":"b","blind":"w","f":2,"style":"modern","up":"B B","how":"roll","trim":"d9d6cc","top":"plain","rail":"bars","on":"Carrer de Santa Clara"}
+{"r":"1482509CF9718S","ok":1,"o":"Fg Fd","base":"rd dcd097","wall":"st e2d9a9","bal":"s","blind":"w","f":2,"style":"old","up":"W. B.","how":"roll","trim":"d3c999","top":"plain","doubt":1,"on":"Carrer de Santa Clara"}
+{"r":"1482508CF9718S","ok":0}
+{"r":"1581384CF9718S","ok":0}
+{"r":"1581360CF9718S","ok":1,"o":"Fg Fd","base":"rd c0b2a1","wall":"st d6c2aa","bal":"b","blind":"n","f":2,"style":"render60","up":"LL LL","how":"none","trim":"c9bba6","top":"plain","rail":"bars","on":"Carrer de Santa Clara"}
