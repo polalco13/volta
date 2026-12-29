@@ -1,5 +1,5 @@
 // What only Vilafranca has and its missions need: the market, the basilica from inside, the cellar, the harvest and the beasts of the Festa Major. src/main.js starts it once the railway stands.
-import { Market } from './market.js'; import { Basilica } from './basilica.js'; import { Beasts } from './beasts.js'; import { Cellar } from './cellar.js'; import { Casino } from './casino.js'; import { Harvest } from './harvest.js'; import { Platforms } from './platforms.js';
+import { Market } from './market.js'; import { Basilica } from './basilica.js'; import { Beasts } from './beasts.js'; import { Cellar } from './cellar.js'; import { Casino } from './casino.js'; import { Figarot } from './figarot.js'; import { Harvest } from './harvest.js'; import { Platforms } from './platforms.js';
 export async function start(G) {
   const V = G.vila = { G, parts: [] }, use = p => { V.parts.push(p); return p; };
   V.platforms = new Platforms(G);
@@ -9,5 +9,6 @@ export async function start(G) {
   V.cellar = await new Cellar(G).start();
   V.basilica = new Basilica(G);
   V.casino = new Casino(G).start();
+  V.figarot = new Figarot(G).start();
   return V;
 }
