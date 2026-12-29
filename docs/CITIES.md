@@ -106,6 +106,10 @@ Sources do not agree on some years: Casa Estadella is Santiago Güell 1905 in th
 
 `git fetch upstream && git merge upstream/main` on a branch of its own. Lines here are long, so git sees conflicts where there are none: cut both sides at `;`, `,` and brackets, merge the pieces with `git merge-file`, and join them again. `src/models/index.js` is written by `node tools/catalogue.mjs`. Then look for what is new and only for Barcelona (shops, rooms, stadiums, films) and put it behind `BCN`.
 
+## Publishing Vilafranca
+
+`SITE_URL=https://<address> bash deploy/vilafranca.sh` builds the public copy, checks it and puts it on a Worker of its own (`deploy/vilafranca.json`): plain files, without rooms or a visitor counter. It has nothing to do with https://tourbarcelona.live, which only the original project publishes. `--dry-run` sends nothing. It asks for a Wrangler login.
+
 ## Still missing
 
 Buses do not run. Only the station, the basilica and the cava cellar can be entered. The R4 goes as far as Els Monjos and La Granada, and these two halts have no way out: one crosses to the other platform and rides home. Only the houses within 250 m of Plaça de la Vila have their real fronts. Their roofs, the paving and the lamps of the squares and most shop names there are not copied yet. The porches can be looked into, not walked through.

@@ -17,6 +17,7 @@ const PAGES = {
 export function cityHtml(h) {
   if (BCN) return h; const P = PAGES[CITY] || { title: 'Volta: ' + NAME, tag: 'per ' + NAME, about: `Take a turn round ${NAME} in your browser.`, search: `A 3D cycling game set in ${NAME}.` };
   h = h.replace(/<title>[^<]*<\/title>/, `<title>${P.title}</title>`).replace(/(<meta (?:name="description"|property="og:description") content=")[^"]*"/g, `$1${P.about}"`).replace(/(<meta name="claude:search" content=")[^"]*"/, `$1${P.search}"`).replace(/(<span class="city-name">)[^<]*/, `$1${P.tag}`);
+  if (fs.existsSync(path.join(OWN, 'cover/share.jpg'))) h = h.replace('content="./share.jpg"', 'content="./cover/share.jpg"').replace(/(<meta property="og:image:alt" content=")[^"]*"/, `$1${P.title}"`);
   return P.lines ? h.replace('</head>', () => `<script>COVER_LINES = ${JSON.stringify(P.lines)}; COVER_PICTURES = ${JSON.stringify(P.pictures)}</script>\n</head>`) : h;
 }
 /** src/city.js as the browser gets it, with the name of the city written in. */
@@ -25,7 +26,7 @@ export const named = code => code.replace("globalThis.process?.env?.CITY || 'bar
 export function own(rel) { if (BCN || !/^(data|cover)\//.test(rel)) return null; const f = path.join(OWN, path.normalize(rel)); return f.startsWith(OWN + path.sep) && fs.existsSync(f) && fs.statSync(f).isFile() ? f : null; }
 /** Drawn or measured for Barcelona's streets, and of no use anywhere else. */
 const LEAVE = ['cover/reel.mp4', 'data/cells', 'data/atlas', 'data/ghosts', 'data/spawn', 'data/film-santa.bin.gz'];
-const TYPES = { '.json': 'application/json', '.webp': 'image/webp' };
+const TYPES = { '.json': 'application/json', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
 /** For Vite: the name of the city in the code, its page, and its own files over those of public/. */
 export const cityPlugin = () => ({
   name: 'city', enforce: 'pre',

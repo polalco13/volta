@@ -19,3 +19,4 @@ deploy/.wrangler/
 dist-public/
 raw/
 dist-vilafranca/
+dist-public*/
