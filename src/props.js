@@ -2,7 +2,7 @@
 import { doors, doorsReady, inCell, stand, BUILT } from './transit/doors.js';
 import * as THREE from 'three';
 import { U, hash, project } from './data.js';
-import { Greenery } from './green/index.js';
+import { Greenery } from './green/index.js'; import { treesOf } from './green/measured.js';
 import { Grid, greenGroup, lightState } from './streets.js';
 import { KERB } from './ground.js';
 import { CAT } from './models/index.js';
@@ -93,7 +93,7 @@ export class Props {
   }
   *add(c) {
     const P = c.pack.get('pts'), id = c.pack.get('pid'), K = c.K = Object.fromEntries(this.kinds.map(k => [k, []])), S = this.s, at = (x, z, yaw, o = {}) => ({ x, y: KERB, z, yaw, state: {}, ...o }); c.crowds = []; for (let i = 0; i < id.length; i++) { const k = this.kinds[P[i * 6]]; K[k].push(k === 'dock' ? this.dockBy.get(id[i]) : this.point(P, i, id[i])); if (i % 400 === 399) yield; }
-    for (const o of K.signal) o.yaw = o.raw - Q; const L = c.L = c.street ? Props.unpack(c.street.layout, c.cx, c.cz) : this.plain(c); L.traffic_light = K.signal; L.street_lamp = K.lamp; if (doors().length) this.wells(c, L); yield; for (const [g, list] of [[this.sigGrid, K.signal], [this.lampGrid, K.lamp], [this.trees, K.tree], [this.vents, L.things.steam_vent || []]]) for (const o of list) g.add(o, o.x, o.z, o.x, o.z); yield;
+    K.tree = treesOf(c.cx, c.cz) ?? K.tree; for (const o of K.signal) o.yaw = o.raw - Q; const L = c.L = c.street ? Props.unpack(c.street.layout, c.cx, c.cz) : this.plain(c); L.traffic_light = K.signal; L.street_lamp = K.lamp; if (doors().length) this.wells(c, L); yield; for (const [g, list] of [[this.sigGrid, K.signal], [this.lampGrid, K.lamp], [this.trees, K.tree], [this.vents, L.things.steam_vent || []]]) for (const o of list) g.add(o, o.x, o.z, o.x, o.z); yield;
     for (const k of EARS) for (const o of L[k] || L.things[k] || []) (k in L ? this.L[k] ??= [] : this.L.things[k] ??= []).push(o);
     const give = (m, list) => {
       if (m === 'metro_entrada') list = list.filter(o => !BUILT[o.id]);
