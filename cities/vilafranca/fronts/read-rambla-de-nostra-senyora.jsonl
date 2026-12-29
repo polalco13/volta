@@ -5,3 +5,6 @@
 {"r":"1380803CF9718S","ok":1,"o":"Fb Fb","base":"gg 47484a","wall":"st e0ad62","bal":"n","blind":"n","f":0,"style":"other","on":"Rambla de Nostra Senyora"}
 {"r":"1380305CF9718S","ok":1,"o":"Fw Fw Ad Fw Fw","base":"ss c9bca7","wall":"st cdb489","bal":"s","blind":"n","f":5,"style":"rational","up":"WWWWW BBWBB BBWBB WWWWW WWWWW","how":"none","trim":"d8ccb7","top":"cornice","fr":1,"on":"Rambla de Nostra Senyora"}
 {"r":"1480707CF9718S","ok":1,"o":"Fs","base":"gg 57524b","wall":"gl 6f7779","bal":"n","blind":"n","f":9,"style":"office","up":"G G G G G G G G G","how":"none","trim":"b9b5aa","top":"plain","awn":"7a2435","on":"Rambla de Nostra Senyora"}
+{"r":"1480710CF9718S","ok":1,"o":"Sw Sw Sd Sw","base":"gg c5aa82","wall":"st d8c29c","bal":"c1 s","blind":"b","f":2,"style":"early","up":"LLLL BBBB","how":"shut","trim":"d3c5a8","top":"balus","doubt":1,"on":"Rambla de Nostra Senyora"}
+{"r":"1480712CF9718S","ok":1,"o":"Fs Fs Fd Fs","base":"gg 8a8a86","wall":"st cbc8ba","bal":"c1 s","blind":"b","f":2,"style":"early","up":"LLLL BBBB","how":"roll","trim":"e0ddd2","top":"eaves","doubt":1,"on":"Rambla de Nostra Senyora"}
+{"r":"1480711CF9718S","ok":1,"o":"As Sd","base":"gg cfa785","wall":"st e6cfb0","bal":"c1 s","blind":"n","f":3,"style":"early","up":"LL BB BB","how":"open","trim":"e6e2d8","top":"balus","iron":"scroll","on":"Rambla de Nostra Senyora"}

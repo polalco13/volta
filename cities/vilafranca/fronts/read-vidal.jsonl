@@ -7,3 +7,5 @@
 {"r":"1078337CF9717N","ok":0}
 {"r":"1078307CF9717N","ok":1,"o":"Fw Fg Fg","base":"gg b99c7c","wall":"st c17f55","bal":"b","blind":"n","f":3,"style":"modern","up":"BBBB BBBB BBBB","how":"none","trim":"c7a589","top":"eaves","on":"Carrer de Vidal"}
 {"r":"1179017CF9717N","ok":1,"o":"Fs Fs Fs Fs","base":"gg cdc3ae","wall":"bk 9a5f4b","bal":"n","blind":"w","f":4,"style":"brick60","up":"WWWW WWWW WWWW WWWW","how":"roll","trim":"d6ccb7","top":"cornice","on":"Carrer de Vidal"}
+{"r":"1078309CF9717N","ok":1,"o":"Fd Fg","base":"ss e3d4b4","wall":"st ecdab8","bal":"s","blind":"w","f":2,"style":"old","up":"B G","how":"shut","trim":"e0cda9","top":"cornice","belt":"c58a5f","on":"Carrer de Vidal"}
+{"r":"1078311CF9717N","ok":1,"o":"Fs Fs Fs Fs","base":"ss cdb491","wall":"st d08f68","bal":"b","blind":"b","f":4,"style":"modern","up":"LWGWL WWGWW WWGWW WWGWW","how":"none","trim":"5a5f60","top":"plain","rail":"panel","doubt":1,"on":"Carrer de Vidal | Avinguda de Tarragona"}
