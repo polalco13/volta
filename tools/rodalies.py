@@ -14,7 +14,7 @@ STATIONS = [                                    # from the south-west: id, name,
 DOORS = [['vilafranca', 460.5, 245.5, 32, 0, 'r4.square', "Plaça de l'Estació"]]
 KINDS = ['tube', 'box', 'open', 'viaduct', 'cutting']
 EVERY, FIRST, LAST = 30 * 60, 5.5 * 3600, 23.5 * 3600
-RUN = {('els-monjos', 'vilafranca'): 255, ('vilafranca', 'la-granada'): 210}; STAND = 45
+RUN = {('els-monjos', 'vilafranca'): 255, ('vilafranca', 'la-granada'): 210}; STAND = 25
 
 land = json.load(open(DATA / 'land.json')); NX, NZ, X0, Z0, ST = (land[k] for k in ('nx', 'nz', 'x0', 'z0', 'step'))
 q = np.frombuffer(zlib.decompress(base64.b64decode(land['h'])), '<u2').reshape(NZ, NX).astype(np.int64)
