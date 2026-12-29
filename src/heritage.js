@@ -1,6 +1,7 @@
 // What the city says about its protected buildings, old shops, statues and fountains: public/data/plaques.json, made by tools/places.py.
 import { Grid } from './streets.js';
-const LEVEL = { A: 'Protected as a national monument', B: 'Protected as local heritage', C: 'On the city’s heritage list', E: 'A shop protected for its old fittings', M: 'Public art', F: 'Fountain' };
+import { BCN } from './city.js';
+const LEVEL = { A: 'Protected as a national monument', B: 'Protected as local heritage', C: BCN ? 'On the city’s heritage list' : 'On the heritage map of the town', E: 'A shop protected for its old fittings', M: 'Public art', F: 'Fountain' };
 const REACH = { A: 30, B: 24, C: 17, E: 13, M: 13, F: 16 }, ORDER = 'AMEFBC', DULL = /^(edificis? d’habitatges|habitatges?( .*)?|edifici|casa|conjunt d’habitatges|cases?)( unifamiliars?| entre mitgeres)?$/i;
 let once = null;
 /** Every named place: { id, x, z, level, name, by, year, plain }. plain: its name says no more than "block of flats". Loaded at the first call. */

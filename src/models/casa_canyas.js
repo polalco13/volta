@@ -1,0 +1,13 @@
+// Casa Josep Cañas i Mañé, Rambla de Nostra Senyora 20, Antoni Pons i Domínguez 1911-1916. Plan: cadastre; heights: laser scan of the ICGC (CC BY 4.0); the front after the photographs of the cadastre and the guide of the town.
+import { M, site, builder } from './_vila.js';
+const PLAN = [[-5.99, -22.05], [2.99, -23.52], [4.46, 0], [-4.46, 0]];
+export const meta = site({ id: 'casa_canyas', name: 'Casa Cañas', about: 'Antoni Pons, 1911 to 1916. Two fronts that hardly know each other: sober towards Carrer de la Palma, and this glass bay for the Rambla.', at: [144.76, 178.51], out: [.614, .79], plan: PLAN });
+export async function build(k, detail) {
+  const B = builder(meta, detail, { w: 9, wall: { color: 0xddcdb0, color2: 0xc6b494 }, trim: { color: 0xe0d5c0, color2: 0xbfb39c }, wood: 0x5b4a3a }), { front, balcony, bunch, bay, cornice, body, add, at, near, far } = B, q = { blocks: 0 };
+  const H = [{ kind: 'elliptic', rise: .5, w: 2, h: 2.9, x: -1.9, y: .85, fill: 'glass', panes: [1, 1], hex: 0x3a3a38, frame: { out: .2, h: .1, all: true }, deep: .3 }, { kind: 'segment', rise: .45, w: 2.05, h: 4, x: 2, y: 0, fill: 'glass', panes: [2, 2], hex: 0x3a3a38, frame: { out: .24, h: .12 }, deep: .5 }, { w: 1.45, h: 3.05, x: 2.55, y: 5, fill: 'glass', panes: [2, 3], hex: 0x4a4640, frame: { out: .16, h: .08 } }, { w: 1.1, h: 1.6, x: 2.55, y: 9.6, fill: 'glass', panes: [2, 2], frame: { out: .15, h: .08 }, sill: true }, { w: 1.2, h: 2.4, x: -1.9, y: 9.05, fill: 'shutter', frame: { out: .15, h: .08 } }];
+  front(H, { w: 8.92, h: 12.9 }); B.foot(8.92, .35, H); bay({ x: -1.75, y: 4.95, w: 4.4, d: 1, h: 3.65, nx: 3, hex: 0x55706a, kind: 'elliptic', foot: .6 }); for (let i = 0; i < 4; i++) bunch(-1.75 - 2.1 + i * 1.4, 8.35, .55, .75, 1, i + 2); if (!far) for (let i = 0; i < 3; i++) bunch(-1.75 + (i - 1) * 1.4, 8.45, .9, .3, .99, i + 9);
+  balcony({ x: 2.55, y: 4.9, w: 2.5, d: .75, iron: 'lattice', brackets: 2, bh: .3 }); bunch(2.55, 8.4, 1.7, .35, .06, 5); add('trim', at(M.block(2, .14, .3, { ...q }), 2.55, 8.6, .1));
+  // the crown: posts, two panels of sgraffito, a balustrade between them
+  cornice(-4.46, 4.46, 11.75, { out: .3, h: .3, dent: .14 }); const pan = 0xc99a80; for (const s of [-1, 1]) { add('paint', at(M.tint(M.face([[-.95, 0], [.95, 0], [.95, .75], [-.95, .75]], {}), pan), s * 3.1, 12.1, .012)); if (!far) bunch(s * 3.1, 12.48, 1.6, .5, .02, 4 + s); add('trim', at(M.block(2.5, .2, .5, q), s * 3.1, 12.9, -.05)); for (const x of [2, 4.2]) add('trim', at(M.block(.5, 1.75, .5, { bevel: .04, ...q }), s * x, 12.05, .03), at(M.block(.62, .22, .62, { bevel: .03, ...q }), s * x, 13.8, .03)); }
+  add('trim', at(M.balustrade({ len: 3.5, h: .9, gap: .28 }), 0, 12.9, -.1)); body(PLAN, 13.4, { parapet: .3, windows: [0] }); return B.done();
+}

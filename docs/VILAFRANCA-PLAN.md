@@ -1,6 +1,6 @@
 # Plan: Vilafranca, tan jugable como Barcelona y con más detalle
 
-Estado: en marcha desde el 29/12/2026. Hecho: fase 0; de la fase 1, las fachadas del casco antiguo (582 casas; faltan tejados, árboles, suelo, mobiliario y tiendas), y la fase 3 entera: las 8 misiones nuevas (con el R4, la basílica con su cripta y una cava por dentro, que adelantan parte de las fases 4 y 5), trucos, carreras, persecuciones, encargos y retos. Cada fase acaba en algo que se puede probar con `npm run dev:vilafranca`.
+Estado: en marcha desde el 29/12/2026. Hecho: fase 0; de la fase 1, las fachadas del casco antiguo (582 casas; faltan tejados, árboles, suelo, mobiliario y tiendas), la fase 2 (32 monumentos nuevos y el ayuntamiento rehecho, la ruta modernista de 33 paradas, el álbum y los dibujos del mapa; faltan las cavas por fuera), y la fase 3 entera: las 8 misiones nuevas (con el R4, la basílica con su cripta y una cava por dentro, que adelantan parte de las fases 4 y 5), trucos, carreras, persecuciones, encargos y retos. Cada fase acaba en algo que se puede probar con `npm run dev:vilafranca`.
 
 ## La idea
 
@@ -15,9 +15,9 @@ Barcelona gana en cantidad. Vilafranca puede ganar en **verdad por metro cuadrad
 | Encargos en bici | 12 | 15 | 15 |
 | Retos en bici | 19 | 18 | 18 |
 | Retos de la paloma | 13 | 13 | 13 |
-| Lugares con ficha | 46 | 18 | 50 |
-| Casas con placa | 16 | 3 | 34 |
-| Modelos de monumentos | 152 | 8 | 25 |
+| Lugares con ficha | 46 | 50 | 50 |
+| Paradas de la ruta modernista | 16 | 33 | 33 |
+| Modelos de monumentos | 152 | 36 | 25 |
 | Fachadas copiadas de la casa real | unas 2.900 | 582 | 587, después 1.399 |
 | Rampas y bordillos para trucos / saltos / pruebas | 34 / 14 / 11 | 18 / 8 / 6 | 18 / 8 / 6 |
 | Carreras / controles / escondites de coche | 12 / 11 / 11 | 6 / 7 / 8 | 6 / 5 / 8 |
@@ -42,9 +42,9 @@ Primero una calle piloto, **Carrer de la Cort**, para decidir el nivel de detall
 **Se prueba:** pasear de la Rambla a la basílica y reconocer cada casa.
 
 ### 2. Monumentos y ruta modernista (grande)
-- **Modelos propios:** Palau Reial (Vinseum), Palau Baltà, Sant Joan, Sant Francesc, la Trinitat, la estación, la Casa de la Festa Major, Cal Figarot, Casa Miró, Casa Berger, Casa Guasch, Casa de la Font-rodona, monument a Milà i Fontanals, monument als Falcons y dos o tres cavas.
-- **Las 34 paradas de la ruta modernista oficial**, con dirección, año y arquitecto, como colección que se completa a pie.
-- Álbum de fotos y estrellas propias.
+- **Modelos propios:** Palau Reial (Vinseum), Palau Baltà, Sant Joan, Sant Francesc, la Trinitat, la estación, la Casa de la Festa Major, Cal Figarot, Casa Miró, Casa Berger, Casa Guasch, Casa de la Font-rodona, monument a Milà i Fontanals, monument als Falcons y dos o tres cavas. **Hechos todos menos las cavas**, y además otras casas de la ruta: 36 modelos en total.
+- **Las 33 paradas de la ruta modernista oficial** (la edición de 2025 tiene 33, no 34), con dirección, año y arquitecto, como colección que se completa a pie o en bici. **Hecho:** 3,9 km; 27 paradas con modelo propio y 6 con la fachada leída de su foto.
+- Álbum de fotos propio. **Hecho:** 36 fotos guía, 155 placas de casas antiguas y los monumentos dibujados en el mapa.
 
 **Se prueba:** completar la ruta modernista entera.
 
@@ -118,6 +118,7 @@ La jugabilidad va pronto para que haya algo que hacer mientras crece el detalle.
 | El orden actual del seguici no está comprobado | Buscar el protocolo municipal de 2006 |
 
 ## Fuentes consultadas
+- [Ruta Modernista, Turisme Vilafranca (2025)](https://www.turismevilafranca.com/sites/default/files/2026-05/4_Revista%20Ruta%20Modernista%20cat-eng_2025.pdf%20%281%29.pdf)
 - [Ruta Modernista, Turisme Vilafranca (2017)](https://www.turismevilafranca.com/sites/default/files/2023-10/Ruta%20Modernista.pdf)
 - [El Mercat dels dissabtes, Turisme Vilafranca](https://www.turismevilafranca.com/sites/default/files/2023-10/Mercat%20dissabtes.pdf)
 - [Festa Major de Sant Fèlix, mapa de patrimoni de la Diputació](https://patrimonicultural.diba.cat/print/pdf/node/73500)

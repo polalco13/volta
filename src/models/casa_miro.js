@@ -1,0 +1,18 @@
+// Casa Miró, Rambla de Nostra Senyora 47, Santiago Güell i Grau 1905. Plan: cadastre; heights: laser scan of the ICGC (CC BY 4.0). Openings after the written description and the picture in the guide of the town, and what the plane trees leave free on the photograph of the cadastre: the measures of the windows are ESTIMATED.
+import { M, site, builder, oval, smooth, under } from './_vila.js';
+const PLAN = [[-4.74, 0], [-4.86, -35.74], [4.75, -35.85], [4.74, 0]];
+export const meta = site({ id: 'casa_miro', name: 'Casa Miró', about: 'Santiago Güell, 1905. One stone tree grows between two windows and opens its leaves over both. Nothing in this front is symmetrical, on purpose.', at: [175.79, 198.1], out: [-.594, -.804], plan: PLAN });
+export async function build(k, detail) {
+  const B = builder(meta, detail, { w: 9.5, wallKind: 'limestone', wall: { color: 0xd0c0a0, color2: 0xb3a282, course: .46, length: 1.05, vary: .1 }, trim: { color: 0xc2ae88, color2: 0x9c8a68 }, wood: 0x8fa3a0 }), { front, balcony, bunch, coping, body, add, at, near, far } = B, q = { blocks: 0 };
+  const top = smooth([[-4.74, 14.9], [-4.3, 15.15], [-3.1, 15.3], [-1.9, 15.1], [-1.55, 14.2], [-1.2, 13.45], [1.7, 13.65], [4.2, 13.45], [4.45, 14.1], [4.74, 14.2]], 5), H = [
+    { kind: 'segment', rise: .75, w: 3.5, h: 2.75, x: -.75, y: 1.05, fill: 'glass', panes: [4, 2], hex: 0x2f5d50, frame: { out: .24, h: .12 }, deep: .4 }, { kind: 'segment', rise: .3, w: 1.6, h: 3.55, x: 3.2, y: 0, fill: 'door', hex: 0x2f5d50, frame: { out: .22, h: .12 }, deep: .4 }, { kind: 'segment', rise: .2, w: .8, h: 1.6, x: -3.75, y: 1.6, fill: 'gate', frame: { out: .15, h: .08 }, deep: .3 },
+    { kind: 'segment', rise: .3, w: 1.3, h: 3, x: -3.15, y: 4.95, fill: 'shutter', frame: { out: .2, h: .1 } }, { kind: 'elliptic', rise: .6, w: 1.3, h: 3.05, x: .55, y: 4.95, fill: 'shutter' }, { kind: 'elliptic', rise: .6, w: 1.3, h: 3.05, x: 2.25, y: 4.95, fill: 'shutter' }, { kind: 'segment', rise: .25, w: 1.05, h: 2.2, x: -3.15, y: 10.3, fill: 'shutter', frame: { out: .18, h: .1 } },
+    ...[-.05, 1.4, 2.85].map(x => ({ outline: oval(.8, 1.05), w: .8, h: 1.05, x, y: 11.1, fill: 'dark' }))];
+  front(H, { outline: under(top) }); B.foot(9.48, .9, H); coping(top, { out: .16, h: .55, z: .28 }); for (const h of H.slice(7)) add('trim', at(M.moulding(near ? 'jamb' : 'band', oval(.8, 1.05, far ? 10 : 24), { on: 'wall', out: .15, h: .1, closed: true }), h.x, h.y, 0));
+  // the stone tree between the two doors
+  const stem = smooth([[-.85, 7.2], [-.65, 7.85], [.1, 8.35], [.95, 8.25], [1.4, 7.7], [1.85, 8.25], [2.7, 8.35], [3.45, 7.85], [3.65, 7.2]], 5); add('trim', at(M.moulding(near ? 'hood' : 'band', stem, { on: 'wall', out: .26, h: .2 }), 0, 0, 0)); add('trim', at(M.turned([[.24, 0], [.2, .25], [.13, .4], [.12, 1.9], [.16, 2.05], [.13, 2.15], [.3, 2.65]], { n: 16, ...q }), 1.4, 4.95, .02)); bunch(1.4, 7.95, 1.25, .9, .14, 2); bunch(1.4, 9.05, .9, 1.5, .1, 5); for (const s of [-1, 1]) { bunch(1.4 + s * 2.2, 7.2, .5, .7, .1, 3 + s); bunch(1.4 + s * .95, 8.55, 1.2, .4, .1, 7 + s); }
+  bunch(-3.15, 8.35, 1.5, .6, .06, 4); bunch(-3.15, 13.05, 1.3, .6, .06, 6); bunch(1.4, 12.75, 2.6, .4, .06, 8);
+  balcony({ y: 4.85, w: 9, d: .8, kind: 'box', iron: 'scroll', brackets: 5, h: 1.05 }); add('trim', at(M.moulding(far ? 'band' : 'string', [[-4.74, 0], [4.74, 0]], { y: 4.35, out: .16, h: .3 }), 0, 0)); add('trim', at(M.moulding(far ? 'band' : 'string', [[-4.74, 0], [4.74, 0]], { y: 9.75, out: .12, h: .22 }), 0, 0));
+  add('iron', at(B.railing([[-1.1, 0], [1.7, .03], [4.2, 0]], { h: .85 }), 0, 13.6, .1));
+  body(PLAN, 13.9, { parapet: .9, windows: [1], rows: [1.2, 5.2, 9] }); return B.done();
+}

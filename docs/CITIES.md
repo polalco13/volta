@@ -45,8 +45,11 @@ Downloads go to `raw/`, results between the steps to `work/v/`; neither is in th
 | Streets, their names, vineyards, woods, sights | OpenStreetMap contributors, ODbL, December 2026 |
 | Buildings, their floors and years | Dirección General del Catastro, INSPIRE |
 | Ground and hills | Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0 |
-| Basilica, town hall, monument to the castellers: place, plan and heights | laser scan of the ICGC, LiDAR Territorial 2021 to 2023, CC BY 4.0 |
-| What the carving of the basilica and of the town hall looks like, and the five figures of the monument | **estimated** from written descriptions |
+| The 36 landmarks: place, plan and heights | plans of the Cadastre, heights from the laser scan of the ICGC, LiDAR Territorial 2021 to 2023, CC BY 4.0. The scan does not reach Magatzems Berger: its heights are **estimated** from a photograph |
+| Fronts of the landmarks | drawn after the photographs of the [heritage map](https://patrimonicultural.diba.cat/), of the Cadastre and of the town's guide, which stay out of the repository. What a tree or a car hides there, the backs, courtyards and roofs without a photograph are **estimated**. Mosaics, stained glass and reliefs are drawn after their subject, they are no copies |
+| What the carving of the basilica looks like, and the five figures of the monument to the castellers | **estimated** from written descriptions |
+| The 33 stops of the modernista route: numbers, names, addresses, years, architects | the [guide of the tourist office, edition of 2025](https://www.turismevilafranca.com/sites/default/files/2026-05/4_Revista%20Ruta%20Modernista%20cat-eng_2025.pdf%20%281%29.pdf). The order in which one rides them is ours, the shortest found; the lines are ours too |
+| 155 plaques on old houses | names, authors and years from the records of the heritage map |
 | Direction of the rows of vines | **estimated**: along the longer side of each field. The distance between rows is 2.8 m everywhere |
 | Pitched roofs of tiles in the old town | **estimated** by rule; the Cadastre does not draw roofs |
 | Most street trees, benches, lamps, and the trees in the woods | **estimated** by rule; 723 trees and 11 benches are on the map |
@@ -78,6 +81,18 @@ Dates and facts in the texts come from the [heritage map of the Diputació de Ba
 Tricks (`SETS`, `GAPS`, `RUNS`), dares (`DARES`) and beasts are in that file too; errands (`JOBS`), races, road checks (`TRAPS`), hideouts and the words of the radio are in `src/cities/vilafranca-places.js`, and the pigeon's dares in `src/vila/pigeon-dares.js`. A race may ask for `night: true`: it brings the night and gives the hour back at the end. Look at a new race with `node tools/drive/race.mjs <address> <id>` and keep it well inside `outline.json`: near the line the game says that the town ends, and the race never starts.
 
 A room behind a door extends `Room` in `src/vila/room.js`: it gives the door, builds itself with the kit of the stations (`src/transit/kit`), and says who stands in it.
+
+## Landmarks and the modernista route
+
+A landmark is one file, `src/models/<id>.js`. `src/models/_vila.js` holds what the houses of the town share: `site()` makes `meta` from a plan in metres, the middle of the front and the way it looks; `builder()` gives fronts with moulded holes, balconies, copings, eaves, roofs and the house behind. With `tight: true` a landmark hides only the map building under its middle, so that a neighbour wall to wall stays. After a change:
+
+1. `node tools/catalogue.mjs`, `node tools/monument.mjs <id>` (its shadows) and `node tools/shade-far.mjs`. The last one writes the files of every landmark again: keep only your own.
+2. `CITY=vilafranca node tools/ghosts.mjs <id>` takes the picture for the album. In a street five metres wide the search ends up inside the house opposite: put the place in `BY_HAND`.
+3. `CITY=vilafranca node tools/map-marks.mjs` draws the small pictures on the maps.
+
+The 33 stops are `HOUSES` in `src/cities/vilafranca-places.js`. 27 of them stand in a model of their own; the other six (Rigual, Figueres, Florit, Bertran, Raurell, Batlle) are houses of the map with the front read from their photograph. The tour leads through pedestrian streets here (`RIDE` in `src/modernista.js`).
+
+Sources do not agree on some years: Casa Estadella is Santiago Güell 1905 in the guide and Eugeni Campllonch 1908 in the heritage map, Casa Mestre 1903 or 1904. The game follows the guide.
 
 ## Real fronts, street by street
 

@@ -1,9 +1,9 @@
-// Finds where to stand for a picture of each landmark, and takes it: public/data/ghosts.json and public/data/ghosts/<id>.webp, the faint pictures of the album (src/play/ghosts.js).
+// Finds where to stand for a picture of each landmark, and takes it: ghosts.json and ghosts/<id>.webp in the data of the city, the faint pictures of the album (src/play/ghosts.js).
 //   node tools/ghosts.mjs [id ...] [--browsers 3]      no ids: every landmark. Run it after a landmark is added, moved or rebuilt.
 //   node tools/ghosts.mjs --check [id ...]              takes no pictures: can every place still be walked to, and does the game name the landmark from there?
 // Every place can be reached on foot, the lens is the one the game's camera starts with, and the game itself must name the landmark in the picture.
 import fs from 'node:fs'; import path from 'node:path'; import sharp from 'sharp';
-import { play } from './game.mjs'; import { ROOT } from './serve.mjs';
+import { play } from './game.mjs'; import { DATA } from './serve.mjs';
 
 const W = 360, H = 270, VIEW = { w: 1080, h: 810 }, EYE = 1.65, FOV = 60, PATIENCE = 90000;
 /** Chosen by eye where the search finds a blank side or a tree: latitude, longitude, compass bearing and tilt in degrees. */
@@ -18,12 +18,17 @@ const BY_HAND = {
   pont_bac_de_roda: [41.415334, 2.19197, 24, 1], pont_vallcarca: [41.412106, 2.14416, -90, 11],
   santa_maria_del_mar: [41.38338, 2.181706, 28, 34], santa_maria_del_pi: [41.38238, 2.173566, 127, 29], tibidabo_temple: [41.421418, 2.11921, -29, 22],
   torre_jaume_i: [41.37208, 2.179403, 90, 34],
+  // Vilafranca: streets five metres wide, where the search ends up inside the house opposite
+  casa_estadella: [41.348418, 1.699505, 163, 22], casa_galtes: [41.344021, 1.700845, 9, 18], casa_guasch: [41.346277, 1.700034, 24, 24], casa_jane: [41.345981, 1.697688, -7, 24],
+  casa_quer: [41.346088, 1.698147, -110, 24], casa_serda: [41.34559, 1.697949, 91, 20], casa_torres_merce: [41.346647, 1.699614, -119, 22], fanals_santa_maria: [41.346717, 1.697762, -64, 20],
+  casa_sole: [41.345971, 1.701973, 153, 12], magatzems_mory: [41.345895, 1.70336, 92, 18],
+  sant_francesc: [41.34507, 1.697007, 101, 14], trinitat: [41.348016, 1.700114, 3, 16],
 };
 /** Too hidden or too small for a picture that anybody would know, or not to be reached on foot. */
 const WITHOUT = new Set(['laberint_horta', 'miraestels', 'placa_fotovoltaica', 'port_vell_pavellons', 'santa_anna', 'temple_august']);
 const args = process.argv.slice(2), check = args.includes('--check'); if (check) args.splice(args.indexOf('--check'), 1);
 const at = args.indexOf('--browsers'), browsers = at < 0 ? 3 : +args.splice(at, 2)[1];
-const folder = path.join(ROOT, 'public/data/ghosts'), table = path.join(ROOT, 'public/data/ghosts.json');
+const folder = path.join(DATA, 'ghosts'), table = path.join(DATA, 'ghosts.json'); // of the city that CITY names
 fs.mkdirSync(folder, { recursive: true });
 
 /** Runs in the page. Places on foot round a landmark with a free line to it, best first and well apart. Heights count from the ground under the eye, for a landmark may stand on a hill. */
