@@ -50,13 +50,22 @@ Downloads go to `raw/`, results between the steps to `work/v/`; neither is in th
 | Direction of the rows of vines | **estimated**: along the longer side of each field. The distance between rows is 2.8 m everywhere |
 | Pitched roofs of tiles in the old town | **estimated** by rule; the Cadastre does not draw roofs |
 | Most street trees, benches, lamps, and the trees in the woods | **estimated** by rule; 723 trees and 11 benches are on the map |
-| Fronts of ordinary houses | **estimated**, from the styles made for Barcelona |
+| Fronts of the 35 houses of Carrer de la Cort | read by eye from the Cadastre's photographs, floor by floor: `cities/vilafranca/fronts`. Two had no photograph and were read from the edge of the one next door. The photographs are some ten years old |
+| Brick and granite underfoot in Carrer de la Cort | seen on the same photographs; the widths are **estimated** |
+| What the shops there sell, where the map has no name | **invented**, and they carry no sign |
+| Fronts of all other houses | **estimated**, from the styles made for Barcelona |
 | Hire stations | **invented**: the town has no public bikes |
 | The human tower on Plaça de la Vila | a real custom on 30 August, here every day; its people are **invented** |
 | People and story of the pigeon's missions | **invented** |
 
 Dates and facts in the texts come from the [heritage map of the Diputació de Barcelona](https://patrimonicultural.diba.cat/), the [Gran Enciclopèdia Catalana](https://www.enciclopedia.cat/) and the Catalan Wikipedia.
 
+## Real fronts, street by street
+
+1. Look at the Cadastre's photograph of each house (`RecuperarFotoFachadaGet?ReferenciaCatastral=` and the 14 letters). Keep the pictures out of the repository.
+2. Write one line for each house in `cities/vilafranca/fronts/read-<street>.jsonl`. The letters are explained at the top of `tools/fronts.mjs`.
+3. `CITY=vilafranca node tools/fronts.mjs cities/vilafranca/fronts raw/cadastre_bu_08306.zip work/v/world` finds the houses on the map and writes `fronts.json`; `src/facade/styles/vf_read.js` draws them.
+
 ## Still missing
 
-Buses and the R4 railway do not run, nothing can be entered, and the houses do not yet have the real colours of their fronts.
+Buses and the R4 railway do not run, nothing can be entered, and only Carrer de la Cort has the real fronts of its houses. Its porches can be looked into, not walked through.

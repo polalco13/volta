@@ -21,7 +21,7 @@ export function complete(f, q) {
 }
 /** Four texels for each opening. o.fit: what chains.js decided: { frame, door, fan, sells, look, film, stall, down, style, lid, lidColor, late } */
 export function put4(put, o, surf) {
-  const t = o.fit || {}, use = USE[o.use] ?? 0; put(o.x, o.w / 2, o.h, (HEAD[o.head] ?? 0) + use * 4); put(clamp(o.recess, .04, 1.2), o.sill || 0, t.frame ?? 0x8d9092, (t.door ?? 3) + (t.fan ?? 0) * 4 + (t.grille ? 32 : 0));
+  const t = o.fit || {}, use = USE[o.use] ?? 0; put(o.x, o.w / 2, o.h, (HEAD[o.head] ?? 0) + use * 4); put(clamp(o.recess, .04, o.porch ? 3 : 1.2), o.sill || 0, t.frame ?? 0x8d9092, (t.door ?? 3) + (t.fan ?? 0) * 4 + (t.grille ? 32 : 0));
   put(t.sells ?? 1, t.look ?? 0, t.film ?? -1, t.stall ?? 0); put(t.down ?? 0, (t.style ?? 0) + (t.late ? 16 : 0), Math.min(o.h, t.lid ?? o.h), t.lidColor ?? 0x6d7072);
 }
 
@@ -59,7 +59,11 @@ void opening(vec4 a, vec4 b, vec4 c, vec4 d, float X, float y, vec3 rd, float iz
   float hw = a.y, hh = a.z, head = mod(a.w, 4.), use = floor(a.w / 4.), rec = b.x, id = seed + fi * 17.3 + 2., ty0 = headY(X, hw, hh, head), win = smoothstep(aa, -aa, abs(X) - hw) * smoothstep(aa, -aa, y - ty0) * smoothstep(-aa, aa, y - b.y);
   if (win < .01) { fCol *= 1. - .3 * smoothstep(.1, .0, max(abs(X) - hw, y - ty0)) * step(b.y, y); return; }
   vec3 wc = fCol, wn = fN; float wr = fRough; vec4 nC = texture2D(tNoise, vec2(X, y) / 1.3 + id * .31); vec2 r = vec2(X, y) + rd.xy * iz * rec; float ty = headY(r.x, hw, hh, head); vec3 s = sunW(); vec2 sh = r + s.xy / max(.05, s.z) * rec; float shade = (1. - .5 * max(step(hw, abs(sh.x)), step(headY(sh.x, hw, hh, head), sh.y))) * (.6 + .4 * smoothstep(0., .5, ty - r.y)); vec3 fr0 = hexc(b.z); float g = 0.; bool dr = false; fMetal = 0.;
-  if (abs(r.x) > hw || r.y > ty) { bool side = r.y <= ty || abs(r.x) > hw && y < hh - hw; fCol = wc * (side ? .8 : .5); fN = side ? normalize(vec3(-sign(r.x) * .75, 0., .66)) : normalize(vec3(0., -.8, .6)); } // the thickness of the wall
+  bool porch = rec > 1.3; if (porch && abs(r.x) > hw && (hw - sign(r.x) * X) / max(1e-4, abs(rd.x * iz)) > .5) { float P = 2. * hw + .56, n = floor(r.x / P + .5); r.x -= n * P; id += n * 3.7; } // a porch: pillars half a metre thick, and past them the walk goes on to both sides, with a shop behind every bay
+  if (porch && r.y < .03 && abs(r.x) <= hw + .3) { float t = clamp(y / max(1e-4, -rd.y * iz) / rec, 0., 1.); vec2 g = abs(fract(vec2(X + rd.x * iz * t * rec, t * rec) / .4) - .5); fCol = vec3(.36, .345, .32) * (.75 + .5 * nC.r) * mix(1., .4, t) * (1. - .35 * smoothstep(.482, .492, max(g.x, g.y))); fN = normalize(vec3(0., .8, .6)); fRough = .8; }
+  else if (porch && r.y > ty) { fCol = trim * .3; fN = normalize(vec3(0., -.8, .6)); fRough = .9; }
+  else if (porch && abs(r.x) > hw && abs(r.x) <= hw + .3 && abs(X + rd.x * iz * .5) <= hw) { fCol = trim * (.26 + .1 * smoothstep(3., 1., r.y)) * (.85 + .25 * nC.r); fN = vec3(0., 0., 1.); fRough = .9; }
+  else if (abs(r.x) > hw || r.y > ty) { bool side = r.y <= ty || abs(r.x) > hw && y < hh - hw; fCol = wc * (side ? .8 : .5); fN = side ? normalize(vec3(-sign(r.x) * .75, 0., .66)) : normalize(vec3(0., -.8, .6)); } // the thickness of the wall
   else if (r.y < b.y + .03) { fCol = vec3(.27, .26, .24) * (.55 + .6 * nC.r) * shade; fN = normalize(vec3(0., .8, .6)); fRough = .7; }
   else if (use > 4.5) { fCol = mix(wc, fr0, .7) * (.85 + .25 * nC.r) * shade; fN = vec3(0., 0., 1.); }
   else if (use > 3.5) { float v = fract(r.y / .22), k = step(abs(r.x), .5) * step(r.y, 2.05); fCol = fr0 * (.8 + .25 * nC.r) * (1. - .45 * smoothstep(.06, .02, abs(v - .5))) * shade; fCol *= 1. - .5 * k * smoothstep(.02, .005, min(.5 - abs(r.x), 2.05 - r.y)); fCol *= mix(.6, 1., smoothstep(0., .5, r.y)); fN = vec3(0., 0., 1.); fRough = .45; if (r.y > hh - .45) { fCol = vec3(.05); if (abs(fract(r.x / .12) - .5) < .12) fCol = fr0 * .8; } }

@@ -1,0 +1,124 @@
+# Plan: Vilafranca, tan jugable como Barcelona y con más detalle
+
+Estado: en marcha desde el 29/12/2026. Hecho: fase 0 y calle piloto de la fase 1 (Carrer de la Cort, 35 casas). Cada fase acaba en algo que se puede probar con `npm run dev:vilafranca`.
+
+## La idea
+
+Barcelona gana en cantidad. Vilafranca puede ganar en **verdad por metro cuadrado**: hay 611 casas a menos de 250 m de la Plaça de la Vila, y 1.399 a menos de 400 m. En una ciudad de ese tamaño se puede copiar cada fachada, cada tejado y cada plaza, y llenar el pueblo de cosas que solo pasan aquí: el mercado de los sábados, las cavas, el tren y, sobre todo, la Festa Major.
+
+## Dónde estamos
+
+| | Barcelona | Vilafranca hoy | Objetivo |
+|---|---:|---:|---:|
+| Misiones fijas (bici, a pie, paloma, coche) | 24 | 16 | 28 |
+| Historias secretas de la paloma | 5 | 5 | 12 |
+| Encargos en bici | 12 | 6 | 15 |
+| Retos en bici | 19 | 7 | 18 |
+| Retos de la paloma | 13 | 8 | 13 |
+| Lugares con ficha | 46 | 18 | 50 |
+| Casas con placa | 16 | 3 | 34 |
+| Modelos de monumentos | 152 | 4 | 25 |
+| Fachadas copiadas de la casa real | unas 2.900 | 0 | 611, después 1.399 |
+| Rampas y bordillos para trucos / saltos / pruebas | 34 / 14 / 11 | 0 / 0 / 0 | 18 / 8 / 6 |
+| Carreras / controles / escondites de coche | 12 / 11 / 11 | 2 / 0 / 4 | 6 / 5 / 8 |
+| Edificios famosos donde se entra | 1 | 0 | 3 |
+| Tren y autobús en marcha | sí | no | sí |
+
+## Fases
+
+### 0. Base firme (pequeña)
+- Cerrar el arreglo de Magí: hoy queda 1 de 81 lugares del mapa donde aún se puede quedar encerrado (Casa Josep Cerdà).
+- Un comprobador que recorra solo todos los lugares y termine todas las misiones. Se pasa al final de cada fase.
+
+**Se prueba:** ningún punto del mapa te deja atrapado.
+
+### 1. El casco antiguo, casa por casa (grande)
+Primero una calle piloto, **Carrer de la Cort**, para decidir el nivel de detalle antes de seguir.
+- **Fachadas reales:** leer las fotos oficiales del Catastro (puertas, balcones, persianas, color, piedra) y pasarlas al juego. El proyecto ya tiene la herramienta; la foto nunca se usa como imagen. Primero las 611 casas, después hasta 1.399.
+- **Tejados y árboles reales:** sacarlos del láser del ICGC en lugar de ponerlos por regla.
+- **Suelo y mobiliario:** pavimento, farolas, bancos, fuentes y pilones de cada plaza.
+- **Tiendas:** los nombres que están en OpenStreetMap (72), completados con los rótulos que se lean en las fotos y confirmados por ti.
+
+**Se prueba:** pasear de la Rambla a la basílica y reconocer cada casa.
+
+### 2. Monumentos y ruta modernista (grande)
+- **Modelos propios:** Palau Reial (Vinseum), Palau Baltà, Sant Joan, Sant Francesc, la Trinitat, la estación, la Casa de la Festa Major, Cal Figarot, Casa Miró, Casa Berger, Casa Guasch, Casa de la Font-rodona, monument a Milà i Fontanals, monument als Falcons y dos o tres cavas.
+- **Las 34 paradas de la ruta modernista oficial**, con dirección, año y arquitecto, como colección que se completa a pie.
+- Álbum de fotos y estrellas propias.
+
+**Se prueba:** completar la ruta modernista entera.
+
+### 3. Jugabilidad al nivel de Barcelona (mediana)
+Sustituir las 8 misiones que solo tenían sentido en Barcelona:
+
+| En Barcelona | En Vilafranca |
+|---|---|
+| Ladrón en La Rambla | Carterista en el mercado del sábado |
+| Truco en el MACBA | Truco en las gradas de una plaza |
+| Metro o autobús | Coger la R4 en la estación |
+| Entrevista de trabajo | Un día de vendimia: te contratan o no |
+| Visitar la Sagrada Família | Entrar en la basílica y bajar a la cripta |
+| Remar en la Ciutadella | Remover y servir en una cava |
+| Zoo | Encontrar las bestias de la Festa Major |
+| Acelerón en Plaça d'Espanya | Acelerón en la recta entre viñas |
+
+Además: zonas de trucos, 6 carreras (ronda, viñas, polígono, Sant Pau, estación, nocturna), persecuciones con controles, 15 encargos y los retos que faltan.
+
+**Se prueba:** la lista de misiones llena en los cuatro modos.
+
+### 4. Un pueblo vivo (grande)
+- **Mercado de los sábados**, de 8 a 14 h: más de 200 paradas en Font dels Alls, Rambla de Sant Francesc, Carrer de la Cort y las plazas de la Vila, Sant Joan, Constitució, Vall del Castell, l'Oli y Jaume I. Producto de la tierra en Sant Joan y Constitució; planter en la Font dels Alls.
+- **Tren R4** con el horario oficial de Renfe, y poder subir hasta el final del mapa.
+- **Autobuses** en las 39 paradas del mapa. No he encontrado un horario abierto del bus urbano: sería estimado.
+- **Viñas según el mes:** brotes, verde, vendimia, rojo y poda. Tractores en septiembre.
+- Terrazas, repartos, salida del colegio y campanas a su hora.
+
+**Se prueba:** el mismo paseo un sábado por la mañana y un martes por la noche.
+
+### 5. Entrar en los edificios (grande)
+Uno cada vez, por este orden: **basílica y cripta**, **una cava subterránea** y **Cal Figarot** en noche de ensayo.
+
+**Se prueba:** entrar y salir andando y como paloma.
+
+### 6. Festa Major (la joya, muy grande)
+Un interruptor «Festa Major» que transforma el pueblo del 29 de agosto al 2 de septiembre, con los actos en su sitio y a su hora:
+- **29:** repique y Tronada a las 12 h en la Rambla de Sant Francesc, cercavila, primera procesión y fuegos.
+- **30:** matinades a las 7 h, diada castellera en la Plaça de la Vila, procesión a las 19:30 y entrada de Sant Fèlix hacia las 23:30.
+- **31 y 1:** Falcons, Sant Ramon, Festa Major dels Petits y Ball de Foc.
+- **2:** castillo de fuegos final.
+- **El castell se juega:** colocar la pinya, seguir la gralla, subir a la canalla, cargar y descargar sin caer.
+- **Los balls:** Drac, Diables, Àliga, Gegants, Nans, Cotonines, Panderetes, Pastorets, Cercolets, Figuetaires, Bastoners, Panderos, Gitanes, Falcons y los demás, cada uno con su traje y su paso.
+- Se puede vivir como público, dentro de la pinya, como dimoni o como paloma.
+
+**Se prueba:** vivir el día de Sant Fèlix de la mañana a la noche.
+
+### 7. La historia y el pulido (mediana)
+- Una campaña que enlaza paloma, encargos, vendimia y Festa Major, con los mismos personajes.
+- Tutorial y portada propios, rendimiento, móvil y revisión de textos.
+
+## Orden recomendado
+0 → 1 (calle piloto) → 3 → 1 (resto) → 2 → 4 → 6 → 5 → 7.
+La jugabilidad va pronto para que haya algo que hacer mientras crece el detalle. La Festa Major va antes que los interiores porque es lo que ningún otro juego tiene.
+
+## Reglas de todas las fases
+- Barcelona no cambia: tests y arranque de las dos ciudades antes de cada commit.
+- Cada dato lleva fuente, y lo estimado o inventado se marca en `docs/CITIES.md`.
+- Personas y diálogos inventados; ninguna persona real. Entidades y marcas reales, solo como lugar, sin poner palabras en su boca.
+- Nada de pago sin tu permiso. Los textos van sin voces grabadas: el proyecto original usa ElevenLabs, que es de pago.
+- Mantener la fluidez actual: detalle completo cerca y versiones sencillas de lejos.
+
+## Riesgos
+| Riesgo | Qué hago |
+|---|---|
+| Fotos del Catastro antiguas, tapadas o ausentes | Marcar la casa como dudosa y dejar la fachada estimada. He visto una foto real; falta medir cuántas hay |
+| Los trajes y pasos de los balls son delicados: un error se nota en el pueblo | Contrastarlos con las fichas de patrimonio de cada ball y que los revises tú antes de darlos por buenos |
+| Un castell con pinya llena y la plaza repleta pesan mucho | Probar primero el rendimiento con figuras sencillas |
+| El orden actual del seguici no está comprobado | Buscar el protocolo municipal de 2006 |
+
+## Fuentes consultadas
+- [Ruta Modernista, Turisme Vilafranca (2017)](https://www.turismevilafranca.com/sites/default/files/2023-10/Ruta%20Modernista.pdf)
+- [El Mercat dels dissabtes, Turisme Vilafranca](https://www.turismevilafranca.com/sites/default/files/2023-10/Mercat%20dissabtes.pdf)
+- [Festa Major de Sant Fèlix, mapa de patrimoni de la Diputació](https://patrimonicultural.diba.cat/print/pdf/node/73500)
+- [Festa Major de Vilafranca del Penedès, Viquipèdia](https://ca.wikipedia.org/wiki/Festa_Major_de_Vilafranca_del_Pened%C3%A8s)
+- [Horarios de Cercanías, Renfe, CC BY 4.0](https://data.renfe.com/dataset/horarios-cercanias)
+- Recuentos: código de esta rama, Catastro y OpenStreetMap, diciembre de 2026

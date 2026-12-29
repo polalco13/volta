@@ -75,6 +75,7 @@ const ROAD = `
     float chip = smoothstep(.60, .74, n3.g * .5 + n3.a * .5) * .012, vis = min(1., .0075 / px), jt = smoothstep(.0034 + px * .55, .0034 - px * .35, f.e - chip) * vis; c *= 1. - .22 * smoothstep(.05, .0, f.e) * n3.g; c = mix(c, vec3(.052, .046, .038) * (.6 + .8 * n3.b), jt);
     float worn = smoothstep(hw * 1.05, hw * .35, abs(lat)) * smoothstep(.25, .6, n2.g + .2); gRough = mix(b.z, .40, worn * .75) + .3 * jt; nn = tx * t2.x + ty * t2.y; nn *= 1. - .45 * worn; if (mid0) nn -= cr * (lat / .21) * .10; bump = 1.;
     if (mid0 && gr < .30) { vec2 g = vec2(abs(gr - .15), abs(lat)); float bar = smoothstep(.25, .6, abs(fract(s / .045) - .5) * 2.), rim = step(.17, abs(lat)) + step(.275, gr); c = mix(vec3(.004), vec3(.050, .047, .043), max(bar, min(1., rim))); gRough = .55; nn = vec2(0.); } // an iron grating
+    if (st.road > 2.5) bricks(lat, s, max(ps, pl), n1, n2, c, nn);
     c *= 1. - .25 * smoothstep(hw - .5, hw, abs(lat)) * n3.r; }
   else if (st.road > .5 && on > .5) { vec2 u = q.yx / ${f(TILE[LAYER.sett])}; vec2 ux = qx.yx / ${f(TILE[LAYER.sett])}, uy = qy.yx / ${f(TILE[LAYER.sett])}; vec4 a = textureGrad(tStone, vec3(u, ${LAYER.sett}.), ux, uy), b = textureGrad(tStoneN, vec3(u, ${LAYER.sett}.), ux, uy); c = mix(a.rgb, vec3(dot(a.rgb, vec3(.33))) * vec3(1.03, 1., .95), .55) * (1.12 + .6 * (n1.r - .5) + .45 * (n2.r - .5)); nn = b.xy * 2. - 1.; nn = st.dir * nn.y + vec2(-st.dir.y, st.dir.x) * nn.x; gRough = b.z * .5 + .42 - .08 * trk; c *= 1. - .12 * mid; bump = 1.; }
   else {
@@ -101,7 +102,12 @@ const ROAD = `
   ${WETTEN('.50', '.25', '.035 * trk - .05 * (1. - abs(lat) / hw) * on * (st.road > 1.5 ? -1. : 1.) + .10 * wr.w')}`;
 
 /** Slabs, laid one by one: courses run away from the kerb, each cut into stones of its own lengths. No picture repeats, because every stone takes its own piece of the bare rock and its own shade. */
-const FLAGS = `struct Flag { float e, len; vec2 id, o; }; // metres to the nearest joint, length, which stone, place inside it
+const FLAGS = `
+  /** The walk of Carrer de la Cort: bricks laid across a band down the middle, a course of granite on either side of it. lat, s: metres from the middle and along; px: metres a dot covers. */
+  void bricks(float lat, float s, float px, vec4 n1, vec4 n2, inout vec3 c, inout vec2 nn) {
+    float e = 1.95 - abs(lat); if (e < -.3) return; if (e < 0.) { float j = min(abs(fract(s / .6) - .5) * -1.2 + .6, min(-e, e + .3)); c = vec3(.33, .32, .30) * (.8 + .4 * n2.r) * (.9 + .2 * hs(vec2(floor(s / .6), 31. + sign(lat)))) * mix(1., .4, smoothstep(.008 + px * .4, .004, j) * min(1., .012 / px)); return; }
+    float row = floor(s / .105), x = lat / .21 + mod(row, 2.) * .5, i = floor(x); vec2 o = vec2((x - i) * .21, s - row * .105); float d = min(min(o.x, .21 - o.x), min(o.y, .105 - o.y)), far = smoothstep(.03, .16, px), h = mix(hs(vec2(i + 60., row)), .5, far), g = mix(hs(vec2(row, i + 90.)), .5, far);
+    vec3 b = mix(vec3(.165, .078, .058), vec3(.255, .132, .095), h); b = mix(b, vec3(.15, .10, .09), step(.86, g) * .7); b *= .92 + .5 * (n1.r - .5) + .5 * (n2.r - .5); float jt = smoothstep(.0045 + px * .5, .002, d) * min(1., .008 / px); c = mix(b, vec3(.075, .062, .05), jt); nn = nn * .35 + (vec2(h, g) - .5) * .05 * (1. - far); }struct Flag { float e, len; vec2 id, o; }; // metres to the nearest joint, length, which stone, place inside it
   Flag flag(vec2 p, float k) { float per = k < .5 ? 3.75 : k < 1.5 ? .6 : 2.25, n = floor(p.y / per), y = p.y - n * per, r = 0., y0 = 0., h = per, bl = .9, jag = 0., off = 0.;
     if (k < .5) { if (hs1(n, 61.) < .5) y = per - y; if (y < .6) { h = .6; } else if (y < 1.05) { r = 1.; y0 = .6; h = .45; } else if (y < 1.8) { r = 2.; y0 = 1.05; h = .75; } else if (y < 2.4) { r = 3.; y0 = 1.8; h = .6; } else if (y < 3.3) { r = 4.; y0 = 2.4; h = .9; } else { r = 5.; y0 = 3.3; h = .45; } r += n * 6.; bl = .68 + .42 * hs1(r, 5.); jag = .62; off = hs1(r, 7.); }
     else if (k < 1.5) { r = n; off = mod(n, 2.) * .5; } else { if (y < .3) { h = .3; } else if (y < .75) { r = 1.; y0 = .3; h = .45; } else if (y < 1.35) { r = 2.; y0 = .75; h = .6; } else if (y < 1.65) { r = 3.; y0 = 1.35; h = .3; } else { r = 4.; y0 = 1.65; h = .6; } r += n * 5.; off = floor(hs1(r, 3.) * 6.) / 6.; }
@@ -175,6 +181,7 @@ const PAVING = `
     tilt = (vec2(h, h2) - .5) * (fk < .5 ? .022 : .012); dip = (h3 - .5) * .05; c *= 1. + .42 * (n1.r - .5) + .34 * (n2.r - .5); if (fk < .5) c *= 1.06; }
   else { float L = ${LAYER.sett}., T = ${f(TILE[LAYER.sett])}; vec2 u = q.yx, ux = qx.yx, uy = qy.yx; if (area > .5) { u = q; ux = qx; uy = qy; } vec4 a = textureGrad(tStone, vec3(u / T, L), ux / T, uy / T), b = textureGrad(tStoneN, vec3(u / T, L), ux / T, uy / T); c = a.rgb; nn = b.xy * 2. - 1.; if (area < .5) nn = nn.yx; gRough = b.z; joint = smoothstep(.02, .2, a.a); if (area > .5) c = vec3(dot(c, vec3(.33))) * vec3(1.02, 1., .97) * 1.25;
     c *= 1. + .5 * (n1.r - .5) + .34 * (n2.r - .5); }
+  if (!field && st.road > 2.5 && st.on > .5) bricks(st.q.y, st.q.x, px, n1, n2, c, nn);
   if (k > 5.5 && k < 6.5) st.seam = 9.; // the waves run on across the middle
   { float sj = smoothstep(.008 + px * .6, .006 - px * .3, st.seam) * min(1., .024 / px); c = mix(c, vec3(.05, .046, .038), sj * .9); joint *= 1. - sj; } // slabs of two streets are cut to a clean line with a joint between them
   vec4 dt = textureGrad(tStone, vec3(w / ${f(TILE[LAYER.dirt])}, ${LAYER.dirt}.), gx / ${f(TILE[LAYER.dirt])}, gy / ${f(TILE[LAYER.dirt])}); float nearby = smoothstep(34., 8., far), busy = clamp(.24 + wr.z * .6 + .5 * (n2.r - .4) - st.rank * .02 * float(!field), 0., .9);
