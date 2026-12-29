@@ -14,3 +14,10 @@
 {"r":"1482508CF9718S","ok":0}
 {"r":"1581384CF9718S","ok":0}
 {"r":"1581360CF9718S","ok":1,"o":"Fg Fd","base":"rd c0b2a1","wall":"st d6c2aa","bal":"b","blind":"n","f":2,"style":"render60","up":"LL LL","how":"none","trim":"c9bba6","top":"plain","rail":"bars","on":"Carrer de Santa Clara"}
+{"r":"1581361CF9718S","ok":1,"o":"Fc Fs Fd","base":"tv c4beb2","wall":"st cbb09a","bal":"b","blind":"w","f":4,"style":"render60","up":"GGG WBG WBG WBG","how":"roll","trim":"c4b5a4","top":"plain","rail":"bars","pan":"5c6c88","on":"Carrer de Santa Clara"}
+{"r":"1581368CF9718S","ok":1,"o":"Fs","base":"gg 62616c","wall":"st 6a6975","bal":"n","blind":"n","f":0,"style":"other","on":"Carrer de Santa Clara"}
+{"r":"1581369CF9718S","ok":1,"o":"Aw Ad","base":"ss d2c1ae","wall":"st d8c8b2","bal":"n","blind":"n","f":1,"style":"nouc","up":"WWWWWW","how":"none","trim":"cfbfa9","top":"cornice","doubt":1,"on":"Carrer de Santa Clara"}
+{"r":"1581370CF9718S","ok":1,"o":"Fs Fs Fs","base":"gd 8f3a3a","wall":"st dc8e85","bal":"b","blind":"w","f":4,"style":"modern","up":"BBBB BBBB BBBB BBBB","how":"roll","trim":"e8dfc8","top":"cornice","rail":"bars","porch":1,"on":"Carrer de Santa Clara"}
+{"r":"1581371CF9718S","ok":1,"o":"Fg Fs Fs Fd","base":"gd 5a514a","wall":"st 93857a","bal":"b","blind":"w","f":3,"style":"render60","up":"WGLL WGLL WGLL","how":"roll","trim":"d8d7d1","top":"plain","rail":"solid","on":"Carrer de Santa Clara"}
+{"r":"1581372CF9718S","ok":1,"o":"Fd Fg Fs","base":"mt dcdcda","wall":"st dfcdbd","bal":"b","blind":"w","f":3,"style":"modern","up":"BB BB BB","how":"roll","trim":"dededc","top":"plain","rail":"glass","on":"Carrer de Santa Clara"}
+{"r":"1581373CF9718S","ok":1,"o":"Fs Fs Fd Fs","base":"gd 4b4642","wall":"st dbc6ad","bal":"b","blind":"n","f":3,"style":"modern","up":"LLLL LLLL LLLL","how":"none","trim":"dedad0","top":"eaves","rail":"bars","tent":"d9cfb4","life":1,"on":"Carrer de Santa Clara"}

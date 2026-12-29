@@ -1,0 +1,16 @@
+{"r":"0883727CF9708S","ok":0}
+{"r":"0883726CF9708S","ok":1,"o":"Fs Fd Fs","base":"rd c4bba6","wall":"st cfc3a7","bal":"b","blind":"w","f":4,"style":"render60","up":"BWWB BWWB BWWB BWWB","how":"roll","trim":"dad2bd","top":"plain","rail":"bars","tent":"dcd8cb","on":"Carrer de Ponent"}
+{"r":"0883725CF9708S","ok":1,"o":"Fg Fd","base":"gd 54585b","wall":"st ece7d6","bal":"s","blind":"w","f":3,"style":"nouc","up":"G B B","how":"roll","trim":"e2dabf","top":"balus","fr":1,"on":"Carrer de Ponent"}
+{"r":"0883754CF9708S","ok":1,"o":"Sg Fw Fw","base":"rd c4a98d","wall":"st ccb294","bal":"s","blind":"n","f":2,"style":"old","up":"BWW S..","how":"none","trim":"b8a68f","top":"eaves","on":"Carrer de Ponent | Carrer de Ferran"}
+{"r":"0883335CF9708S","ok":1,"o":"Fd Fw","base":"rd d3c69f","wall":"st e0d3ac","bal":"n","blind":"y","f":2,"style":"old","up":"G G","how":"roll","trim":"d5c79d","top":"eaves","on":"Carrer de Ponent"}
+{"r":"0883312CF9708S","ok":1,"o":"Fd Sg Fd","base":"rd dfe1de","wall":"st eef0ed","bal":"n","blind":"y","f":1,"style":"old","up":"G","how":"shut","trim":"d9dcd6","top":"eaves","on":"Carrer de Ponent"}
+{"r":"0883310CF9708S","ok":1,"o":"Fd Fg","base":"rd e8dcc3","wall":"bk bb7b50","bal":"n","blind":"w","f":2,"style":"brick60","up":"GW GW","how":"roll","trim":"dcdbd5","top":"plain","on":"Carrer de Ponent"}
+{"r":"0883729CF9708S","ok":1,"o":"Fg","base":"rd d3c9bd","wall":"st ede2d5","bal":"n","blind":"w","f":2,"style":"modern","up":"JJ JJ","how":"roll","trim":"a5bab4","top":"cornice","on":"Carrer de Ponent"}
+{"r":"0982019CF9708S","ok":1,"o":"Sg Sd Sc","base":"rd b9a18c","wall":"st c6ae99","bal":"s","blind":"y","f":2,"style":"old","up":"BBB SSS","how":"roll","trim":"d9ccba","top":"eaves","fr":1,"life":1,"on":"Carrer de Ponent"}
+{"r":"0982020CF9708S","ok":1,"o":"","base":"rd aa9c8e","wall":"st aa9c8e","bal":"n","blind":"n","f":0,"style":"other","on":"Carrer de Ponent"}
+{"r":"0982021CF9708S","ok":1,"o":"Fg Fg Fd Fs","base":"rd c99c70","wall":"st ddb083","bal":"b","blind":"w","f":5,"style":"render60","up":"LLWWLW LLWWLW LLWWLW LLWWLW LLWWLW","how":"roll","trim":"d3a77c","top":"plain","rail":"bars","cut":1,"on":"Carrer de Ponent"}
+{"r":"0983529CF9708S","ok":1,"o":"Fd","base":"bk b97f64","wall":"st ecebe9","bal":"b","blind":"w","f":2,"style":"modern","up":"LLB LLB","how":"roll","trim":"dcdad6","top":"plain","rail":"rails","yard":1,"on":"Carrer de Ponent"}
+{"r":"0883313CF9708S","ok":1,"o":"Fg Fd","base":"rd c9ab96","wall":"st ecd8a5","bal":"n","blind":"w","f":2,"style":"render60","up":"GG GG","how":"roll","trim":"efe3c3","top":"plain","on":"Carrer de Ponent"}
+{"r":"0883311CF9708S","ok":1,"o":"Fg Fg Fd","base":"rd ded8ca","wall":"st ebe5d6","bal":"b","blind":"w","f":3,"style":"modern","up":"GGGG GLLG GLLG","how":"roll","trim":"e0dacd","top":"plain","rail":"rails","on":"Carrer de Ponent"}
+{"r":"0983502CF9708S","ok":1,"o":"Fg Fd Fw","base":"sp c9c1b2","wall":"st ebe8e1","bal":"n","blind":"b","f":1,"style":"nouc","up":"GW","how":"shut","trim":"dedacf","top":"cornice","on":"Carrer de Ponent | Carrer de Sant Jordi"}
+{"r":"0883309CF9708S","ok":1,"o":"Sg Fw","base":"rd c9b896","wall":"st d5c6a2","bal":"c s","blind":"y","f":2,"style":"early","up":"LLL BXB","how":"shut","trim":"d3bf93","top":"balus","fr":1,"on":"Carrer de Ponent"}

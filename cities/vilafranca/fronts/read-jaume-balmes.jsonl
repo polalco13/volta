@@ -1,0 +1,11 @@
+{"r":"0878006CF9707N","ok":1,"o":"Fw Fw Fd Fw","base":"rd ac4a2e","wall":"st b04e33","bal":"n","blind":"y","f":0,"style":"other","on":"Carrer Jaume Balmes"}
+{"r":"0878004CF9707N","ok":1,"o":"Fw Fw Fd Fw Fw","base":"rd cfc7c3","wall":"st dad2ce","bal":"s","blind":"y","f":1,"style":"render60","up":"JJGJ","how":"roll","trim":"c6bcb6","top":"eaves","on":"Carrer Jaume Balmes | Carrer de la Vídua Almirall"}
+{"r":"0879510CF9707N","ok":1,"o":"Fd Fg Fw","base":"rd c5a169","wall":"st cfac74","bal":"n","blind":"b","f":1,"style":"old","up":"WWW","how":"roll","trim":"c0995f","top":"eaves","on":"Carrer Jaume Balmes"}
+{"r":"0879509CF9707N","ok":1,"o":"Fg Fw Fd","base":"rd cba86f","wall":"st d6b37a","bal":"n","blind":"y","f":1,"style":"old","up":"GWW","how":"roll","trim":"c49d64","top":"eaves","on":"Carrer Jaume Balmes"}
+{"r":"0879508CF9707N","ok":1,"o":"Fw Fw Fd Fg","base":"rd d99524","wall":"st e19c2c","bal":"t","blind":"w","f":1,"style":"render60","up":"WTW","how":"roll","trim":"d08b1f","top":"plain","on":"Carrer Jaume Balmes"}
+{"r":"0879506CF9707N","ok":0}
+{"r":"0977144CF9707N","ok":1,"o":"Fs Fs Fs Fs Fd Fg","base":"rd d3cec6","wall":"st e2cca9","bal":"b","blind":"w","f":5,"style":"render60","up":"LLLLLLWW LLLLLLWW LLLLLLWW LLLLLLWW LLLLLLWW","how":"roll","trim":"8b9aa6","top":"plain","rail":"bars","tent":"d3c490","on":"Carrer Jaume Balmes"}
+{"r":"0978222CF9707N","ok":1,"o":"Fg Fd Fs Fw","base":"ss a9a79e","wall":"bk d18a4c","bal":"b","blind":"w","f":4,"style":"brick60","up":"BWWBW BWWBW BWWBW BWWBW","how":"roll","trim":"dfd2b4","top":"eaves","pan":"7e9443","rail":"bars","tent":"2f7d52","on":"Carrer Jaume Balmes"}
+{"r":"0978223CF9707N","ok":1,"o":"Fw Fg Fd Fg","base":"ss a9a79e","wall":"bk cd8a50","bal":"b","blind":"w","f":4,"style":"brick60","up":"WBWWB WBWWB WBWWB WBWWB","how":"roll","trim":"dfd2b4","top":"eaves","pan":"7e9443","rail":"bars","tent":"2a8355","on":"Carrer Jaume Balmes"}
+{"r":"0978224CF9707N","ok":1,"o":"Fc Fd","base":"rd e2ddd2","wall":"st e7d6b5","bal":"b","blind":"w","f":2,"style":"render60","up":"GW LLW","how":"shut","trim":"d8c7a5","top":"plain","rail":"glass","on":"Carrer Jaume Balmes"}
+{"r":"0978201CF9707N","ok":1,"o":"Fd Fg Fd","base":"rd dfc39d","wall":"st ead1ac","bal":"n","blind":"y","f":1,"style":"render60","up":"WWWWWW","how":"roll","trim":"dcbf97","top":"cornice","on":"Carrer Jaume Balmes | Carrer d'Oviedo"}
