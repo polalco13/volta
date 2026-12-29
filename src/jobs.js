@@ -1,5 +1,6 @@
 // Errands for a hire bike. item: a model from the workshop, carried in the front basket.
-export const JOBS = [
+import * as town from './cities/vilafranca-places.js'; import { BCN } from './city.js';
+export const JOBS = !BCN ? town.JOBS : [
   { id: 'ensaimades', item: 'ensaimada', scale: .9, name: 'Ensaimades before ten', a: ['Mercat de Sant Antoni', 41.37907, 2.16263], b: ['Plaça de Catalunya', 41.3873, 2.16879], go: 'Icing sugar, no lid, and a sea breeze. What could go wrong?', end: 'Eight went in the box and seven came out. The office did not ask.' },
   { id: 'paella', item: 'paella', scale: .62, name: 'Paella for nobody in a hurry', a: ['Barceloneta', 41.3756, 2.18959], b: ['Hospital de Sant Pau', 41.41141, 2.17461], go: 'It has to rest for five minutes. You have a little longer. Do not stir it.', end: 'Rested, and slightly to the left. The crust held. Nobody mentioned chorizo.' },
   { id: 'castell', item: 'castell_sash', scale: .85, name: 'The sash of the castellers', a: ['Plaça de la Vila de Gràcia', 41.40066, 2.15677], b: ['Plaça de Sant Jaume', 41.38268, 2.17737], go: 'Nine storeys of people are waiting to go up, and the one at the bottom cannot find a sash.', end: 'Wound on tight. The castle went up, and, which counts for more, came down again.' },

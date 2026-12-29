@@ -16,3 +16,4 @@ __pycache__/
 deploy/.sent
 deploy/.wrangler/
 dist-public/
+raw/

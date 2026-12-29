@@ -13,10 +13,10 @@ from scipy import sparse
 from scipy.sparse.linalg import cg
 from scipy.ndimage import map_coordinates, gaussian_filter, grey_closing, grey_opening, distance_transform_edt, label
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from city import LAT0, LON0, KX, KZ
+from city import LAT0, LON0, KX, KZ, DATA, CITY
 
 STEP = int(os.environ.get('LAND_STEP', 8))
-BOX = (-10240, -9472, 5376, 8192)      # x0, z0, x1, z1: the municipality and a few hundred metres more, whole steps
+BOX = dict(barcelona=(-10240, -9472, 5376, 8192), vilafranca=(-3584, -3584, 4096, 3328))[CITY]      # x0, z0, x1, z1: the municipality and a few hundred metres more, whole steps
 CELL = 4                               # the raster of the terrain
 PAD = 512                              # so that nothing happens at the rim
 URL = 'https://geoserveis.icgc.cat/servei/catalunya/contextmaps-terreny-5m-rgb/wmts/%d/%d/%d.png'
@@ -140,4 +140,4 @@ def load(path):
     L = json.load(open(path)); d = np.frombuffer(zlib.decompress(base64.b64decode(L['h'])), '<u2').reshape(L['nz'], L['nx']).astype(np.int64).copy(); d[:, 0] = np.cumsum(d[:, 0]); return np.cumsum(d, 1) % 65536 / 64 - 20
 
 
-if __name__ == '__main__': main(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '../public/data/land.json'))
+if __name__ == '__main__': main(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else str(DATA / 'land.json'))

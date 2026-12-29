@@ -5,7 +5,7 @@ import { CAT } from './models/index.js';
 import { compile, single, Crowd, materials, LAZY, scans } from './kit.js';
 import { U, project } from './data.js';
 import { Grid } from './streets.js';
-import { HIDDEN } from './hidden.js';
+import { HIDDEN as WITHOUT } from './hidden.js'; import { CITY, BCN } from './city.js';
 import { terminalPolygons } from './harbour/terminals/footprints.js';
 import { shedAll } from './lean.js';
 import { whole } from './land.js';
@@ -25,7 +25,8 @@ export async function fresh(id) { if (!CAT[id]) return null; const c = await com
 export const has = id => !!CAT[id];
 /** The city's own skyline: their far version stands from anywhere in the city until the near one takes over. The others go when they are too small to tell. */
 const ALWAYS = new Set(['colom', 'sagrada_familia', 'torre_glories', 'hotel_w', 'hotel_arts', 'torre_mapfre', 'tibidabo_temple', 'torre_collserola', 'palau_nacional', 'castell_montjuic', 'norrsken_house']);
-export const landmarks = () => Object.values(CAT).filter(m => m.meta?.kind === 'landmark' && m.meta.at);
+/** meta.city: the city whose landmark it is, Barcelona if it does not say. */
+export const landmarks = () => Object.values(CAT).filter(m => m.meta?.kind === 'landmark' && m.meta.at && (m.meta.city || 'barcelona') === CITY);
 const inside = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [ax, az] = P[i], [bx, bz] = P[j]; if (az > z !== bz > z && x < (bx - ax) * (z - az) / (bz - az) + ax) c = !c; } return c; };
 /** The outlines of [x, z] in game metres that landmarks cover, wherever they stand: { P, x0, x1, z0, z1 }. */
 export function footprints(marks) {
@@ -33,7 +34,7 @@ export function footprints(marks) {
     const [x, z] = project(...m.meta.at);
     return (m.meta.covers || []).map(L => L.map(q => [q[0] + x, q[1] + z]));
   });
-  if (!marks && !/[?&]film/.test(globalThis.location?.search)) rings.push(...terminalPolygons);
+  if (BCN && !marks && !/[?&]film/.test(globalThis.location?.search)) rings.push(...terminalPolygons);
   return rings.map(P => {
     const X = P.map(q => q[0]), Z = P.map(q => q[1]);
     return { P, x0: Math.min(...X), x1: Math.max(...X), z0: Math.min(...Z), z1: Math.max(...Z) };
@@ -48,7 +49,7 @@ export function covered(pack, marks) {
 }
 /** Map buildings that a model stands in for: their walls still stop the bike, but they are not drawn. Without the buildings' pack only the listed ids count, not the outlines. */
 export function replaced(pack) {
-  const openYards = /[?&]film/.test(globalThis.location?.search) ? [] : [95813, 95921];
+  const openYards = !BCN || /[?&]film/.test(globalThis.location?.search) ? [] : [95813, 95921], HIDDEN = BCN ? WITHOUT : []; // numbers of Barcelona's map
   const hidden = new Set([...HIDDEN, ...openYards, ...landmarks().flatMap(m => m.meta.replaces || []), ...(pack ? covered(pack) : [])]);
   hidden.open = new Set([...HIDDEN, ...openYards, ...landmarks().flatMap(m => m.meta.open || [])]);
   return hidden;

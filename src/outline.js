@@ -1,10 +1,10 @@
 // Which cells of 512 m stand built round the rider. The horizon hides what it has there, and draws everything else. No three.js and no page here.
-import { project, SOUTH, WEST, NORTH, EAST } from './city.js';
+import { project, SOUTH, WEST, NORTH, EAST, FINE } from './city.js';
 import { CELL, cellOf } from './pack.js';
 /** x0, z0, x1, z1 of the city. */
 export const RIDE = [...project(NORTH, WEST), ...project(SOUTH, EAST)];
-/** The part of the horizon that is drawn in detail, x0, z0, x1, z1, and how many dots its map is wide. FINE in tools/horizon.py must say the same. */
-export const FINE = [-10400, -9700, 7000, 8300], FINE_W = 5120;
+/** The part of the horizon that is drawn in detail, x0, z0, x1, z1, and how many dots its map is wide. FINE stands with the city in src/cities/. */
+export { FINE }; export const FINE_W = 5120;
 /** How many rows a map of that box has when it is w dots wide: by fours, as packed pictures want it (squeeze.js), so the last rows reach a little past the box. */
 export const rowsOf = (box, w) => Math.ceil((box[3] - box[1]) * w / (box[2] - box[0]) / 4) * 4;
 export const SPAN = 64, PATCH = 16;

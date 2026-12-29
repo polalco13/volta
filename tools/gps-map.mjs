@@ -1,8 +1,8 @@
 // The drawn map of the city for the mini map and the big map -> public/data/gpsmap.json. Lines and rings only, everything in one box of 16-bit steps.
 // usage: node tools/gps-map.mjs [folder with buildings.json, ground.json and streets.json as build_map.py writes them] [hz-map.json for the land round the city]
 import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib';
-import { surveyedHeights } from './surveyed-roofs.mjs';
-const root = path.resolve(import.meta.dirname, '..'), dir = process.argv[2] || path.join(root, 'public/data'), hz = process.argv[3] || path.join(root, 'public/data/hz-map.json'), out = path.join(root, 'public/data/gpsmap.json');
+import { surveyedHeights } from './surveyed-roofs.mjs'; import { DATA } from './serve.mjs';
+const dir = process.argv[2] || DATA, hz = process.argv[3] || path.join(DATA, 'hz-map.json'), out = path.join(DATA, 'gpsmap.json');
 const T = { float32: Float32Array, uint32: Uint32Array, int32: Int32Array, uint8: Uint8Array, uint16: Uint16Array, int16: Int16Array };
 function pack(p) {
   const b = Buffer.concat(JSON.parse(fs.readFileSync(p)).map(s => Buffer.from(s, 'base64'))); if (b.toString('latin1', 0, 4) !== 'LDN1') throw new Error(p + ': not a world file');

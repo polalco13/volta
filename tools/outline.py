@@ -14,7 +14,7 @@ from shapely.strtree import STRtree
 sys.path.insert(0, str(Path(__file__).resolve().parent))   # python -I leaves it out
 import city
 
-FILE = Path(__file__).resolve().parents[1] / 'public/data/outline.json'
+FILE = city.DATA / 'outline.json'
 SEA, HARBOUR, NECK, SIMPLE = 300, 600, 150, 8   # metres: open sea kept, half the widest harbour mouth, land on each side of the road between the two parts, how far the line may stray
 
 

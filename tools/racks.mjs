@@ -1,6 +1,6 @@
 // Lists the bike stands of the whole city for the maps and for bikes whose true place is known: node tools/racks.mjs [folder of the data, public/data by itself]. Run it after every bake that moves stands.
 // public/data/racks.json: { n, at }, six bytes for each unit of three stands: x and z in decimetres from the middle of the world, 2^23 added.
-import fs from 'node:fs'; import path from 'node:path'; import { ROOT } from './serve.mjs'; import { loosen } from '../src/pack.js';
-const from = path.resolve(process.argv[2] || path.join(ROOT, 'public/data')), out = []; const put = v => { const n = Math.round(v * 10) + 2 ** 23; out.push(n & 255, n >> 8 & 255, n >> 16); };
+import fs from 'node:fs'; import path from 'node:path'; import { DATA } from './serve.mjs'; import { loosen } from '../src/pack.js';
+const from = path.resolve(process.argv[2] || DATA), out = []; const put = v => { const n = Math.round(v * 10) + 2 ** 23; out.push(n & 255, n >> 8 & 255, n >> 16); };
 for (const f of fs.readdirSync(path.join(from, 'cells')).filter(f => f.endsWith('.street.json')).sort()) { const [cx, cz] = f.split('.')[0].split('_').map(Number), L = JSON.parse(fs.readFileSync(path.join(from, 'cells', f))).layout.things?.aparcabicis; if (L) for (const q of loosen(L, cx, cz)) { put(q.x); put(q.z); } }
 fs.writeFileSync(path.join(from, 'racks.json'), JSON.stringify({ n: out.length / 6, at: Buffer.from(out).toString('base64') })); console.log(`${out.length / 6} units of six places, ${Math.round(fs.statSync(path.join(from, 'racks.json')).size / 1024)} KB`);

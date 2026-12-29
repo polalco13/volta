@@ -1,11 +1,12 @@
 // Where a ride can start (heading is a compass bearing, that of the traffic there), and what there is to find.
 // Positions, one-way streets and headings come from OpenStreetMap, December 2026: node or way first, eye second.
-export const STARTS = [
+import * as town from './cities/vilafranca-places.js'; import { BCN } from './city.js';
+export const STARTS = !BCN ? town.STARTS : [
   ['Plaça de Catalunya', 41.38695, 2.1691, 326], ['Passeig de Gràcia', 41.39153, 2.16569, 317], ['Sagrada Família', 41.40388, 2.17595, 225], ['Arc de Triomf', 41.39221, 2.17902, 133], ['Barceloneta beach', 41.37879, 2.19158, 74], ['Gothic Quarter', 41.38163, 2.17589, 132], ['El Born', 41.38737, 2.18329, 135], ['La Rambla', 41.38074, 2.17349, 147],
   ['Plaça d’Espanya', 41.37381, 2.15003, 333], ['Gràcia', 41.40289, 2.15635, 137], ['Poblenou', 41.40036, 2.20232, 314], ['Glòries', 41.40383, 2.18963, 72], ['Hospital de Sant Pau', 41.41141, 2.17461, 225], ['Diagonal', 41.3966, 2.15997, 62], ['El Raval', 41.37959, 2.16859, 318], ['MACBA', 41.38333, 2.16746, 326],
   ['Sant Antoni', 41.37907, 2.16263, 315], ['Poble-sec', 41.37503, 2.169, 271], ['Columbus', 41.37666, 2.17865, 31], ['Port Olímpic', 41.38697, 2.19746, 315], ['Universitat', 41.38636, 2.16418, 45], ['Rambla de Catalunya', 41.39158, 2.1626, 134], ['Via Laietana', 41.38473, 2.17772, 134], ['Montjuïc', 41.37235, 2.17245, 272], ['Casa Vicens', 41.40351, 2.15099, 240],
 ];
-export const SIGHTS = [
+export const SIGHTS = !BCN ? town.SIGHTS : [
   ['Llac de la Ciutadella', 41.38844, 2.18643, 42, 'Walk to the wooden jetty on the west bank. Press E to take a rowing boat.'],
   ['Zoo Barcelona', 41.38632, 2.18717, 40, 'Walk through the park gate. Press E at an enclosure for a closer look.'],
   ['Sagrada Família', 41.40345, 2.17433, 110, 'Begun in 1882. Gaudí gave it 43 years, and is buried in the crypt.'], ['Arc de Triomf', 41.39105, 2.18065, 60, 'The gate of the Universal Exhibition of 1888. It honours visitors, not a battle.'], ['Cascade of the Ciutadella', 41.39008, 2.18653, 105, 'Josep Fontserè designed it. One of his helpers was a student called Antoni Gaudí.'], ['Castell dels Tres Dragons', 41.38811, 2.18332, 60, 'Domènech i Montaner built it as the café-restaurant of the exhibition of 1888.'],

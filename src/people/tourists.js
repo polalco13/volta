@@ -1,5 +1,7 @@
 import { clamp, project } from '../data.js';
 import { HOUSES } from '../modernista.js';
+import { BCN } from '../city.js';
+import { district } from '../district.js';
 import { SIGHTS, STARTS } from '../places.js';
 
 const BUSIEST = new Set([
@@ -14,6 +16,9 @@ const sights = [...SIGHTS, ...HOUSES, ...walks].map(([name, lat, lon, radius]) =
   return { x, z, reach: r + (busy ? 145 : 65), view: r + (busy ? 65 : 28), extra: busy ? .5 : .25 };
 });
 
+/** How busy the streets are here, beside Barcelona: a town of forty thousand has fewer people about, and its fields hardly any. ESTIMATED. */
+export const bustle = (x, z) => BCN ? 1 : { gracia: .8, santandreu: .6, noubarris: .42, zonafranca: .2, collserola: .07 }[district(x, z)];
+
 export function crowdAt(x, z) {
   let extra = 0;
   for (const s of sights) {
@@ -22,7 +27,7 @@ export function crowdAt(x, z) {
     const weight = clamp((1 - Math.hypot(dx, dz) / s.reach) / .4, 0, 1);
     extra = Math.max(extra, s.extra * weight);
   }
-  return 1 + extra;
+  return (1 + extra) * bustle(x, z);
 }
 
 export function visitor(P, x, z) {

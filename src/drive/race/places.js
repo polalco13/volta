@@ -1,5 +1,6 @@
+import * as town from '../../cities/vilafranca-places.js'; import { BCN } from '../../city.js';
 /** Where a race can begin. at: the start, the gates in order and the finish, as [lat, lon]; the way between them is found on the map when the race is chosen. rivals: how many cars besides the player's, seven at most. */
-export const RACES = [
+export const RACES = !BCN ? town.RACES : [
   { id: 'granvia', name: 'Gran Via', text: 'Plaça d’Espanya to Tetuan. Straight, wide and very fast.', rivals: 7, at: [[41.3766, 2.1512], [41.3853, 2.1630], [41.3950, 2.1753]] },
   { id: 'platja', name: 'From Colom to the beach', text: 'Along the old harbour and out to the Port Olímpic.', rivals: 7, at: [[41.3757, 2.1777], [41.3812, 2.1830], [41.3880, 2.1960], [41.3925, 2.2020]] },
   { id: 'diagonal', name: 'Diagonal Mar', text: 'Glòries to the Fòrum. The streets go round, the squares go straight.', rivals: 6, at: [[41.40274, 2.19085], [41.4062, 2.2000], [41.4095, 2.2105], [41.4100, 2.2170]] },

@@ -1,11 +1,12 @@
 // The tour of the modernista houses: sixteen real houses in riding order, from the Raval to Gràcia. Positions from OpenStreetMap, December 2026; the lines are ours.
 // Each has a red paving plate in the pavement before the door, as the city's own route has, and nothing is hung on the houses.
+import * as town from './cities/vilafranca-places.js'; import { BCN } from './city.js';
 import * as THREE from 'three';
 import { project } from './data.js';
 import { lies } from './land.js';
 import { KERB } from './ground.js';
 import { cellOf } from './pack.js';
-export const HOUSES = [ // name, lat, lon, address, line
+export const HOUSES = !BCN ? town.HOUSES : [ // name, lat, lon, address, line
   ['Palau Güell', 41.37877, 2.17424, 'Carrer Nou de la Rambla, 3', 'Gaudí, 1888. Twenty chimneys on the roof, and no two the same.'],
   ['Casa Martí', 41.38581, 2.17351, 'Carrer de Montsió, 3', 'Puig i Cadafalch, 1896. Downstairs is Els Quatre Gats, where the young Picasso hung his first show.'],
   ['Casa Calvet', 41.39083, 2.1731, 'Carrer de Casp, 48', 'Gaudí on his best behaviour. It won the city’s first prize for a building, in 1900.'],

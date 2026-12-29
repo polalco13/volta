@@ -3,9 +3,10 @@ import { decodeBase64 } from './base64.js';
 import { unpack, heightOf, inland } from './land-grid.js';
 import './net.js';
 import { FINE_W, rowsOf } from './outline.js';
+import { BCN } from './city.js';
 import { SIDE, DRAW, MAY, NEVER, weigh, pick, hem } from './hill-mesh.js';
 // where horizon-marks.js stands a landmark: x, z, radius, how high the plain boxes there may still be
-const CLEAR = [[-4278, -3891, 45, 0], [-4662, -3361, 24, 0], [-3836, -3486, 26, 0], [-326, 2600, 135, 0], [-1451, 2471, 130, 0], [-1475, 2640, 95, 0], [-1606, 2588, 16, 0], [5442, -4430, 112, 0], [4270, -2693, 104, 0], [-3942, 673, 112, 0], [4901, -2521, 50, 0]];
+const CLEAR = !BCN ? [] : [[-4278, -3891, 45, 0], [-4662, -3361, 24, 0], [-3836, -3486, 26, 0], [-326, 2600, 135, 0], [-1451, 2471, 130, 0], [-1475, 2640, 95, 0], [-1606, 2588, 16, 0], [5442, -4430, 112, 0], [4270, -2693, 104, 0], [-3942, 673, 112, 0], [4901, -2521, 50, 0]];
 const TY = { uint8: Uint8Array, uint16: Uint16Array }, hash = (a, b = 0) => { let h = (a * 374761393 + b * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 async function load(url) {
   const r = await fetch(url); if (!r.ok) throw new Error(url + ' ' + r.status); const j = await r.json(), b = decodeBase64(j.data); j.data = null;

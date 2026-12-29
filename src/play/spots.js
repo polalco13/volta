@@ -1,6 +1,7 @@
 // The places of the game on top of the ride. x east and z south in game metres, yaw a compass bearing in radians. Every place was looked up in the running map: paved, and clear of walls, trees and lamps 16 m before and 13 m behind (tools/play/map.mjs).
+import { BCN } from '../city.js';
 /** Things set down for tricks: loading ramps, stone ledges, low flights of steps (ride up at yaw, drop off the far side). */
-export const SETS = [
+export const SETS = !BCN ? [] : [
   { id: 'macba-steps', kind: 'steps', finish: 'terrazzo', x: -214.3, z: 425.4, yaw: .524 }, { id: 'macba-ramp', kind: 'ramp', x: -244, z: 444, yaw: 1.047 }, { id: 'macba-ledge', kind: 'ledge', finish: 'terrazzo', x: -226, z: 455, yaw: 1.571 }, { id: 'macba-ledge2', kind: 'ledge', finish: 'terrazzo', x: -213.3, z: 438.7, yaw: 0 },
   { id: 'rambla-ramp', kind: 'ramp', x: 267.7, z: 644.2, yaw: 0 }, { id: 'rambla-ledge', kind: 'ledge', x: 126.5, z: 383.1, yaw: 2.618 }, { id: 'rambla-ramp2', kind: 'ramp', x: 467.2, z: 904, yaw: 2.094 },
   { id: 'cat-ramp', kind: 'ramp', x: 8.4, z: 11.1, yaw: 0 }, { id: 'cat-ledge', kind: 'ledge', x: 16.7, z: -11.1, yaw: 0 }, { id: 'cat-steps', kind: 'steps', x: 0, z: 33.3, yaw: 0 },
@@ -16,7 +17,7 @@ export const SETS = [
   { id: 'forum-ramp', kind: 'ramp', finish: 'deck-plate', x: 4317.6, z: -2751, yaw: 1.571 }, { id: 'forum-ledge', kind: 'ledge', finish: 'cast-concrete', x: 4317.6, z: -2730, yaw: 1.047 }, { id: 'forum-steps', kind: 'steps', finish: 'cast-concrete', x: 4317.6, z: -2712, yaw: 0.524 },
 ];
 /** Named gaps. how: over (a jump that passes the point), wheel (on the back wheel through it), grind (so many metres of edge in that street), air (any trick of this id in the air there) */
-export const GAPS = [
+export const GAPS = !BCN ? [] : [
   { id: 'macba-steps', name: 'Over the MACBA Steps', pts: 750, how: 'over', x: -213.4, z: 423.6, r: 3.2 }, { id: 'macba-ramp', name: 'Meier’s Launch', pts: 400, how: 'over', x: -241.3, z: 442.4, r: 3 },
   { id: 'kerb-gracia', name: 'Kerb of Passeig de Gràcia', pts: 600, how: 'grind', street: /^Passeig de Gràcia$/, n: 12 }, { id: 'arc', name: 'Under the Arc de Triomf', pts: 900, how: 'wheel', x: 891, z: -450, r: 9 },
   { id: 'eulalia', name: 'Baixada de Santa Eulàlia', pts: 700, how: 'wheel', street: /^Baixada de Santa Eulàlia$/, n: 12 }, { id: 'bisbe', name: 'Pont del Bisbe on One Wheel', pts: 800, how: 'wheel', x: 539, z: 413, r: 7 },
@@ -27,7 +28,7 @@ export const GAPS = [
 ];
 const base = (high, pro, sick) => [{ k: 'score', n: high, t: `High score: ${high.toLocaleString('en-US')}` }, { k: 'score', n: pro, t: `Pro score: ${pro.toLocaleString('en-US')}` }, { k: 'score', n: sick, t: `Sick score: ${sick.toLocaleString('en-US')}` }, { k: 'letters', n: 6, t: 'Collect B I C I N G' }, { k: 'caganer', n: 1, t: 'Find the hidden caganer' }];
 /** Two minutes each. at: where it starts (a mark stands there in the street). letters: [x, z, height over the ground] */
-export const RUNS = [
+export const RUNS = !BCN ? [] : [
   { id: 'macba', name: 'MACBA', text: 'The square every skater knows', at: [-222.5, 441, .524], letters: [[-214.3, 425.4, 1.5], [-226, 455, 1.2], [-232, 434, 0], [-213.3, 438.7, 1.2], [-206, 412, 0], [-244, 444, 1.7]], caganer: [-256, 452], goals: [...base(4000, 12000, 30000), { k: 'gap:macba-steps', n: 1, t: 'Fly over the steps' }, { k: 'ledge', n: 2, t: 'Grind two ledges' }, { k: 'spin2', n: 1, t: 'Land a 360' }, { k: 'hands', n: 3, t: 'Three times no hands' }, { k: 'combo', n: 3000, t: 'One combo of 3,000' }] },
   { id: 'rambla', name: 'La Rambla', text: 'From the fountain to the sea. Mind the statues', at: [88, 318, 2.6], letters: [[126.5, 383, 1.2], [166, 460.3, 0], [215, 532, 0], [267.7, 642, 1.7], [330, 733, 0], [392, 830, 0]], caganer: [246.5, 588], goals: [...base(3000, 9000, 24000), { k: 'gap:miro', n: 1, t: 'Over Miró’s mosaic on one wheel' }, { k: 'pigeons', n: 20, t: 'Scatter 20 pigeons' }, { k: 'bells', n: 5, t: 'Ring at five tourists' }, { k: 'wheelie', n: 60, t: 'A wheelie of 60 m' }, { k: 'tricks', n: 5, t: 'Five tricks in one combo' }] },
   { id: 'catalunya', name: 'Plaça de Catalunya', text: 'Owned by the pigeons, until now', at: [2, 52, 0], letters: [[0, 32, 1.5], [8.4, 9.5, 1.7], [-18, 6, 0], [16.7, -11.1, 1.2], [-6, -24, 0], [28, 20, 0]], caganer: [-30, 30], goals: [...base(4000, 12000, 30000), { k: 'pigeons', n: 50, t: 'Scatter 50 pigeons' }, { k: 'ramp', n: 3, t: 'Fly off a ramp three times' }, { k: 'spin2', n: 1, t: 'Land a 360' }, { k: 'feet', n: 3, t: 'Three times no feet' }, { k: 'ledge', n: 1, t: 'Grind the ledge' }] },

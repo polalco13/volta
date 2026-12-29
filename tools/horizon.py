@@ -17,10 +17,10 @@ from shapely.strtree import STRtree
 T0 = time.time()
 def log(*a): print('%5.0fs' % (time.time() - T0), *a, flush=True)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from city import LAT0, LON0, KX, KZ, SOUTH, WEST, NORTH, EAST, project as P
+from city import LAT0, LON0, KX, KZ, SOUTH, WEST, NORTH, EAST, CITY, project as P
 RIDE = (*P(NORTH, WEST), *P(SOUTH, EAST))           # the ride area of src/city.js
 SHARED = 100                                         # the map builder's ground and buildings reach this far past it, flat
-FINE = (-10400, -9700, 7000, 8300)                   # the detailed part: the whole municipality, Tibidabo, the chimneys of the Besos. The same numbers stand in src/horizon.js
+FINE = dict(barcelona=(-10400, -9700, 7000, 8300), vilafranca=(-7200, -7200, 7800, 7200))[CITY]                   # the detailed part: the whole municipality, Tibidabo, the chimneys of the Besos. The same numbers stand in src/cities/
 CELL, NONE = 512, -9999                              # metres of a cell; the cell of a house that the map does not have
 BOX = (-14000, -13000, 12000, 11000)                 # everything built
 FAR = (-64000, -64000, 64000, 64000)                 # bare land
@@ -56,6 +56,7 @@ class Land:
         X, Z = mesh(BOX, CELLS[1]); mid = s.flat(X, Z); k = smooth(np.minimum(np.minimum(X - BOX[0], BOX[2] - X), np.minimum(Z - BOX[1], BOX[3] - Z)) / 1200); mid = mid * k + s.read(np.maximum(far, 0), FAR, CELLS[2], X, Z) * (1 - k)
         X, Z = mesh(FINE, CELLS[0]); fine = s.flat(X, Z); k = smooth(np.minimum(np.minimum(X - FINE[0], FINE[2] - X), np.minimum(Z - FINE[1], FINE[3] - Z)) / 500); fine = fine * k + s.read(mid, BOX, CELLS[1], X, Z) * (1 - k); s.G = (fine, mid, far); return s.G
 def sea(D): # the side of the coast that holds a point far out
+    if CITY != 'barcelona': return Polygon()   # no coast within BOX; what is seen from high up is in the far heights
     L = [LineString(c) for c in D['coast'] if len(c) > 1]; b = box(*BOX).buffer(400, join_style=2); g = unary_union([linemerge(L), b.exterior]); out = [p for p in polygonize(g) if p.contains(shapely.Point(8000, 8000)) or p.contains(shapely.Point(3500, 2000))]; return unary_union(out)
 # ---- buildings
 SMALL = {'garage', 'garages', 'shed', 'outbuilding', 'service', 'hut', 'greenhouse', 'carport'}

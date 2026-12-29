@@ -1,7 +1,7 @@
 // Which side of which street has blue, green or loading bays, from the city's table of regulated parking (Open Data BCN, trams.csv).
 //   node tools/zones.mjs <trams.csv>      writes public/data/zones.json: { n: streets in the map, blue, green, dum: [street * 2 + 1 on the right of its line, + 0 on the left] }
 // It names streets by number, so run it, too, after the map is made anew: a file for another map is ignored.
-import fs from 'node:fs'; import path from 'node:path'; import { pack } from './pack.mjs'; import { ROOT } from './serve.mjs'; import { project } from '../src/city.js';
+import fs from 'node:fs'; import path from 'node:path'; import { pack } from './pack.mjs'; import { DATA } from './serve.mjs'; import { project } from '../src/city.js';
 const TYPE = { AZL: 'blue', VM: 'green', VR: 'green', DUM: 'dum' }, REACH = 15, CELL = 40, S = pack('streets'), line = S.lines('edge'), rank = S.get('edges'), N = line.n, grid = new Map(), key = (i, j) => i * 100003 + j;
 for (let e = 0; e < N; e++) { if (rank[e * 8 + 3] > 7) continue; const p = line.of(e); for (let k = 2; k < p.length; k += 2) { const g = [e, p[k - 2], p[k - 1], p[k], p[k + 1]]; for (let i = Math.floor((Math.min(g[1], g[3]) - REACH) / CELL); i <= Math.floor((Math.max(g[1], g[3]) + REACH) / CELL); i++) for (let j = Math.floor((Math.min(g[2], g[4]) - REACH) / CELL); j <= Math.floor((Math.max(g[2], g[4]) + REACH) / CELL); j++) { const q = key(i, j); if (!grid.has(q)) grid.set(q, []); grid.get(q).push(g); } } }
 const [head, ...rows] = fs.readFileSync(process.argv[2], 'utf8').replace(/^﻿/, '').split(/\r?\n/).filter(Boolean).map(l => [...l.matchAll(/("([^"]*)"|[^,]*)(,|$)/g)].map(m => m[2] ?? m[1])), col = n => head.indexOf(n), metres = new Map(); let found = 0, lost = 0;
@@ -11,4 +11,4 @@ for (const r of rows) {
   if (best === null) { lost++; continue; } found++; const m = metres.get(best) || { blue: 0, green: 0, dum: 0 }; m[type] += Math.max(L, 1); metres.set(best, m);
 }
 const out = { n: N, blue: [], green: [], dum: [] }; for (const [k, m] of [...metres].sort((a, b) => a[0] - b[0])) out[m.blue > m.green ? 'blue' : m.green ? 'green' : 'dum'].push(k);
-fs.writeFileSync(path.join(ROOT, 'public/data/zones.json'), JSON.stringify(out)); console.log(`${found} stretches on a street, ${lost} on none; sides of streets: blue ${out.blue.length}, green ${out.green.length}, only loading ${out.dum.length}`);
+fs.writeFileSync(path.join(DATA, 'zones.json'), JSON.stringify(out)); console.log(`${found} stretches on a street, ${lost} on none; sides of streets: blue ${out.blue.length}, green ${out.green.length}, only loading ${out.dum.length}`);

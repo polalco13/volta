@@ -34,7 +34,7 @@ def extras(cadastre, trees, out):
     """Storeys of every part of a building from the Cadastre (floors, area, centre), and the trees of Barcelona's open data (CC BY 4.0), in game metres."""
     import zipfile, re, csv, glob
     from pyproj import Transformer
-    T = Transformer.from_crs(25831, 4326, always_xy=True); f = zipfile.ZipFile(cadastre).open('A.ES.SDGC.BU.08900.buildingpart.gml'); F, buf = [], b''; n = re.compile(rb'numberOfFloorsAboveGround>(-?\d+)<'); p = re.compile(rb'<gml:posList[^>]*>([^<]+)<')
+    T = Transformer.from_crs(25831, 4326, always_xy=True); z = zipfile.ZipFile(cadastre); f = z.open(next(n for n in z.namelist() if n.endswith('.buildingpart.gml'))); F, buf = [], b''; n = re.compile(rb'numberOfFloorsAboveGround>(-?\d+)<'); p = re.compile(rb'<gml:posList[^>]*>([^<]+)<')
     while b := f.read(1 << 24):
         q = (buf + b).split(b'</bu-ext2d:BuildingPart>'); buf = q.pop()
         for s in q:

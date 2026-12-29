@@ -425,6 +425,8 @@ def main(osm, cad, open_data, stations, outdir):
                 villas.append(g)
                 if square and g.area > 45 and fl > 1 and rnd(key, 4) < .6: roof, rh, rcol = 2, min(2.4, g.area ** .5 * .18), TERRACOTTA
             elif square and (year or 1920) < 1930 and whole[key] <= 2 and g.area < 110 and fl > 1 and rnd(key, 4) < .4: roof, rh, rcol = 1, 1.4, TERRACOTTA
+        if not roof and city.CITY != 'barcelona' and b['use'] == 'residential' and not g.interiors and 24 < g.area < 420 and fl > 1 and g.area / g.minimum_rotated_rectangle.area > .72:   # ESTIMATED: a town of the Penedes is tiled where Barcelona has flat roofs, the older the more
+            if rnd(key, 4) < (.86 if (year or 1920) < 1940 else .62 if year < 1980 else .5): roof, rh, rcol = 1, min(2.6, .7 + g.area ** .5 * .13), TERRACOTTA
         solidify(key, g, h, 0, mat, col, roof=roof, rh=rh, rcol=rcol, use=int(key in shops), name=named.get(key), year=year)
     # ---- shapes from OpenStreetMap
     for key, gs in church.items():
@@ -457,7 +459,7 @@ def main(osm, cad, open_data, stations, outdir):
     log('buildings', len(recs), 'plots', len(plots), 'materials', Counter(r[4] for r in recs), 'roofs', Counter(r[7] for r in recs))
     # ---- sea and harbour, ponds, bridges. The coast has land on its left
     frame = AREA.buffer(300, quad_segs=2)   # tools/extract.py keeps the coast whole this far out
-    sea = sea_faces(coastal, frame); brim = unary_union(sea).boundary.intersection(frame.boundary)
+    sea = sea_faces(coastal, frame); brim = unary_union(sea).boundary.intersection(frame.boundary) if sea else LineString()   # a town inland has none
     sea += [q.buffer(600, cap_style=2, join_style=2).difference(frame) for q in lines(linemerge(MultiLineString(lines(brim))) if len(lines(brim)) > 1 else brim)]   # and on out to the open sea
     ponds, piers = [], []
     for a in d['areas']:

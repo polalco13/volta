@@ -2,6 +2,7 @@
 // Landmarks inside the ride area are models of their own. Those that have one stand here too, for the eye beyond the distance to which the city draws its models: see `spare` at the end.
 import * as THREE from 'three';
 import { project } from './data.js';
+import { BCN } from './city.js';
 import { box, cyl, ball, lathe, rod, tube, merge } from './shapes.js';
 
 const STONE = 0xb7a184, DARKSTONE = 0x8d7c66, PALE = 0xd2ccbc, WHITE = 0xe8e6e0, STEEL = 0xb9bfc2, CONCRETE = 0xb3aa9b, DARK = 0x3c4146, GRASS = 0x5d7a3c, TILE = 0xb0694a;
@@ -22,6 +23,7 @@ const liner = (l, w, tiers = 9) => { const o = hull(l, w, 13, 0xf0f0ee, 0x22344e
 const crane = hex => [...[-11, 11].flatMap(x => [...[-14, 14].map(z => rod([x, 0, z], [x, 46, z], 1.1, hex, 1.1, 4)), rod([x, 14, -14], [x, 14, 14], 1, hex, 1, 4), rod([x, 46, 14], [x, 74, 4], 1, hex, .8, 4), rod([x, 46, -14], [x, 74, 4], .9, hex, .8, 4)]), box(7, 3.4, 116, hex, 0, 46, 24), box(9, 7, 14, 0xd8d6cf, 0, 51, -24), rod([0, 74, 4], [0, 48, 78], .5, hex, .5, 4), rod([0, 74, 4], [0, 48, 42], .5, hex, .5, 4), rod([0, 74, 4], [0, 48, -32], .5, hex, .5, 4)];
 
 export function marks(hz, scene) {
+  if (!BCN) return { mesh: new THREE.Group(), spare: {}, beacons: new Float32Array(0), leave() {} }; // they are all Barcelona's
   const base = [[], [], [], []], own = {}, as = id => { G = id ? own[id] ??= [[], [], [], []] : base; }; let G = base; // as(id): what follows is there only while the city's model of that name is not
   const red = [], put = (lit, ...g) => G[lit].push(...g.flat(9)), beacon = (x, y, z) => red.push(x, y, z), SEA = hz.level;   // lit: 0 not, 1 like a street front, 2 weakly, 3 floodlit all the way up
   // Tibidabo: the crypt of brown stone, the pale church on it, Christ on the highest tower; beside it the wheel and the crane of the fun fair, and the television mast

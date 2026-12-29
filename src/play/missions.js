@@ -1,4 +1,6 @@
 import { project } from '../data.js';
+import { BCN } from '../city.js';
+import { ELSEWHERE } from '../cities/vilafranca-places.js';
 import { contacts, dispatches } from '../pigeon/dispatches.js';
 import { STARTS } from '../places.js';
 import { on } from './bus.js';
@@ -6,8 +8,8 @@ import { RUNS } from './spots.js';
 import { onRambla } from './thieves.js';
 import './missions.css';
 
-const MACBA = RUNS.find(r => r.id === 'macba').at;
-const ESPANYA = project(...STARTS.find(([name]) => name === 'Plaça d’Espanya').slice(1, 3));
+const MACBA = BCN ? RUNS.find(r => r.id === 'macba').at : [1e6, 1e6];
+const ESPANYA = BCN ? project(...STARTS.find(([name]) => name === 'Plaça d’Espanya').slice(1, 3)) : [1e6, 1e6];
 const near = (p, [x, z], radius) => Math.hypot(p.x - x, p.z - z) < radius;
 
 const TITLES = { ride: 'Bike missions', foot: 'Walking missions', pigeon: 'Pigeon missions', drive: 'Car missions' };
@@ -116,7 +118,7 @@ export class Missions {
     }
   }
   show(mode) {
-    const rows = MISSIONS[mode];
+    const rows = BCN ? MISSIONS[mode] : MISSIONS[mode]?.filter(([id]) => !ELSEWHERE.has(id));
     this.play.hud.show(this.panel, !!rows);
     if (!rows || this.mode === mode && !this.changed) return;
     const [heading, list] = this.panel.children;

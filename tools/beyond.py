@@ -8,7 +8,7 @@ from shapely.geometry import box
 pbf, atom, out = sys.argv[1:4]
 plain = lambda s: ' '.join(sorted(re.sub(r'[^a-z ]', ' ', unicodedata.normalize('NFD', s).encode('ascii', 'ignore').decode().lower()).split()))
 CADASTRE = {plain(n): '%s-%s' % (c, n) for c, n in re.findall(r'/Buildings/08/(\d+)-([^/"]+)/', open(atom, encoding='utf-8', errors='replace').read())}
-C = {k: float(v) for k, v in re.findall(r'export const (\w+) = ([-\d.]+);', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../src/city.js')).read())}
+C = {k: float(v) for k, v in re.findall(r'export const (\w+) = ([-\d.]+);', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../src/cities', (os.environ.get('CITY') or 'barcelona') + '.js')).read())}
 near = box(C['WEST'] - .32, C['SOUTH'] - .1, C['EAST'] + .2, C['NORTH'] + .28)
 towns = []
 make = osmium.geom.WKBFactory()

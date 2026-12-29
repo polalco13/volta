@@ -1,8 +1,8 @@
 // Cuts a level place into public/data/land.json under every landmark, whose model is level: node tools/land-level.mjs     once after every tools/land.py
 // The place has the height of the outline where a street runs by, or the middle height of the whole outline, and runs out over 15 m. Streets keep their profile: the nearer to one, the less is changed.
-import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib'; import { unpack, heightOf } from '../src/land-grid.js'; import { project } from '../src/city.js';
+import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib'; import { unpack, heightOf } from '../src/land-grid.js'; import { project } from '../src/city.js'; import { DATA } from './serve.mjs';
 globalThis.self ??= globalThis; // some models ask for the window
-const ROOT = path.resolve(import.meta.dirname, '..'), F = path.join(ROOT, 'public/data/land.json'), J = JSON.parse(fs.readFileSync(F)); if (J.levelled) { console.log('done already: run tools/land.py first'); process.exit(1); }
+const F = path.join(DATA, 'land.json'), J = JSON.parse(fs.readFileSync(F)); if (J.levelled) { console.log('done already: run tools/land.py first'); process.exit(1); }
 /** Gardens, squares, water and bridges follow the ground themselves. */
 const DEEP = new Set(['castell_montjuic']); // their own walls go down into the hill: here the land is only dug away
 const OWN = new Set(['tibidabo_temple']); // the height of their own point is that of their front door
@@ -10,13 +10,13 @@ const KNOWN = { palau_nacional: 74 }; // the terrace, 32.2 m above the square be
 const OPEN = /^(pont_|rambla_de_mar|park_guell|laberint|placa_catalunya|parc_|font_|cascada)/, FLAT = 7, EASE = 15, MOST = 8; // metres round the outline that are level too (a square of the grid is 8 m), and over which it runs out; the most that is dug away or heaped up (src/footing.js builds a wall for the rest)
 const G = await unpack(J), H = (x, z) => heightOf(G, x, z), old = G.h.slice(), was = { ...G, h: old }, clamp = v => Math.min(1, Math.max(0, v)), soft = v => { v = clamp(v); return v * v * (3 - 2 * v); };
 // the streets, in squares of 32 m
-const raw = Buffer.concat(JSON.parse(fs.readFileSync(path.join(ROOT, 'public/data/streets.json'))).map(s => Buffer.from(s, 'base64'))), hl = raw.readUInt32LE(4), head = JSON.parse(raw.subarray(8, 8 + hl)), T = { float32: Float32Array, uint32: Uint32Array, int32: Int32Array, uint8: Uint8Array, int16: Int16Array, uint16: Uint16Array };
+const raw = Buffer.concat(JSON.parse(fs.readFileSync(path.join(DATA, 'streets.json'))).map(s => Buffer.from(s, 'base64'))), hl = raw.readUInt32LE(4), head = JSON.parse(raw.subarray(8, 8 + hl)), T = { float32: Float32Array, uint32: Uint32Array, int32: Int32Array, uint8: Uint8Array, int16: Int16Array, uint16: Uint16Array };
 const get = k => { const [t, o, n] = head.sections[k], C = T[t]; return new C(raw.buffer.slice(raw.byteOffset + 8 + hl + o, raw.byteOffset + 8 + hl + o + n * C.BYTES_PER_ELEMENT)); }, E = get('edges'), at = get('edge.at'), xy = get('edge.xy'), grid = new Map();
 for (let e = 0; e < E.length / 8; e++) { if (E[e * 8 + 3] > 10) continue; const w = E[e * 8 + 5] / 20; for (let i = at[e]; i < at[e + 1] - 1; i++) { const [a, b, c, d] = xy.subarray(i * 2, i * 2 + 4); for (let u = Math.floor(Math.min(a, c) / 32) - 1; u <= Math.floor(Math.max(a, c) / 32) + 1; u++) for (let v = Math.floor(Math.min(b, d) / 32) - 1; v <= Math.floor(Math.max(b, d) / 32) + 1; v++) { const k = u * 8192 + v; if (!grid.has(k)) grid.set(k, []); grid.get(k).push([a, b, c, d, w]); } } }
 /** Metres from the kerb of the nearest street, 32 at most. */
 const kerb = (x, z) => { let m = 32; for (const [a, b, c, d, w] of grid.get(Math.floor(x / 32) * 8192 + Math.floor(z / 32)) || []) { const dx = c - a, dz = d - b, t = clamp(((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz || 1)); m = Math.min(m, Math.hypot(a + dx * t - x, b + dz * t - z) - w); } return m; };
 const report = [];
-for (const f of fs.readdirSync(path.join(ROOT, 'src/models')).sort()) {
+for (const f of fs.readdirSync(path.join(import.meta.dirname, '../src/models')).sort()) {
   const meta = (await import('../src/models/' + f)).meta; if (meta?.kind !== 'landmark' || !meta.at || !meta.covers?.length || OPEN.test(meta.id)) continue; const [x0, z0] = project(...meta.at), R = meta.covers.map(r => r.map(([a, b]) => [a + x0, b + z0]));
   const rim = []; for (const r of R) r.forEach((p, i) => { const q = r[(i + 1) % r.length], n = Math.max(1, Math.round(Math.hypot(q[0] - p[0], q[1] - p[1]) / 3)); for (let k = 0; k < n; k++) { const x = p[0] + (q[0] - p[0]) * k / n, z = p[1] + (q[1] - p[1]) * k / n; rim.push([heightOf(was, x, z), kerb(x, z)]); } });
   const by = rim.filter(q => q[1] < 14), L = (by.length > 5 ? by : rim).map(q => q[0]).sort((a, b) => a - b), base = KNOWN[meta.id] ?? (DEEP.has(meta.id) || OWN.has(meta.id) ? heightOf(was, x0, z0) : L[L.length >> 1]);

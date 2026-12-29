@@ -9,7 +9,9 @@ import { H, owns, under } from '../land.js'; import { layMist } from '../light/m
 import { G, LIGHT, MOONLIT, NOISE, TINT, WOOD } from './mat.js';
 import { above, reachFrom, riseOf } from '../sticky.js';
 
-export const KIND = { pine: 1, oak: 2, broadleaf: 3, cypress: 4, olive: 5, arbutus: 6 }, GROUND = { litter: 1, scrub: 2, meadow: 3, lawn: 4, bare: 5, rim: 6 }; // rim: grass of the map within 15 m of scrub or bare earth. It is painted and grown over as wild ground, but the trees on it are the city's
+export const KIND = { pine: 1, oak: 2, broadleaf: 3, cypress: 4, olive: 5, arbutus: 6 }, GROUND = { litter: 1, scrub: 2, meadow: 3, lawn: 4, bare: 5, rim: 6, vine: 7, field: 8 }; // rim: grass of the map within 15 m of scrub or bare earth. It is painted and grown over as wild ground, but the trees on it are the city's
+/** Metres from one row of vines to the next. */
+export const ROW = 2.8;
 /** Radius of a crown: a + b * height, at most c. The shader below reads the same table. */
 const CROWN = [[0, 0, 0], [1.6, .17, 4.1], [1.7, .2, 4.2], [1.7, .2, 4.4], [.75, .03, 1.2], [1.6, .14, 2.8], [1.7, .16, 3]];
 /** How far the grass, shrubs and stones of wild.js stand round the rider. */
@@ -30,8 +32,10 @@ export const WOODS_GROUND = /* glsl */`
 #define WOODS_PARS
 uniform highp usampler2D tWoods; uniform highp vec4 uWoods;
 uvec4 woodAt(ivec2 c) { ivec2 s = textureSize(tWoods, 0); return c.x < 0 || c.y < 0 || c.x >= s.x || c.y >= s.y ? uvec4(0u) : texelFetch(tWoods, c, 0); }
-vec4 groundKind(uint g) { return g == 1u ? vec4(1., 0., 0., 0.) : g == 2u ? vec4(.35, .65, 0., 0.) : g == 3u ? vec4(0., 1., 0., 0.) : g == 4u ? vec4(0., 0., 1., 0.) : g == 5u ? vec4(0., 0., 0., 1.) : g == 6u ? vec4(0., .6, 0., .4) : vec4(0.); }
+vec4 groundKind(uint g) { return g == 1u ? vec4(1., 0., 0., 0.) : g == 2u ? vec4(.35, .65, 0., 0.) : g == 3u ? vec4(0., 1., 0., 0.) : g == 4u ? vec4(0., 0., 1., 0.) : g == 5u ? vec4(0., 0., 0., 1.) : g == 6u ? vec4(0., .6, 0., .4) : g == 7u || g == 8u ? vec4(0., 0., 0., 1.) : vec4(0.); }
 vec4 groundOf(highp vec2 p) { highp vec2 q = (p - uWoods.xy) * uWoods.z - .5; ivec2 c = ivec2(floor(q)); vec2 f = q - vec2(c); f = f * f * (3. - 2. * f); return mix(mix(groundKind(woodAt(c).b), groundKind(woodAt(c + ivec2(1, 0)).b), f.x), mix(groundKind(woodAt(c + ivec2(0, 1)).b), groundKind(woodAt(c + 1).b), f.x), f.y); }
+/* x: 1 in a vineyard; y: how much of the ground here is row. The byte of the undergrowth holds the way the rows run (tools/town_rest.py). Where a row is thinner than a dot, it is the middle of row and earth */
+vec2 vineOf(highp vec2 p, float px) { uvec4 v = woodAt(ivec2(floor((p - uWoods.xy) * uWoods.z))); if (v.b == 8u) return vec2(1., -1.); /* an open field */ if (v.b != 7u) return vec2(0.); float a = float(v.a) / 256. * 3.14159265, k = px / ${ROW.toFixed(1)}; highp float d = dot(p, vec2(-sin(a), cos(a))) / ${ROW.toFixed(1)}; float e = abs(fract(d + .5) - .5); return vec2(1., mix(1. - smoothstep(.15 - k * .5, .21 + k * .5, e), .38, smoothstep(.3, .8, k))); }
 #endif
 `;
 /** woodTree(square, place, height, radius, chance): the tree of one square, exactly as treesNear() below reads it. Returns its kind, 0 for none. */

@@ -7,6 +7,7 @@ import { Tuners } from './drive/race/tuners.js';
 import { lightState } from './streets.js';
 import { yieldToRiders, closesOnRider, riderBox } from './together/give-way.js';
 import { People } from './people.js';
+import { bustle } from './people/tourists.js';
 
 const CARS = [0x17191b, 0x9da2a6, 0xd9dbda, 0x2a3f5f, 0x4c5155, 0x6e1519, 0x2d4438, 0x77848d], OLD = [0x7a1f1c, 0xd8cfb4, 0x2f5a46, 0x9fb7c4, 0xc99a2e, 0x27476b], COAT = [0x23262b, 0x2d3a52, 0x5b4a3a, 0x8a7a5e, 0x6e2c2f, 0x39473c, 0x7b8086, 0xb89b6e, 0x4a5f78, 0xc9c2b2, 0x9b3b2d, 0xd2a63c];
 // buses have no share: they come by the timetable (src/transit/buses.js). late: loaded by call(), when it is first needed. share of traffic, length, half width, colours; top: biggest road class it keeps to; slow: metres a second
@@ -172,7 +173,7 @@ export class Traffic {
     }
   }
   update(dt, B, t, on) {
-    const wantV = on ? Math.round(74 * this.density) : 0; const cold = this.v.length < 10; for (let i = 0; i < (cold ? 160 : 3) && this.v.length < wantV; i++) this.spawnCar(B.x, B.z, cold ? 22 : 120, !cold && this.eye); const P = this.people;
+    const wantV = on ? Math.round(74 * this.density * Math.sqrt(bustle(B.x, B.z))) : 0; const cold = this.v.length < 10; for (let i = 0; i < (cold ? 160 : 3) && this.v.length < wantV; i++) this.spawnCar(B.x, B.z, cold ? 22 : 120, !cold && this.eye); const P = this.people;
     P.riders.length = 0;
     for (const r of this.riders) if (r !== this.bike) P.riders.push(r);
     P.density = this.density; P.bf = this.bf; P.bv = this.bv; if (!P.lent) P.update(dt, B, t, on, this.v); this.buses?.before(dt, B, on, cold); this.drive(dt, this.left || (this.buses?.ride?.v ? FAR : B) /* aboard a bus she stands in nobody's way */, t, B); this.buses?.after(dt);

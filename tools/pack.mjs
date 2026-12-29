@@ -1,7 +1,7 @@
 // Reads the game's packed map files from node.
-import fs from 'node:fs'; import path from 'node:path'; import { ROOT } from './serve.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { DATA } from './serve.mjs';
 const TY = { float32: Float32Array, uint32: Uint32Array, int32: Int32Array, uint16: Uint16Array, int16: Int16Array, uint8: Uint8Array };
-export function pack(n) { const b = Buffer.concat(JSON.parse(fs.readFileSync(path.join(ROOT, `public/data/${n}.json`), 'utf8')).map(s => Buffer.from(s, 'base64'))), a = new Uint8Array(b).buffer, hl = new DataView(a).getUint32(4, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(a, 8, hl))); const get = k => { const [t, o, l] = head.sections[k]; return new TY[t](a, 8 + hl + o, l); }, lines = k => { const at = get(k + '.at'), xy = get(k + '.xy'); return { n: at.length - 1, of: i => xy.subarray(at[i] * 2, at[i + 1] * 2) }; }; return { head, get, lines }; }
+export function pack(n) { const b = Buffer.concat(JSON.parse(fs.readFileSync(path.resolve(DATA, n + '.json'), 'utf8')).map(s => Buffer.from(s, 'base64'))), a = new Uint8Array(b).buffer, hl = new DataView(a).getUint32(4, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(a, 8, hl))); const get = k => { const [t, o, l] = head.sections[k]; return new TY[t](a, 8 + hl + o, l); }, lines = k => { const at = get(k + '.at'), xy = get(k + '.xy'); return { n: at.length - 1, of: i => xy.subarray(at[i] * 2, at[i + 1] * 2) }; }; return { head, get, lines }; }
 import { project, unproject } from '../src/city.js'; export { project, unproject };
 export function site(x, z, R) { // footprints and roads within R metres, relative to x,z (x east, z south)
   const B = pack('buildings'), S = pack('streets'), ring = B.lines('ring'), rs = B.get('rings'), h = B.get('h'), mh = B.get('mh'), nm = B.get('name'), names = S.head.names, r1 = v => Math.round(v * 10) / 10, buildings = [], roads = [];

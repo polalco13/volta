@@ -3,9 +3,9 @@
 // Writes <out>/cells/<cx>_<cz>.json (one LDN1 pack with the ground, houses, points and shop names of the cell) and <out>/streets.json (the street graph of the whole city).
 // If the folder also holds layout.json and green.json of the old, whole kind, they are cut as well: cells/<cx>_<cz>.street.json and parked.json. Otherwise tools/bake.mjs makes those.
 import fs from 'node:fs'; import path from 'node:path'; import { parked } from './parked.mjs';
-import { surveyedHeights } from './surveyed-roofs.mjs';
+import { surveyedHeights } from './surveyed-roofs.mjs'; import { DATA } from './serve.mjs';
 globalThis.self ??= globalThis; const { findKerbs } = await import('../src/road/kerb.js'), { shoreOf } = await import('../src/road/sand.js'), { CELL, cellOf, squeeze, packTrees, unpackTrees, packPlants } = await import('../src/pack.js');
-const [IN, OUT = 'public/data'] = process.argv.slice(2); if (!IN) { console.log('which folder?'); process.exit(1); } const t0 = Date.now(), log = (...a) => console.log(((Date.now() - t0) / 1000).toFixed(1) + 's', ...a);
+const [IN, OUT = DATA] = process.argv.slice(2); if (!IN) { console.log('which folder?'); process.exit(1); } const t0 = Date.now(), log = (...a) => console.log(((Date.now() - t0) / 1000).toFixed(1) + 's', ...a);
 const TY = { float32: Float32Array, uint32: Uint32Array, int32: Int32Array, uint16: Uint16Array, int16: Int16Array, uint8: Uint8Array }, nameOf = a => Object.keys(TY).find(k => a instanceof TY[k]);
 function read(name) {
   const f = path.join(IN, name + '.json'), b = Buffer.concat(JSON.parse(fs.readFileSync(f)).map(s => Buffer.from(s, 'base64'))), hl = b.readUInt32LE(4), head = JSON.parse(b.subarray(8, 8 + hl)); if (b.toString('latin1', 0, 4) !== 'LDN1') throw new Error(f + ': not a map pack');
