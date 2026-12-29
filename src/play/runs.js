@@ -1,7 +1,7 @@
 // Two minutes at a famous place, ten goals. Goals stay done; the best score is kept.
-import { SANS } from '../type.js';
+import { SANS } from '../type.js'; import { BCN } from '../city.js'; import { WORD as TOWN } from '../cities/vilafranca-missions.js';
 import * as THREE from 'three'; import { LAND, landUniforms, lies } from '../land.js'; import { isReady } from '../outline.js'; import { RUNS } from './spots.js'; import { model } from '../world.js'; import { single } from '../kit.js'; import { num } from './hud.js'; import { emit } from './bus.js';
-export const TIME = 120; const WORD = 'BICING', MAX = new Set(['wheelie', 'combo', 'tricks', 'score']);
+export const TIME = 120; const WORD = BCN ? 'BICING' : TOWN, MAX = new Set(['wheelie', 'combo', 'tricks', 'score']);
 const plate = (c, bg, fg = '#fff') => { const q = document.createElement('canvas'); q.width = q.height = 128; const g = q.getContext('2d'); g.fillStyle = bg; g.beginPath(); g.arc(64, 64, 62, 0, 7); g.fill(); g.lineWidth = 6; g.strokeStyle = '#fff'; g.beginPath(); g.arc(64, 64, 56, 0, 7); g.stroke(); g.fillStyle = fg; g.font = `700 84px ${SANS}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(c, 64, 70); const t = new THREE.CanvasTexture(q); t.colorSpace = THREE.SRGBColorSpace; return t; };
 export class Runs {
   constructor(o) {
@@ -18,7 +18,7 @@ export class Runs {
   of(id) { return this.store[id] ||= { best: 0, done: [] }; }
   at() { const P = this.bike.pos; return RUNS.find(r => Math.hypot(r.x - P.x, r.z - P.z) < 3.2); }
   async start(id, landed = false) {
-    const r = RUNS.find(q => q.id === id); if (!r) return; this.finish(true); if (!landed) await this.to(r.x, r.z, r.at[2]); RUNS.forEach((q, i) => q === r && this.mark(q, this.marks[i])); this.score.items = []; this.score.special = 0; const mem = this.of(id); this.now = { r, t: TIME, n: {}, got: WORD.split('').map(() => false), from: this.score.total, mem, before: mem.done.length, fresh: [], late: 0 };
+    const r = RUNS.find(q => q.id === id); if (!r) return; this.finish(true); if (!landed) await this.to(r.x, r.z, r.at[2]); if (!landed && !BCN) { const q = this.settle(r.at[0], r.at[1], 4); this.bike.place(q.x, q.z, r.at[2]); } /* a square of the old town: the street she is put on may end at a wall */ RUNS.forEach((q, i) => q === r && this.mark(q, this.marks[i])); this.score.items = []; this.score.special = 0; const mem = this.of(id); this.now = { r, t: TIME, n: {}, got: WORD.split('').map(() => false), from: this.score.total, mem, before: mem.done.length, fresh: [], late: 0 };
     r.letters.forEach(([x, z, h], i) => { const p = h > .5 ? { x, z } : this.settle(x, z, 5), m = this.letters[i]; m.position.set(p.x, this.streets.height(p.x, p.z) + (h > .5 ? h + .9 : 1.1), p.z); m.visible = true; }); this.hud.pop(r.name, 0, { note: '2:00. Go!' }); this.sound.ping(784, .2, .07); this.sound.ping(1175, .4, .07, 'sine', .16); emit('run', { id });
     if (!this.cag) { const c = await model('caganer', 0, false); if (c && c !== 'later') { this.cag = single(c); this.cag.visible = false; this.scene.add(this.cag); } } if (this.cag && this.now?.r === r) { const p = this.settle(...r.caganer, 7); this.cag.position.set(p.x, this.streets.height(p.x, p.z), p.z); this.cag.scale.setScalar(2.6); this.cag.rotation.y = 1; this.cag.visible = !mem.done.includes(4); this.now.cag = p; }
   }

@@ -3,6 +3,7 @@ import { HOUSES } from '../modernista.js';
 import { BCN } from '../city.js';
 import { district } from '../district.js';
 import { SIGHTS, STARTS } from '../places.js';
+import { MARKET } from '../cities/vilafranca-missions.js';
 
 const BUSIEST = new Set([
   'Sagrada Família', 'Park Güell', 'Arc de Triomf', 'Barcelona Cathedral', 'Santa Maria del Mar',
@@ -17,7 +18,8 @@ const sights = [...SIGHTS, ...HOUSES, ...walks].map(([name, lat, lon, radius]) =
 });
 
 /** How busy the streets are here, beside Barcelona: a town of forty thousand has fewer people about, and its fields hardly any. ESTIMATED. */
-export const bustle = (x, z) => BCN ? 1 : { gracia: .8, santandreu: .6, noubarris: .42, zonafranca: .2, collserola: .07 }[district(x, z)];
+const [MX, MZ] = [0, 1].map(i => (MARKET.from[i] + MARKET.to[i]) / 2);
+export const bustle = (x, z) => BCN ? 1 : Math.hypot(x - MX, z - MZ) < 90 ? 1.35 /* the market */ : { gracia: .8, santandreu: .6, noubarris: .42, zonafranca: .2, collserola: .07 }[district(x, z)];
 
 export function crowdAt(x, z) {
   let extra = 0;

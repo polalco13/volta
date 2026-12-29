@@ -1,5 +1,6 @@
 import { project } from '../data.js';
 import { BCN } from '../city.js';
+import { MISSIONS as TOWN, STRAIGHT } from '../cities/vilafranca-missions.js';
 import { ELSEWHERE } from '../cities/vilafranca-places.js';
 import { contacts, dispatches } from '../pigeon/dispatches.js';
 import { STARTS } from '../places.js';
@@ -8,9 +9,11 @@ import { RUNS } from './spots.js';
 import { onRambla } from './thieves.js';
 import './missions.css';
 
-const MACBA = BCN ? RUNS.find(r => r.id === 'macba').at : [1e6, 1e6];
+const MACBA = BCN ? RUNS.find(r => r.id === 'macba').at : RUNS.find(r => r.id === 'jaume').at;
 const ESPANYA = BCN ? project(...STARTS.find(([name]) => name === 'Plaça d’Espanya').slice(1, 3)) : [1e6, 1e6];
 const near = (p, [x, z], radius) => Math.hypot(p.x - x, p.z - z) < radius;
+/** Within so many metres of the line from a to b? */
+const along = (p, [[ax, az], [bx, bz]], radius) => { const dx = bx - ax, dz = bz - az, u = Math.max(0, Math.min(1, ((p.x - ax) * dx + (p.z - az) * dz) / (dx * dx + dz * dz))); return Math.hypot(ax + dx * u - p.x, az + dz * u - p.z) < radius; };
 
 const TITLES = { ride: 'Bike missions', foot: 'Walking missions', pigeon: 'Pigeon missions', drive: 'Car missions' };
 const MISSIONS = {
@@ -48,6 +51,9 @@ const MISSIONS = {
   ],
 };
 
+/** The list of a city: another one has its own in place of those that need Barcelona. */
+const LISTS = BCN ? MISSIONS : Object.fromEntries(Object.entries(MISSIONS).map(([mode, rows]) => [mode, [...rows.filter(([id]) => !ELSEWHERE.has(id)), ...(TOWN[mode] || [])]]));
+
 export class Missions {
   constructor(play) {
     this.play = play;
@@ -66,6 +72,11 @@ export class Missions {
       if (!button) return;
       if (button.dataset.track) return play.walk.pigeon.courier.start();
       if (button.dataset.locate) return play.walk.pigeon.courier.post.beacon.locate();
+      if (button.dataset.way) {
+        const { name, at } = LISTS[this.mode].find(([id]) => id === button.dataset.way)[3], [x, z] = project(...at);
+        play.walk.gps()?.set({ x, z, name });
+        return play.ui.toast(name, 'Follow the line on the map.', '', 2600);
+      }
       const open = button.getAttribute('aria-expanded') === 'true';
       for (const b of list.querySelectorAll('li > button')) b.setAttribute('aria-expanded', String(b === button && !open));
       if (!open) button.parentElement.scrollIntoView({ block: 'nearest' });
@@ -73,7 +84,7 @@ export class Missions {
     this.panel.addEventListener('click', e => { if (e.detail) play.walk.canvas.focus(); });
     on('combo', ({ ids }) => {
       if (ids.includes('hop') || ids.includes('high')) this.complete('ride', 'hop');
-      if (near(play.bike.pos, MACBA, 42)) this.complete('ride', 'macba');
+      if (near(play.bike.pos, MACBA, 42)) this.complete('ride', BCN ? 'macba' : 'square');
     });
     on('wheeling', ({ dist }) => { if (dist >= 10) this.complete('ride', 'wheelie'); });
     on('snatch', e => { if (e.value != null) this.complete('ride', 'phone'); });
@@ -115,17 +126,18 @@ export class Missions {
       if (c.speed * 3.6 >= 100) this.complete(mode, 'speed');
       if (c.held && Math.abs(c.slide) > 2 && Math.abs(c.spin) > .3) this.complete(mode, 'slide');
       if (drive.boost.on && near(c, ESPANYA, 100)) this.complete(mode, 'boost');
+      if (!BCN && drive.boost.on && along(c, STRAIGHT, 14)) this.complete(mode, 'straight');
     }
   }
   show(mode) {
-    const rows = BCN ? MISSIONS[mode] : MISSIONS[mode]?.filter(([id]) => !ELSEWHERE.has(id));
+    const rows = LISTS[mode];
     this.play.hud.show(this.panel, !!rows);
     if (!rows || this.mode === mode && !this.changed) return;
     const [heading, list] = this.panel.children;
     if (mode !== this.mode) {
       this.mode = mode;
       heading.firstChild.textContent = TITLES[mode];
-      list.innerHTML = rows.map(([, title, hint]) => `<li><button aria-expanded="false">${title}</button><p>${hint}</p></li>`).join('');
+      list.innerHTML = rows.map(([id, title, hint, place]) => `<li><button aria-expanded="false">${title}</button><p>${hint}${place ? `<span><button data-way="${id}">Show me the way</button></span>` : ''}</p></li>`).join('');
       list.scrollTop = 0;
     }
     if (mode === 'pigeon') {
