@@ -37,20 +37,48 @@ export const JOBS = [ // item: a model from the workshop, carried in the front b
   { id: 'vermut', item: 'vermouth_tray', scale: .72, name: 'The hour of the vermouth', a: ['Mercat de Sant Salvador', 41.34200, 1.69300], b: ['Plaça de Jaume I', 41.34705, 1.69640], go: 'It is ten to one. Vermouth is at one. In a town of wine they are strict about it.', end: 'One olive each. Nobody mentioned the siphon.' },
   { id: 'santjordi', item: 'rose_and_book', scale: .8, name: 'A book and a rose', a: ['L’Espirall', 41.35348, 1.70287], b: ['Rambla de Sant Francesc', 41.34520, 1.69850], go: 'It is Sant Jordi, every rose costs double, and somebody has forgotten somebody.', end: 'Rose delivered. The book turned out to be about cycling.' },
   { id: 'coca', item: 'coca_sant_joan', scale: .75, name: 'Midsummer cake', a: ['Plaça de Jaume I', 41.34705, 1.69640], b: ['Miravinya Sant Pau', 41.35890, 1.68250], go: 'It is the night of Sant Joan, the fire is on the hill, and the cake is not.', end: 'Uphill, and with candied fruit. Eaten in four minutes.' },
+  { id: 'gall', item: 'gall_penedes', scale: .74, name: 'He does not like cobbles', a: ['Below Sant Pau', 41.35669, 1.68617], b: ['Rambla de Sant Francesc', 41.34520, 1.69850], go: 'The poultry fair opens in a few minutes and its best cock is still among the vines. He bites.', end: 'First prize. He looked at you as if he had done the pedalling.' },
+  { id: 'colom', item: 'colom_aliga', scale: .8, name: 'The eagle has dropped something', a: ['Casa de la Festa Major', 41.34805, 1.69679], b: ['Mercat de Sant Salvador', 41.34200, 1.69300], go: 'The eagle has to dance in five minutes, and there is nothing in its beak.', end: 'Back in the beak. Do not tell the dove it is stuffed.' },
+  { id: 'catanies', item: 'catanies_box', scale: .85, name: 'Thirty-four of them', a: ['Plaça de la Vila', 41.34624, 1.69836], b: ['L’Espirall', 41.35348, 1.70287], go: 'A box of catànies for a grandmother. She will count them, and one is already gone.', end: 'She counted. She looked at your fingers. She said nothing, which was worse.' },
+  { id: 'gralla', item: 'gralla_case', scale: .68, name: 'Nobody goes up without it', a: ['La Girada', 41.33759, 1.70163], b: ['Plaça de la Vila', 41.34624, 1.69836], go: 'The tower climbs by ear: the gralla tells the people underneath how high it is. The player has left it at home.', end: 'Three notes, and four hundred people held their breath.' },
+  { id: 'porro', item: 'porro_tray', scale: .72, name: 'No glasses', a: ['Rambla de Nostra Senyora', 41.34555, 1.70065], b: ['Mastinell', 41.35300, 1.68400], go: 'Somebody up at the cellar says they can drink from a porró. Everybody wants to see that.', end: 'They could not. A white shirt, too.' },
+  { id: 'diables', item: 'carretilles_box', scale: .74, name: 'Powder for the devils', a: ['La Girada', 41.33759, 1.70163], b: ['Plaça de Jaume I', 41.34705, 1.69640], go: 'Thirty devils are waiting before the basilica with nothing to light. Keep away from anybody who smokes.', end: 'Lit. You may want to stand a little further back. Further.' },
+  { id: 'xato', item: 'xato_morter', scale: .74, name: 'Three Maria biscuits', a: ['Teatre Cal Bolet', 41.34440, 1.69992], b: ['L’Espirall', 41.35348, 1.70287], go: 'Five towns quarrel over the sauce for a xató. This one is Vilafranca’s, and the secret is in the biscuit.', end: 'Not a word about the biscuits. The gentleman from Sitges asked twice.' },
+  { id: 'raim', item: 'grape_basket', scale: .72, name: 'The first grapes', a: ['Below Sant Pau', 41.35669, 1.68617], b: ['Basílica de Santa Maria', 41.34705, 1.69640], go: 'The first grapes go to church before they go to the cellar. Wasps are included.', end: 'Blessed, all but the handful you had at the lights.' },
+  { id: 'caganer', item: 'caganer', scale: .9, name: 'Somebody is missing from the crib', a: ['Railway station', 41.34481, 1.70285], b: ['Plaça de Jaume I', 41.34705, 1.69640], go: 'The nativity scene is complete but for the shepherd who squats behind a bush. He came by train.', end: 'Put back behind the bush, trousers down. The year may begin.' },
 ];
 export const PLACES = [ // id of the picture in data/spawn/, name, what one sees there, lat, lon, heading
   ['vf_jaume', 'Plaça de Jaume I', 'The basilica and the tower of stone people', 41.34705, 1.69640, 88], ['vf_vila', 'Plaça de la Vila', 'Where the human towers go up', 41.34624, 1.69836, 314], ['vf_rambla', 'Rambla de Nostra Senyora', 'Plane trees where the wall used to be', 41.34555, 1.70065, 233],
   ['vf_vinyes', 'Among the vines', 'Rows of xarel·lo down to the first houses', 41.35669, 1.68617, 134], ['vf_santpau', 'Miravinya Sant Pau', 'The whole Penedès at your feet', 41.35890, 1.68250, 150], ['vf_estacio', 'Railway station', 'Off the train and into the old town', 41.34481, 1.70285, 110],
 ];
 export const ROOMS = {};
-export const RACES = [
+export const RACES = [ // night: the clock goes to night for this race and back afterwards
   { id: 'vf_ronda', name: 'Round the town', text: 'Down the Avinguda de Tarragona, round la Girada and home past the station.', rivals: 5, at: [[41.3472, 1.7030], [41.3416, 1.6945], [41.3370, 1.7000], [41.3425, 1.7045]] },
-  { id: 'vf_vinyes', name: 'The vineyard run', text: 'Out of l’Espirall and in among the vines.', rivals: 4, at: [[41.3535, 1.7030], [41.3573, 1.7006], [41.3533, 1.6850]] },
+  { id: 'vf_vinyes', name: 'The vineyard run', text: 'Out of l’Espirall and in among the vines.', rivals: 4, at: [[41.3535, 1.7030], [41.3573, 1.7006], [41.35085, 1.69897], [41.34984, 1.68840], [41.3533, 1.6850]] },
+  { id: 'vf_santpau', name: 'Up to Sant Pau', text: 'A hundred metres of climb, rows of vines on both sides, and the whole Penedès at the finish.', rivals: 5, at: [[41.35138, 1.70126], [41.34954, 1.69314], [41.35082, 1.68625], [41.35560, 1.68036], [41.3590, 1.6825]] },
+  { id: 'vf_estacio', name: 'The train will not wait', text: 'From the station down the Avinguda de Barcelona and home along the Avinguda de la Pelegrina.', rivals: 4, at: [[41.34479, 1.70291], [41.34693, 1.70638], [41.34795, 1.71074], [41.35245, 1.70847], [41.35407, 1.70637]] },
+  { id: 'vf_poligon', name: 'The trading estate', text: 'Wide roads, square corners, and streets called Wine, Cava and Macabeu.', rivals: 6, at: [[41.33043, 1.68051], [41.33381, 1.6749], [41.33255, 1.67012]] },
+  { id: 'vf_nit', name: 'Night of Sant Fèlix', text: 'After the fireworks: la Girada and the ring road, by headlight.', rivals: 6, night: true, at: [[41.337, 1.7], [41.33594, 1.70478], [41.33855, 1.70698], [41.34733, 1.70815]] },
 ];
-export const TRAPS = [];
+export const TRAPS = [ // all INVENTED
+  { id: 'vf_barcelona', kind: 'barrels', name: 'Barrels on the Avinguda de Barcelona', at: [41.34762, 1.7094], side: 1 },
+  { id: 'vf_mar', kind: 'barrels', name: 'Barrels on the Ronda de Mar', at: [41.33594, 1.70478], side: 1 },
+  { id: 'vf_moja', kind: 'barrels', name: 'Barrels on the road to Moja', at: [41.33756, 1.69639], side: -1 },
+  { id: 'vf_igualada', kind: 'scaffold', name: 'Scaffold on Carrer d’Igualada', at: [41.35187, 1.70586], side: 1 },
+  { id: 'vf_europa', kind: 'pipes', name: 'Sewer pipes on the Avinguda d’Europa', at: [41.33783, 1.69901], side: 1 },
+  { id: 'vf_ors', kind: 'scaffold', name: 'Scaffold on Carrer d’Eugeni d’Ors', at: [41.34486, 1.69307], side: -1 },
+  { id: 'vf_vilanova', kind: 'barrels', name: 'Barrels on the Avinguda de Vilanova', at: [41.34186, 1.70211], side: 1 },
+];
 export const HIDEOUTS = [
   { id: 'vf_escudellers', name: 'Carrer dels Escudellers', at: [41.34735, 1.69721] }, { id: 'vf_nou', name: 'Behind Sant Francesc', at: [41.34457, 1.69664] }, { id: 'vf_poblenou', name: 'Poble Nou', at: [41.34125, 1.69774] }, { id: 'vf_espirall', name: 'L’Espirall', at: [41.35400, 1.70400] },
+  { id: 'vf_gall', name: 'Carrer de Pati del Gall', at: [41.34927, 1.70242] }, { id: 'vf_sol', name: 'Carrer del Sol', at: [41.34594, 1.70351] }, { id: 'vf_mig', name: 'Passatge del Mig', at: [41.33749, 1.69399] }, { id: 'vf_ferran', name: 'Carrer de Ferran', at: [41.34824, 1.69414] },
 ];
+/** What the police say differently here (src/drive/chase/radio.js), and where the roads lead: towards the east, south, west and north. */
+export const RADIO = {
+  heat: ['This is getting serious. Heat level {n}.', 'Level {n}. Wake up the others. Both of them.', 'Level {n}. Tell the mayor the balcony has to wait.'],
+  down: ['We are out. The car is finished. We are fine.', 'Unit down. We will take the R4.', 'Our car is wrecked. The siren still works.'],
+};
+export const ROADS = ['towards Barcelona', 'towards the sea', 'towards Tarragona', 'towards the vines'];
 /** Missions of src/play/missions.js that need something only Barcelona has. */
 export const ELSEWHERE = new Set(['thief', 'macba', 'transit', 'interview', 'basilica', 'row', 'zoo', 'boost']);
 /** Where pigeons gather: lat, lon, how many. */

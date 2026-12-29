@@ -1,6 +1,6 @@
 # Plan: Vilafranca, tan jugable como Barcelona y con más detalle
 
-Estado: en marcha desde el 29/12/2026. Hecho: fase 0 y calle piloto de la fase 1 (Carrer de la Cort, 35 casas) y las 8 misiones nuevas de la fase 3 (con el R4, la basílica con su cripta y una cava por dentro, que adelantan parte de las fases 4 y 5). Cada fase acaba en algo que se puede probar con `npm run dev:vilafranca`.
+Estado: en marcha desde el 29/12/2026. Hecho: fase 0 y calle piloto de la fase 1 (Carrer de la Cort, 35 casas) y la fase 3 entera: las 8 misiones nuevas (con el R4, la basílica con su cripta y una cava por dentro, que adelantan parte de las fases 4 y 5), trucos, carreras, persecuciones, encargos y retos. Cada fase acaba en algo que se puede probar con `npm run dev:vilafranca`.
 
 ## La idea
 
@@ -12,15 +12,15 @@ Barcelona gana en cantidad. Vilafranca puede ganar en **verdad por metro cuadrad
 |---|---:|---:|---:|
 | Misiones fijas (bici, a pie, paloma, coche) | 24 | 24 | 28 |
 | Historias secretas de la paloma | 5 | 5 | 12 |
-| Encargos en bici | 12 | 6 | 15 |
-| Retos en bici | 19 | 7 | 18 |
-| Retos de la paloma | 13 | 8 | 13 |
+| Encargos en bici | 12 | 15 | 15 |
+| Retos en bici | 19 | 18 | 18 |
+| Retos de la paloma | 13 | 13 | 13 |
 | Lugares con ficha | 46 | 18 | 50 |
 | Casas con placa | 16 | 3 | 34 |
 | Modelos de monumentos | 152 | 8 | 25 |
-| Fachadas copiadas de la casa real | unas 2.900 | 0 | 611, después 1.399 |
-| Rampas y bordillos para trucos / saltos / pruebas | 34 / 14 / 11 | 0 / 0 / 0 | 18 / 8 / 6 |
-| Carreras / controles / escondites de coche | 12 / 11 / 11 | 2 / 0 / 4 | 6 / 5 / 8 |
+| Fachadas copiadas de la casa real | unas 2.900 | 35 | 611, después 1.399 |
+| Rampas y bordillos para trucos / saltos / pruebas | 34 / 14 / 11 | 18 / 8 / 6 | 18 / 8 / 6 |
+| Carreras / controles / escondites de coche | 12 / 11 / 11 | 6 / 7 / 8 | 6 / 5 / 8 |
 | Edificios famosos donde se entra | 1 | 1 (y una cava y la estación) | 3 |
 | Tren y autobús en marcha | sí | no | sí |
 
@@ -64,7 +64,7 @@ Sustituir las 8 misiones que solo tenían sentido en Barcelona:
 
 Además: zonas de trucos, 6 carreras (ronda, viñas, polígono, Sant Pau, estación, nocturna), persecuciones con controles, 15 encargos y los retos que faltan.
 
-**Hecho el 29/12/2026:** las 8 misiones de la tabla. **Falta:** lo del apartado «Además».
+**Hecho el 29/12/2026:** las 8 misiones de la tabla y todo lo del apartado «Además».
 
 **Se prueba:** la lista de misiones llena en los cuatro modos.
 

@@ -1,4 +1,4 @@
-import { hash } from '../../data.js';
+import { hash } from '../../data.js'; import { BCN } from '../../city.js'; import { RADIO, ROADS } from '../../cities/vilafranca-places.js';
 
 /** What the police say to one another. {car}, {street}, {way} and {n} are filled in. */
 const LINES = {
@@ -11,6 +11,7 @@ const LINES = {
   spikes: ['Spike strip on {street}. Mind your own tyres.'], through: ['They went through the roadblock. Through it!', 'The roadblock is now two roadblocks.'], burst: ['All four tyres. They are driving on the rims.'],
   down: ['We are out. The car is finished. We are fine.', 'Unit down. We will take the metro.', 'Our car is wrecked. The siren still works.'],
   trap: ['The whole thing came down on us!', 'We are under it. Send somebody. Send a broom.'],
+  barrels: ['Barrels. Many barrels. They are full.', 'We are standing in red wine. It is a good year, too.'],
   pastry: ['It is an ensaïmada. A big one. It is coming towards us.', 'We have been hit by a pastry. I will not write that in the report.'],
   lost: ['Where did they go? {street}, anybody?', 'I have lost them near {street}.', 'No sign of the {car}. Search the side streets.'],
   again: ['There! {street}!', 'Found them. {street}, {way}.'],
@@ -18,8 +19,9 @@ const LINES = {
   gone: ['That was that. Back to the bicycles.', 'Let them go. The shift ends at ten.'], busted: ['We have them. {street}. Bring the long form.', 'Out of the car. Slowly. Mind the bike lane.'],
   bird: ['They ... I do not know how to say this. There is only a pigeon.'], back: ['More cars are on their way.', 'Backup is coming. They only have to find a parking space first.'],
 };
+if (!BCN) Object.assign(LINES, RADIO);
 /** In Barcelona nobody says north: it is the sea, the mountain, or one of the two rivers. */
-const way = yaw => { const a = ((yaw * 180 / Math.PI) % 360 + 360) % 360; return a > 90 && a <= 180 ? 'towards the sea' : a > 180 && a <= 270 ? 'towards the Llobregat' : a > 270 ? 'towards the mountain' : 'towards the Besòs'; };
+const way = yaw => { const a = ((yaw * 180 / Math.PI) % 360 + 360) % 360; if (!BCN) return ROADS[Math.floor(((a + 45) % 360) / 90 + 3) % 4]; return a > 90 && a <= 180 ? 'towards the sea' : a > 180 && a <= 270 ? 'towards the Llobregat' : a > 270 ? 'towards the mountain' : 'towards the Besòs'; };
 /** An everyday word for a paint, given as 0xrrggbb. */
 export function colour(hex) { const r = hex >> 16 & 255, g = hex >> 8 & 255, b = hex & 255, hi = Math.max(r, g, b), lo = Math.min(r, g, b); if (hi - lo < 26) return hi > 205 ? 'white' : hi > 120 ? 'silver' : hi > 60 ? 'grey' : 'black'; if (hi === r) return g > 150 ? 'yellow' : g > 90 && b < 90 ? 'orange' : 'red'; return hi === g ? 'green' : 'blue'; }
 

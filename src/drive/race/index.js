@@ -35,7 +35,7 @@ export class Races {
     const race = RACES.find(r => r.id === id), D = this.drive; if (!race || this.on) return; if (D.taxi.on) return D.ui.toast('Taxi mode', 'Press X to go off duty first.', '', 2200); if (D.chase?.on) return D.ui.toast('Not now', 'First lose the police.', '', 2200); this.close(); this.dare.drop(); this.meet.clear(); this.state = 'coming'; this.race = race;
     try {
       const G = D.gps(); await G.tiles.ready; const route = await layRoute(race, (...a) => G.tiles.ask(...a)); if (!await D.seated()) { this.state = null; return; }
-      this.way = route.way; this.way.seconds = this.way.len / 27; this.gates = route.gates; const q = route.way.pts, yaw = Math.atan2(q[4] - q[0], q[1] - q[5]); D.stand(q[0], q[1], yaw); await this.arrive(q[0], q[1]); D.traffic.clear(); this.line = racingLine(route.way, D.streets);
+      this.way = route.way; this.way.seconds = this.way.len / 27; this.gates = route.gates; const q = route.way.pts, yaw = Math.atan2(q[4] - q[0], q[1] - q[5]); D.stand(q[0], q[1], yaw); if (race.night) this.dark(); await this.arrive(q[0], q[1]); D.traffic.clear(); this.line = racingLine(route.way, D.streets);
       const spots = grid(this.line, race.rivals + 1, o => D.obstacles.free(o), D.body), mine = Math.min(spots.length - 1, Math.ceil(spots.length * .6)); if (!spots.length) throw new Error('no room for the grid of ' + id);
       const me = spots.splice(mine, 1)[0], crew = this.crew(race, spots.length); this.turn = (this.turn || 0) + 1; this.rivals = spots.map((s, i) => { const r = new Rival(crew[i], i, { traffic: D.traffic, streets: D.streets, obstacles: D.obstacles, line: this.line }); r.place(s); r.pilot.skill *= 1 - hash(this.turn * 5 + i, 23) * DAY; return r; }); /* a good day or a bad one */
       D.traffic.racers = this.rivals.map(r => r.item); D.stand(me.x, me.z, me.yaw); D.glide(1.2); this.start = me; this.t = -RED; this.gate = 0; this.time = 0; this.done = []; this.talk = 0; this.near = this.count(D.body, { gate: 0 }); for (const r of this.rivals) r.gate = 0;
@@ -101,11 +101,13 @@ export class Races {
   giveUp() { if (!this.on) return; const race = this.race; this.stop(); this.drive.ui.toast('Race given up', race.name, '', 1800); emit('race', { id: race.id, state: 'off' }); }
   /** The light, the sound and the bodywork of a race: a scrape does not end it. */
   fast(on) { const D = this.drive; this.fastened = on; D.boost.light(on ? 'race' : null); D.motor.choose(on ? 'race' : 'sport'); D.body.frail = on ? .15 : 1; if (on) { D.boost.gas = D.boost.focus = 1; for (const r of this.rivals) r.body.frail = .1; } }
+  /** Night for as long as the race lasts; `dark(false)` gives back the hour that was chosen before. */
+  dark(on = true) { const D = this.drive; if (on && D.clock() !== 'night') { this.hour0 = D.clock() || 'now'; D.clock('night'); } else if (!on && this.hour0) { const h = this.hour0; this.hour0 = null; if (D.clock() === 'night') D.clock(h); } }
   /** The street belongs to everybody again. */
   after() { const D = this.drive; if (this.fastened) this.fast(false); D.held = false; D.view.overlook(false); D.hush(false); this.marks?.next(null); this.guide?.stop(); D.gps()?.clear(); }
   /** Back to driving about; the rivals go home as soon as nobody looks, or at once if a new race begins. */
   close() { this.board.result(null); if (this.state === 'done') this.stop(); }
-  stop() { this.state = null; this.mine = undefined; this.rivals = []; this.drive.traffic.racers = []; this.board.racing(false); this.board.start(null); this.after(); }
+  stop() { this.dark(false); this.state = null; this.mine = undefined; this.rivals = []; this.drive.traffic.racers = []; this.board.racing(false); this.board.start(null); this.after(); }
 
   offer() { const D = this.drive, r = this.state === null ? this.here() : null; if (r?.id === this.offered) return; this.offered = r?.id; if (r) D.ui.hint(`<kbd class="tap">Enter</kbd> ${r.name}: ${r.rivals} rivals, €${PRIZES[0]} for the first`); else if (/rivals, €/.test(D.ui.h0 || '')) D.ui.hint(''); }
   /** The place on the line nearest to a car, between the gate it has passed and the next one. */

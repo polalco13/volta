@@ -23,13 +23,17 @@ const KINDS = {
     feet: [3.2, .6], parts: () => { const L = []; for (const [n, y] of [[4, .48], [3, 1.31], [2, 2.14], [1, 2.97]]) for (let i = 0; i < n; i++) L.push({ shape: 'pipe', at: [0, y, -2.4 + (4 - n) * .48 + i * .96], turn: [0, 0, 0], scale: [1, 1, 1] }); for (const x of [-2.2, 2.2]) for (const z of [-3, .95]) L.push({ shape: 'post', at: [x, 1.1, z], turn: [0, 0, 0], scale: [1, 1, 1] }); return L; },
     fall: (p, i) => p.shape === 'post' ? { v: [mid(i, 1) * 2, 3, 5], spin: [7, 0, mid(i, 2) * 4], wait: 0 } : { v: [mid(i, 1) * .6, .4, 3.4 + i * .62], spin: [6, mid(i, 3) * .55, 0], wait: .06 + (10 - i) * .05, rolls: .47 },
   },
+  barrels: { // wine barrels of 500 litres, three stacks of six
+    feet: [2.7, .6], parts: () => { const L = []; for (const c of [-1.55, 0, 1.55]) for (const [n, y] of [[3, .5], [2, 1.36], [1, 2.22]]) for (let i = 0; i < n; i++) L.push({ shape: 'barrel', at: [c, y, -2 + (3 - n) * .5 + i], turn: [(i * 1.7 + c + y) % 3, 0, 0], scale: [1, 1, 1] }); for (const x of [-2.1, 2.1]) for (const z of [-2.62, .62]) L.push({ shape: 'post', at: [x, 1.1, z], turn: [0, 0, 0], scale: [1, 1, 1] }); return L; },
+    fall: (p, i) => p.shape === 'post' ? { v: [mid(i, 1) * 2, 3, 5], spin: [7, 0, mid(i, 2) * 4], wait: 0 } : { v: [mid(i, 1) * 1.3, .6 + rnd(i, 5), 3 + rnd(i, 2) * 4.2], spin: [6, mid(i, 3) * .9, 0], wait: .05 + rnd(i, 4) * .45, rolls: .5 },
+  },
   ensaimada: {
     feet: [2.6, .6], parts: () => [{ shape: 'pastry', at: [0, 6.6, -.7], turn: [0, Math.PI / 2, 0], scale: [1, 1, 1] }, { shape: 'mast', at: [0, 2.1, -2.2], turn: [0, 0, 0], scale: [1, 1, 1] }, { shape: 'mast', at: [0, 2.1, .7], turn: [0, 0, 0], scale: [1, 1, 1] }, { shape: 'board', at: [0, 3.4, -.72], turn: [0, Math.PI / 2, 0], scale: [1, 1, 1] }],
     fall: (p, i) => p.shape === 'pastry' ? { v: [0, -3.5, 5.5], spin: [0, 0, 0], wait: .02, wheel: 2.5 } : { v: [mid(i, 1), .5, 3 + rnd(i, 2) * 2], spin: [2.4, mid(i, 3), mid(i, 4)], wait: .05 * i },
   },
 };
 /** Half sizes of a piece that lies in the way of cars: [along x, up, along z]. */
-const SOLID = { plank: [1.15, .05, .6], pipe: [2.7, .47, .47], pastry: [2.4, 2.4, .5], net: null, bag: [.3, .3, .3], pole: null, rail: null, brace: null, post: null, mast: [.1, 2.1, .1], board: [1.8, .5, .06] };
+const SOLID = { plank: [1.15, .05, .6], pipe: [2.7, .47, .47], barrel: [.6, .5, .5], pastry: [2.4, 2.4, .5], net: null, bag: [.3, .3, .3], pole: null, rail: null, brace: null, post: null, mast: [.1, 2.1, .1], board: [1.8, .5, .06] };
 
 /** The traps of the city: built when the player comes near, sprung once, swept up later. */
 export class Traps {
@@ -54,7 +58,7 @@ export class Traps {
   make() {
     const M = (name, o) => { const m = new THREE.MeshStandardMaterial(o); m.name = name; return m; }, steel = M('trap steel', { color: 0xb9bcbf, roughness: .42, metalness: .75 }), wood = M('trap wood', { color: 0xa07a4c, roughness: .85 }), net = M('trap net', { color: 0x2f7d4a, roughness: .95, transparent: true, opacity: .62, side: THREE.DoubleSide }), sack = M('trap sack', { color: 0xcfc6b2, roughness: .95 }), concrete = M('trap pipe', { color: 0xa9a59c, roughness: .9 }), dough = M('trap pastry', { vertexColors: true, roughness: .74 }), sign = this.sign(), pipe = new THREE.CylinderGeometry(.47, .47, 5.4, 22, 1, true).rotateZ(Math.PI / 2), inner = new THREE.CylinderGeometry(.38, .38, 5.4, 22, 1, true).rotateZ(Math.PI / 2).scale(1, -1, 1);
     const cap = new THREE.RingGeometry(.38, .47, 22), join = L => { const P = [], N = [], I = []; for (const g of L) { const o = P.length / 3; P.push(...g.attributes.position.array); N.push(...g.attributes.normal.array); I.push(...[...g.index.array].map(i => i + o)); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setIndex(I); return g; };
-    this.shapes = { pole: [new THREE.CylinderGeometry(.03, .03, 2, 8), steel], rail: [new THREE.CylinderGeometry(.022, .022, 2.4, 6).rotateZ(Math.PI / 2), steel], brace: [new THREE.CylinderGeometry(.018, .018, 2.9, 6), steel], plank: [new THREE.BoxGeometry(2.36, .06, 1.15), wood], net: [new THREE.PlaneGeometry(2.4, 1.95, 4, 4), net], bag: [new THREE.SphereGeometry(.34, 10, 7).scale(1.2, .7, .9), sack], pipe: [join([pipe, inner, cap.clone().rotateY(Math.PI / 2).translate(2.7, 0, 0), cap.clone().rotateY(-Math.PI / 2).translate(-2.7, 0, 0)]), concrete], post: [boxes([[.12, 2.2, .12, 0, 0, 0, 0xffffff]]), steel], pastry: [pastry(), dough], mast: [new THREE.CylinderGeometry(.09, .11, 4.2, 12), steel], board: [new THREE.BoxGeometry(3.7, 1.05, .1), sign] };
+    this.shapes = { pole: [new THREE.CylinderGeometry(.03, .03, 2, 8), steel], rail: [new THREE.CylinderGeometry(.022, .022, 2.4, 6).rotateZ(Math.PI / 2), steel], brace: [new THREE.CylinderGeometry(.018, .018, 2.9, 6), steel], plank: [new THREE.BoxGeometry(2.36, .06, 1.15), wood], net: [new THREE.PlaneGeometry(2.4, 1.95, 4, 4), net], bag: [new THREE.SphereGeometry(.34, 10, 7).scale(1.2, .7, .9), sack], pipe: [join([pipe, inner, cap.clone().rotateY(Math.PI / 2).translate(2.7, 0, 0), cap.clone().rotateY(-Math.PI / 2).translate(-2.7, 0, 0)]), concrete], barrel: [barrel(), M('trap barrel', { vertexColors: true, roughness: .72 })], post: [boxes([[.12, 2.2, .12, 0, 0, 0, 0xffffff]]), steel], pastry: [pastry(), dough], mast: [new THREE.CylinderGeometry(.09, .11, 4.2, 12), steel], board: [new THREE.BoxGeometry(3.7, 1.05, .1), sign] };
   }
   sign() { const c = document.createElement('canvas'); c.width = 1024; c.height = 288; const g = c.getContext('2d'); g.fillStyle = '#7a1f1c'; g.fillRect(0, 0, 1024, 288); g.strokeStyle = '#f3dca2'; g.lineWidth = 10; g.strokeRect(16, 16, 992, 256); g.fillStyle = '#f8e9c4'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 132px Georgia, serif'; g.fillText('Forn l’Espiral', 512, 118); g.font = 'italic 52px Georgia, serif'; g.fillText('les ensaïmades més grans de Barcelona', 512, 222); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const m = new THREE.MeshStandardMaterial({ map: t, roughness: .5 }); m.name = 'trap sign'; return m; }
   build(p) {
@@ -99,6 +103,15 @@ export class Traps {
   /** What lies there now is in the way, for everybody. */
   lay(p, t) { for (const q of t.parts) { const s = SOLID[q.shape]; if (!s || q.shape === 'plank' && q.i % 4 || q.shape === 'bag') continue; const A = new THREE.Vector3(1, 0, 0).applyQuaternion(q.q), l = Math.hypot(A.x, A.z) || 1, ax = A.x / l, az = A.z / l, [x, z] = this.world(p, q.p.x, q.p.z); if (q.p.z < .8 && !q.wheel) continue; t.heaps.push({ x, z, fx: p.nx * az + p.nz * ax, fz: p.nz * az - p.nx * ax, hl: q.wheel ? 2.3 : s[0], hw: q.wheel ? 2.1 : s[2] * .8, mass: HEAVY }); } this.obstacles.heap.push(...t.heaps); }
   clear() { for (const [p, t] of [...this.live]) this.drop(p, t); }
+}
+
+/** A barrel on its side: staves, six iron hoops, and the heads set in a little. */
+function barrel() {
+  const N = 24, L = .6, P = [], C = [], I = [], oak = new THREE.Color(0x9a6b3c), dark = new THREE.Color(0x6d4726), iron = new THREE.Color(0x3b3d40), k = new THREE.Color(), hoops = [-.55, -.36, -.17, .17, .36, .55], R = x => .5 - .09 * (x / L) ** 2, S = [];
+  S.push([-L + .05, 0, 2], [-L + .05, R(L) - .03, 2], [-L, R(L) - .025, 0], [-L, R(L), 0]); for (const h of hoops) S.push([h - .03, R(h - .03), 0], [h - .03, R(h - .03) + .008, 1], [h + .03, R(h + .03) + .008, 1], [h + .03, R(h + .03), 0]); S.push([L, R(L), 0], [L, R(L) - .025, 0], [L - .05, R(L) - .03, 2], [L - .05, 0, 2]);
+  for (const [x, r, w] of S) for (let j = 0; j < N; j++) { const a = j / N * Math.PI * 2; P.push(x, Math.cos(a) * r, Math.sin(a) * r); k.copy(w === 1 ? iron : oak); if (w !== 1) k.lerp(dark, hash(j * 5, w + 3) * .8); C.push(k.r, k.g, k.b); }
+  for (let i = 0; i + 1 < S.length; i++) for (let j = 0; j < N; j++) { const a = i * N + j, b = i * N + (j + 1) % N, c = a + N, d = b + N; I.push(a, b, c, b, d, c); }
+  let g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals(); return g;
 }
 
 /** A spiral of dough five metres across, dusted with sugar. */

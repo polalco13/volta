@@ -63,6 +63,9 @@ Downloads go to `raw/`, results between the steps to `work/v/`; neither is in th
 | Dragon, eagle, giants and big-heads of the Festa Major | dates, measures of the dragon and what the eagle carries from the Catalan Wikipedia. Faces, colours, clothes and the height of the giants are **estimated**, the four big-heads **invented**, and so are the squares on which they stand all year |
 | Inside of the basilica and its crypt | length, width, bays, chapels, windows, organ and works of art from the [heritage map](https://patrimonicultural.diba.cat/) and the [Enciclopèdia](https://www.enciclopedia.cat/). All heights, the single chapels, the way down and the size of the crypt are **estimated**; windows and figures are drawn here after their subjects, they are no copies |
 | Grape harvest | **invented** as a game, black grapes all year included |
+| Ramps, ledges and steps on six squares and promenades, and the jumps and runs over them | **invented**. Measured: each has 14 m free before it and 12 m after, on ground that slopes less than 1.5 % |
+| Six car races, seven road checks, eight hideouts, and what the radio says about them | **invented**, on real streets and roads. The barrels of the checks are **invented** too |
+| Things carried on errands | real things of the town and the Penedès: the [cock and its fair](https://www.femturisme.cat/agenda/fira-del-gall) near Sant Tomàs in December, the [catànies](https://patrimonicultural.diba.cat/print/pdf/node/73633) of the Cudié family since 1946, the [dove](https://patrimonicultural.diba.cat/print/pdf/node/73518) of the eagle, the fire of the [devils](https://patrimonifestiu.cultura.gencat.cat/), the gralla, the porró and the [xató](https://surtdecasa.cat/penedes/menjar-i-beure/receptes-dels-cinc-xatons) with three Maria biscuits. How they look is drawn here and **estimated**; the errands and their people are **invented** |
 | Cava cellar at Mastinell | rooms and people **invented**. How bottles are riddled, by an eighth of a turn at 25 to 30 degrees, is [known](https://www.infoagro.com/viticultura/cava2.htm) |
 
 Dates and facts in the texts come from the [heritage map of the Diputació de Barcelona](https://patrimonicultural.diba.cat/), the [Gran Enciclopèdia Catalana](https://www.enciclopedia.cat/) and the Catalan Wikipedia.
@@ -70,6 +73,8 @@ Dates and facts in the texts come from the [heritage map of the Diputació de Ba
 ## Missions of its own
 
 `src/cities/vilafranca-missions.js` holds the lists and places; `src/vila/` holds what they need: the market, the beasts, the harvest, the cellar and the basilica. A mission on foot is done with `emit('vila', { id })`.
+
+Tricks (`SETS`, `GAPS`, `RUNS`), dares (`DARES`) and beasts are in that file too; errands (`JOBS`), races, road checks (`TRAPS`), hideouts and the words of the radio are in `src/cities/vilafranca-places.js`, and the pigeon's dares in `src/vila/pigeon-dares.js`. A race may ask for `night: true`: it brings the night and gives the hour back at the end. Look at a new race with `node tools/drive/race.mjs <address> <id>` and keep it well inside `outline.json`: near the line the game says that the town ends, and the race never starts.
 
 A room behind a door extends `Room` in `src/vila/room.js`: it gives the door, builds itself with the kit of the stations (`src/transit/kit`), and says who stands in it.
 

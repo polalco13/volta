@@ -132,9 +132,9 @@ export class Chase {
 
   // ---------- traps and hideouts
   pull(p) {
-    this.traps.spring(p, this.drive.body); this.drive.cinema(); if (this.on) this.board.flash(p.kind === 'ensaimada' ? 'Ensaïmada!' : 'Trap sprung', p.name); emit('trap', { id: p.id });
+    this.traps.spring(p, this.drive.body); this.drive.cinema(); if (this.on) this.board.flash(p.kind === 'ensaimada' ? 'Ensaïmada!' : p.kind === 'barrels' ? 'Roll out the barrels!' : 'Trap sprung', p.name); emit('trap', { id: p.id });
   }
-  fell(what, p, b) { if (!b.police || !this.on) return; this.tally.traps++; const pts = BOUNTY.trap * Math.floor(this.heat); this.bounty += pts; this.radio.say(p.kind === 'ensaimada' ? 'pastry' : 'trap', b, { now: true }); this.board.flash('Police car crushed', `+${pts.toLocaleString('en-US')}`); }
+  fell(what, p, b) { if (!b.police || !this.on) return; this.tally.traps++; const pts = BOUNTY.trap * Math.floor(this.heat); this.bounty += pts; this.radio.say(p.kind === 'ensaimada' ? 'pastry' : p.kind === 'barrels' ? 'barrels' : 'trap', b, { now: true }); this.board.flash('Police car crushed', `+${pts.toLocaleString('en-US')}`); }
   /** In a hideout: they do not look there, and a mechanic does. */
   shelter(dt, c) {
     const D = this.drive, at = D.on && this.hideouts.find(h => Math.hypot(h.x - c.x, h.z - c.z) < INSIDE); if (!!at !== !!this.hidden) { this.hidden = at || null; if (at) this.board.flash(at.name, this.state === 'search' ? 'They do not look here' : this.on ? 'Shake them off first' : 'Stop for the mechanic'); }

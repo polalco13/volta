@@ -1,5 +1,5 @@
 // Dares that come up by themselves in free riding. Leave them alone and they go away.
-import { project } from '../data.js'; import { BCN } from '../city.js'; import { on, emit } from './bus.js'; import { km } from './hud.js';
+import { project } from '../data.js'; import { BCN } from '../city.js'; import { DARES as TOWN } from '../cities/vilafranca-missions.js'; import { on, emit } from './bus.js'; import { km } from './hud.js';
 const at = (lat, lon, r) => { const [x, z] = project(lat, lon); return P => Math.hypot(P.x - x, P.z - z) < r; }, inn = re => (P, G) => re.test(G.street);
 const CATALUNYA = BCN ? at(41.3870, 2.1700, 70) : at(41.34708, 1.69675, 60), SAGRADA = BCN ? at(41.4036, 2.1744, 260) : at(41.34685, 1.69740, 200), BISBE = at(41.38328, 2.17644, 90), GRACIA = at(41.40066, 2.15677, 60), TIBIDABO = at(41.4225, 2.1187, 450), PASSEIG = inn(/^Passeig de Gràcia$/), ARAGO = inn(/^Carrer d'Aragó|^Carrer d’Aragó/), RAMBLA = inn(/^La Rambla|^Rambla d/), CARMEL = at(41.4190, 2.1590, 420), SANTS = inn(/^Carrer de Sants$|^Carrer de la Creu Coberta$/), ANDREU = inn(/^Carrer Gran de Sant Andreu$/), EIX = (P, G) => /Eixample/i.test(G.hood);
 /** when: may it come up here? k, n: what is counted and how much; max: the longest counts, not the sum; stop: events that end it; secs: time to do it in; gift: a hat of hats.js */
@@ -23,7 +23,8 @@ export const DARES = [
   { id: 'sants', name: 'The longest shop window', text: 'Four near misses in 90 seconds on Carrer de Sants', when: SANTS, k: 'nearmiss', n: 4, secs: 90, pts: 700 },
   { id: 'andreu', name: 'Main street, one wheel', text: 'A wheelie of 60 m in Sant Andreu', when: ANDREU, k: 'wheelie', n: 60, max: true, pts: 900, unit: 'm' },
   { id: 'escape', name: 'No em pillaràs', text: `Shake off the ${BCN ? 'Guardia Urbana' : 'police'}`, event: 'chase', k: 'escaped', n: 1, stop: ['fined'], pts: 600 },
-].filter(d => BCN || ['pigeons', 'thief', 'terrace', 'bells', 'near', 'long', 'escape'].includes(d.id)); // the others are tied to a street of Barcelona
+].filter(d => BCN || ['pigeons', 'thief', 'terrace', 'bells', 'near', 'long', 'escape'].includes(d.id)) // the others are tied to a street of Barcelona
+  .concat(BCN ? [] : TOWN.map(d => ({ ...d, when: d.near ? at(...d.near) : d.street ? inn(d.street) : (P, G) => G.job() === d.job })));
 export class Dares {
   constructor(o) {
     Object.assign(this, o); this.now = null; this.cool = {}; this.t = 0; this.wait = 25; this.street = this.hood = '';
@@ -44,7 +45,7 @@ export class Dares {
     if (d.race) { const b = N.bus, bv = b && !b.gone ? b.v : 4.6; N.them += bv * dt; this.count('race', v * dt); if (this.now && N.them > d.n) this.drop('The bus was faster'); }
     if (d.brake) { if (this.I.brake && v > 1) { N.n = 0; if (N.t > 3 && !N.told) { N.told = 1; this.hud.pop('Braked!', 0, { note: 'From the start again' }); } } else this.count('nobrake', Math.max(0, v) * dt); }
     if (d.foot) { if (B.feel.foot > .5 && N.t > 4) return this.drop('A foot on the ground'); if (this.shore(P) < 130) this.count('sea', 1); }
-    if (d.spill) { const jump = this.tricks.mode === 'air' ? .5 : 0; N.spilt += (Math.max(0, Math.abs(B.lean) - .3) * .5 + (this.I.brake && v > 4 ? .09 : 0) + B.jolt * .05 + jump) * dt; if (N.spilt >= 1) return this.drop('Paella on the road'); if (this.job() !== 'paella') { if (this.delivered) this.count('delivered', 1); else this.drop(); } }
+    if (d.spill) { const jump = this.tricks.mode === 'air' ? .5 : 0; N.spilt += (Math.max(0, Math.abs(B.lean) - .3) * .5 + (this.I.brake && v > 4 ? .09 : 0) + B.jolt * .05 + jump) * dt; if (N.spilt >= 1) return this.drop(d.wet || 'Paella on the road'); if (this.job() !== (d.job || 'paella')) { if (this.delivered) this.count('delivered', 1); else this.drop(); } }
   }
-  board() { const N = this.now; if (!N) return null; const d = N.d, k = Math.min(1, N.n / d.n); let text = d.text; if (d.race) text += `. You ${Math.min(10, Math.floor(N.n / 113))}, bus ${Math.floor(N.them / 113)} blocks`; else if (d.spill) text += `. In the pan: ${Math.round((1 - N.spilt) * 100)}%`; else if (d.foot) text += `. ${km(this.shore(this.bike.pos))} km to go`; else if (d.n > 1) text += `. ${Math.max(0, Math.floor(N.n))} of ${d.n}${d.unit ? ' ' + d.unit : ''}`; if (d.secs) text += `. ${Math.ceil(d.secs - N.t)} s left`; return { title: d.name, text, ...(d.foot || d.spill || d.n === 1 ? {} : { k }) }; }
+  board() { const N = this.now; if (!N) return null; const d = N.d, k = Math.min(1, N.n / d.n); let text = d.text; if (d.race) text += `. You ${Math.min(10, Math.floor(N.n / 113))}, bus ${Math.floor(N.them / 113)} blocks`; else if (d.spill) text += `. ${d.left || 'In the pan'}: ${Math.round((1 - N.spilt) * 100)}%`; else if (d.foot) text += `. ${km(this.shore(this.bike.pos))} km to go`; else if (d.n > 1) text += `. ${Math.max(0, Math.floor(N.n))} of ${d.n}${d.unit ? ' ' + d.unit : ''}`; if (d.secs) text += `. ${Math.ceil(d.secs - N.t)} s left`; return { title: d.name, text, ...(d.foot || d.spill || d.n === 1 ? {} : { k }) }; }
 }

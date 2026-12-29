@@ -1,5 +1,5 @@
 // Dares: small tasks for a pigeon, none longer than a few minutes. N deals the next one; its clock starts when you are there. Nothing is lost by failing.
-import * as THREE from 'three'; import { project, clamp } from '../data.js'; import { BCN } from '../city.js'; import { SHORE, POSTS } from '../life.js'; import { onRambla } from '../play/thieves.js';
+import * as THREE from 'three'; import { project, clamp } from '../data.js'; import { BCN } from '../city.js'; import { SHORE, POSTS } from '../life.js'; import { onRambla } from '../play/thieves.js'; import { DARES as TOWN } from '../vila/pigeon-dares.js';
 const P = (la, lo) => project(la, lo), SQUARE = BCN ? P(41.38705, 2.17005) : P(41.34708, 1.69675), GRACIA = BCN ? P(41.4002, 2.15765) : P(41.35313, 1.68412), BARCELONETA = BCN ? P(41.38010, 2.18905) : P(41.34626, 1.69830), RAMBLA = P(41.38074, 2.17349), SAND = P(41.37942, 2.19265), far = (a, b) => Math.hypot(a.x - b[0], a.z - b[1]);
 /** Landmark, its name, and how high up its head begins, metres. */
 /** The great church, and from how high up its towers are flown round. */
@@ -22,7 +22,7 @@ export const DARES = [
   { id: 'low', name: 'Belly on the asphalt', sec: 60, pts: 700, to: () => null, begin: (g, s) => s.low > 0, text: (g, s) => `Twelve seconds under 2 m, above 35 km/h: ${Math.floor(s.low || 0)}`, watch(g, s, dt) { s.low = g.dares.skim() ? (s.low || 0) + dt : 0; }, step(g, s, dt) { s.low = g.dares.skim() ? (s.low || 0) + dt : Math.max(0, (s.low || 0) - dt * 2); return s.low >= 12; } },
   { id: 'menu', name: 'Menú del dia', sec: 90, pts: 700, to: () => null, begin: (g, s) => s.had?.size > 0, text: (g, s) => `Three courses, all different: ${s.had?.size || 0} of 3`, ate(g, s, f) { (s.had ||= new Set()).add(f.name); }, step: (g, s) => s.had.size >= 3 },
   { id: 'icarus', name: 'Icarus, but it works', sec: 14, pts: 900, to: () => null, begin: (g, s) => s.top, text: (g, s) => s.top ? 'Down to under 3 m!' : `Climb to 120 m: ${Math.round(g.bird.pos.y)} m`, watch(g, s) { if (g.bird.pos.y > 120) s.top = 1; }, step: g => g.bird.mode === 'air' && g.bird.pos.y - g.place.floor(g.bird.pos.x, g.bird.pos.z, g.bird.pos.y) < 3 },
-].filter(d => BCN || !['arches', 'rambla', 'v15', 'gelat', 'cable'].includes(d.id)); // those need Barcelona's arches, buses, beach and cable car
+].filter(d => BCN || !['arches', 'rambla', 'v15', 'gelat', 'cable'].includes(d.id)).concat(BCN ? [] : TOWN); // those need Barcelona's arches, buses, beach and cable car
 export class Dares {
   constructor(game) { this.g = game; this.now = null; this.s = null; this.k = 0; const m = new THREE.MeshBasicMaterial({ color: 0xffc83a, transparent: true, opacity: .8 }); m.name = 'gate'; this.ring = new THREE.Mesh(new THREE.TorusGeometry(1, .035, 8, 48), m); this.ring.name = 'gate'; this.ring.visible = false; this.ring.frustumCulled = false; game.scene.add(this.ring); }
   kind(v) { return this.g.traffic.types[v.t].id; }
