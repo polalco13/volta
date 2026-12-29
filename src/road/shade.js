@@ -45,7 +45,7 @@ export function patch(m, key, { head = '', vary = '', vhead = '', vert = '', col
   m.customProgramCacheKey = () => 'road:' + key; return m;
 }
 /** Rain on a flat surface: colour goes dark, the relief drowns, and pools appear. `soak` is how much a dry stone darkens. */
-const WETTEN = (soak, film, low, wet = 'uWet') => `{
+export const WETTEN = (soak, film, low, wet = 'uWet') => `{
   vec2 poolDx = dFdx(vP.xz), poolDy = dFdy(vP.xz);
   if (${wet} > .01) {
     float water = ${wet}, pl = water * pool(vP.xz, kd, ${low}, poolDx, poolDy);

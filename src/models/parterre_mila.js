@@ -1,0 +1,9 @@
+// The round bed of grass and red flowers inside a low kerb of stone round the monument to Milà i Fontanals. 5.1 m to its rim, measured on the orthophoto; heights estimated from photographs.
+export const meta = { id: 'parterre_mila', name: 'Flower bed of the monument', kind: 'street', about: 'Red flowers all year. The poet looks the other way.' };
+export function build(k, detail) {
+  const far = !!detail, H = k.hash, n = far ? 24 : 72, plain = [k.lathe([[5.2, -.3], [5.2, .36], [5.17, .4], [4.95, .4], [4.92, .36], [4.92, .3]], 0xb9b3a4, n)], leaf = [], matte = [k.lathe([[4.94, .34], [4.5, .5], [4.05, .585], [3.02, .62]], 0x4d6a31, n)];
+  if (!far) k.shade(plain[0], (x, y, z, c) => { const a = Math.atan2(x, z) * 5.2 / 1.1, f = a - Math.floor(a); c.multiplyScalar((.93 + .12 * H(Math.floor(a) + 40, 3)) * (f < .02 ? .6 : 1) * (y < .1 ? .75 : 1)); });
+  const top = r => r > 4.05 ? .585 - (r - 4.05) ** 1.4 * .25 : .6; const m = far ? 500 : 4200; for (let i = 0; i < m; i++) { const a = H(i, 1) * 6.2832, r = Math.sqrt(9.3 + H(i, 2) * 14.6), s = far ? .3 : .07 + H(i, 3) * .05; leaf.push(k.put(k.paint(new k.THREE.PlaneGeometry(far ? .3 : .035, s), [0x5d7d38, 0x6c8c43, 0x4e6d30][i % 3]), { at: [Math.sin(a) * r, top(r) + s * .35, Math.cos(a) * r], rot: [(H(i, 5) - .5) * .9, H(i, 6) * 6.3, 0] })); }
+  for (let j = 0; j < 4; j++) for (let i = 0; i < (far ? 26 : 260); i++) { const a = j * Math.PI / 2 + .785 + (H(i, j + 11) - .5) * .75, r = 4.1 + (H(i, j + 21) - .5) * .62, red = i % 3, s = far ? .2 : .075; leaf.push(k.put(k.paint(new k.THREE.PlaneGeometry(s, s), red ? [0xb1271f, 0xc23a2c, 0x9e1f1c][i % 3 + (i % 2)] ?? 0xb1271f : 0x3e5a2c), { at: [Math.sin(a) * r, top(r) + .1 + H(i, 31) * .09, Math.cos(a) * r], rot: [-1.2 + H(i, 33) * .9, H(i, 34) * 6.3, 0] })); }
+  return { parts: { plain, leaf, matte } };
+}

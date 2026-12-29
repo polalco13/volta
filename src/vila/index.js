@@ -3,6 +3,7 @@ import { Market } from './market.js'; import { Basilica } from './basilica.js'; 
 export async function start(G) {
   const V = G.vila = { G, parts: [] }, use = p => { V.parts.push(p); return p; };
   V.platforms = new Platforms(G);
+  await G.props?.squares?.lay(G.scene ?? G.world.scene, (m, s) => G.firsts.ready(m, s));
   V.market = use(await new Market(G).start());
   V.beasts = await new Beasts(G).start();
   V.harvest = await new Harvest(G).start();

@@ -1,0 +1,10 @@
+// The clipped hedge in its low stone wall before Palau Baltà, in the shape of an L. Origin at its corner; the long side runs along +x, the short one along +z. Shape from the orthophoto, heights from photographs. The short side is cut shorter than the real one: a jump for bikes lands beside it.
+export const meta = { id: 'bardissa_balta', name: 'Hedge of Palau Baltà', kind: 'street', about: 'Every school trip to the basilica has sat down beside this hedge.' };
+export const SIDES = [[0, 0, 6.6, 1.5], [0, 0, 1.5, 3]]; // x, z, along x, along z
+export function build(k, detail) {
+  const far = !!detail, H = k.hash, plain = [], matte = [], leaf = [], STONE = 0xb3a78f; const inside = (x, z, m = 0) => SIDES.some(([a, b, w, d]) => x > a + m && x < a + w - m && z > b + m && z < b + d - m);
+  const O = [[0, 0], [6.6, 0], [6.6, 1.5], [1.5, 1.5], [1.5, 3], [0, 3]]; O.forEach(([x, z], i) => { const [u, v] = O[(i + 1) % 6], l = Math.hypot(u - x, v - z), a = Math.atan2(-(v - z), u - x), mx = (x + u) / 2, mz = (z + v) / 2; plain.push(k.put(k.box(l + .1, .42, .14, STONE, 0, .21, .05), { at: [mx, 0, mz], rot: [0, a, 0] }), k.put(k.box(l + .16, .07, .24, 0xc4b89f, 0, .45, .05), { at: [mx, 0, mz], rot: [0, a, 0] })); });
+  for (const [x, z, w, d] of SIDES) matte.push(k.box(w - .34, 1.02, d - .34, 0x26341f, x + w / 2, .93, z + d / 2));
+  const n = far ? 300 : 3000; for (let i = 0, m = 0; m < n && i < n * 6; i++) { const top = H(i, 1) < .4, x = H(i, 2) * 6.6, z = H(i, 3) * 3; let X = x, Z = z, Y = .5 + H(i, 4) * .98, rx = H(i, 5) * 1.6 - .8, ry = H(i, 6) * 6.3; if (top) { if (!inside(x, z, .1)) continue; Y = 1.46 + H(i, 4) * .1; rx = -1.57 + (H(i, 5) - .5); } else { const e = O[i % 6], f = O[(i + 1) % 6], t = H(i, 7), nx = f[1] - e[1], nz = -(f[0] - e[0]), l = Math.hypot(nx, nz); X = e[0] + (f[0] - e[0]) * t - nx / l * (.12 + H(i, 8) * .09); Z = e[1] + (f[1] - e[1]) * t - nz / l * (.12 + H(i, 8) * .09); } m++; const s = far ? .2 : .065; leaf.push(k.put(k.paint(new k.THREE.PlaneGeometry(s, s * 1.3), [0x4a6236, 0x3d5530, 0x5a7340, 0x6c8349][i % 4]), { at: [X, Y, Z], rot: [rx, ry, 0] })); }
+  return { parts: { plain, matte, leaf } };
+}
