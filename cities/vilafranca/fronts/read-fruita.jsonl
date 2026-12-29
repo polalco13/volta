@@ -1,0 +1,21 @@
+{"r":"1182327CF9718S","ok":1,"o":"Fd Bs","base":"tv d9b992","wall":"st e3ad4e","bal":"s","blind":"b","f":2,"style":"modern","up":"BBB BBB","how":"roll","trim":"e6ddcb","top":"eaves","life":1,"on":"Carrer de la Fruita"}
+{"r":"1283402CF9718S","ok":1,"o":"Fw Fd","base":"rd d38360","wall":"st d6d5d4","bal":"n","blind":"b","f":2,"style":"render60","up":"WW WW","how":"roll","trim":"c8c6c3","top":"balus","on":"Carrer de la Fruita"}
+{"r":"1182321CF9718S","ok":1,"o":"Bc","base":"rd dad2bd","wall":"st b4b6b2","bal":"s","blind":"w","f":3,"style":"modernista","up":"B B AA","how":"over","trim":"8a4b40","top":"balus","porch":1,"iron":"scroll","on":"Carrer de la Fruita"}
+{"r":"1182313CF9718S","ok":1,"o":"Ad Ad","base":"rd dd9a62","wall":"st e8c684","bal":"s","blind":"w","f":3,"style":"old","up":"BG B. .S","how":"over","trim":"dbbf8f","top":"eaves","life":1,"on":"Carrer de la Fruita"}
+{"r":"1182314CF9718S","ok":1,"o":"Ad Fs","base":"ss cdb491","wall":"st c26a4f","bal":"s","blind":"n","f":2,"style":"old","up":"SXB SSG","how":"none","trim":"d3bd98","top":"eaves","on":"Carrer de la Fruita"}
+{"r":"1182318CF9718S","ok":1,"o":"As Fc Fc Fc","base":"rd cfc5a7","wall":"st a39c92","bal":"s","blind":"n","f":2,"style":"early","up":"BBBB BBBB","how":"none","trim":"d6cba9","top":"cornice","iron":"scroll","on":"Carrer de la Fruita"}
+{"r":"1283404CF9718S","ok":1,"o":"Fw Fw Fd","base":"tv c3a37b","wall":"st cf7a4b","bal":"n","blind":"b","f":2,"style":"modern","up":"JJ JJ","how":"shut","trim":"dcb68a","top":"cornice","on":"Carrer de la Fruita"}
+{"r":"1283405CF9718S","ok":1,"o":"Fd Fw Fc Fw","base":"rd aba49b","wall":"ss b5afa6","bal":"s","blind":"n","f":2,"style":"old","up":"WBW WBS","how":"none","trim":"a59d93","top":"eaves","on":"Carrer de la Fruita"}
+{"r":"1182320CF9718S","ok":1,"o":"Bs Bd Bc","base":"gg b5a999","wall":"st e8b04a","bal":"s","blind":"n","f":3,"style":"early","up":"BB BB BB","how":"none","trim":"dcd8d0","top":"balus","porch":1,"on":"Carrer de la Fruita"}
+{"r":"1282124CF9718S","ok":0}
+{"r":"1282117CF9718S","ok":1,"o":"Fg Fd Fg","base":"rd c6ae98","wall":"st c9b29d","bal":"b","blind":"w","f":4,"style":"render60","up":"JGGG LLLL LLLL LLLL","how":"roll","trim":"bfa78f","top":"plain","life":1,"on":"Carrer de la Fruita"}
+{"r":"1282813CF9718S","ok":1,"o":"Fg","base":"rd aeaeaa","wall":"st b3b3af","bal":"n","blind":"n","f":0,"style":"other","on":"Carrer de la Fruita"}
+{"r":"1282118CF9718S","ok":1,"o":"Ad Ad","base":"rd bba78c","wall":"st c9b9a4","bal":"s","blind":"n","f":2,"style":"old","up":"LL BB","how":"none","trim":"bfae95","top":"plain","life":1,"graf":2,"on":"Carrer de la Fruita"}
+{"r":"1282812CF9718S","ok":1,"o":"Bc Bs","base":"rd c9bca2","wall":"st c0544e","bal":"s","blind":"y","f":3,"style":"early","up":"LL BB BB","how":"shut","trim":"d4c19f","top":"balus","porch":1,"iron":"scroll","on":"Carrer de la Fruita"}
+{"r":"1182008CF9718S","ok":1,"o":"Bc","base":"rd d9cba4","wall":"st e8c87e","bal":"s","blind":"b","f":4,"style":"old","up":"B B B S","how":"shut","trim":"cfcabd","top":"cornice","porch":1,"on":"Carrer de la Fruita"}
+{"r":"1282105CF9718S","ok":1,"o":"Fc Fd","base":"gg 8f7d6d","wall":"st bfa991","bal":"s","blind":"b","f":3,"style":"old","up":"BW BS WW","how":"roll","trim":"b29c85","top":"cornice","on":"Carrer de la Fruita"}
+{"r":"1282103CF9718S","ok":1,"o":"Fs Fd Fs","base":"rd d0bda0","wall":"st b2bea2","bal":"s","blind":"y","f":3,"style":"old","up":"BWB BWB BWB","how":"over","trim":"e0dccf","top":"eaves","on":"Carrer de la Fruita"}
+{"r":"1282101CF9718S","ok":1,"o":"Fc Fw","base":"rd d9c78b","wall":"st a99d8c","bal":"s","blind":"n","f":2,"style":"old","up":"BBT WWW","how":"none","trim":"b5a88f","top":"balus","wood":1,"graf":1,"on":"Carrer de la Fruita"}
+{"r":"1282102CF9718S","ok":1,"o":"Fs Fd","base":"rd decb9e","wall":"st bfb3a1","bal":"s","blind":"g","f":2,"style":"early","up":"BWW BWW","how":"roll","trim":"d3c6a9","top":"eaves","iron":"scroll","on":"Carrer de la Fruita"}
+{"r":"1282814CF9718S","ok":1,"o":"Fg","base":"rd b0aca3","wall":"st b5b1a8","bal":"n","blind":"n","f":0,"style":"other","on":"Carrer de la Fruita"}
+{"r":"1282815CF9718S","ok":1,"o":"Fg Fg Fd","base":"rd b09a86","wall":"st b5a08c","bal":"n","blind":"n","f":1,"style":"other","up":"SSS.","how":"none","trim":"9f8a76","top":"plain","graf":1,"on":"Carrer de la Fruita"}

@@ -1,0 +1,6 @@
+{"r":"0981611CF9708S","ok":1,"o":"Ag Aw Aw Ad As","base":"rd cf7a62","wall":"st cf7a62","bal":"s","blind":"b","f":1,"style":"rich","up":"BBBBL","how":"open","trim":"d8c49c","top":"eaves","iron":"scroll","fr":1,"on":"Carrer de Sant Julià"}
+{"r":"0980410CF9708S","ok":1,"o":"Fw Fd Fg","base":"rd d9906a","wall":"st e6c9b5","bal":"s","blind":"y","f":2,"style":"old","up":"JJW BWB","how":"over","trim":"d9a27a","top":"cornice","iron":"belly","on":"Carrer de Sant Julià"}
+{"r":"0980409CF9708S","ok":1,"o":"Fg Fg Fg","base":"bk 8e3d36","wall":"bk 8e3d36","bal":"b","blind":"w","f":3,"style":"brick60","up":"LWWWWW LWWWWW LWWWWW","how":"roll","trim":"7a332e","top":"plain","on":"Carrer de Sant Julià"}
+{"r":"1080601CF9718S","ok":1,"o":"Ad Aw Aw Aw","base":"ss bda58c","wall":"ss c3a992","bal":"n","blind":"n","f":0,"style":"rich","fr":1,"on":"Carrer de Sant Julià"}
+{"r":"1080626CF9718S","ok":1,"o":"Fs Fd Fg","base":"rd cdccd0","wall":"st d2d1d6","bal":"s","blind":"b","f":4,"style":"render60","up":"JJ LL LL GG","how":"shut","trim":"c3c2c7","top":"plain","life":1,"on":"Carrer de Sant Julià"}
+{"r":"1080625CF9718S","ok":1,"o":"Fd Fs","base":"rd bfc0ab","wall":"st c4c5b1","bal":"b","blind":"n","f":3,"style":"render60","up":"LL LL LL","how":"none","trim":"b6b6a2","top":"plain","life":1,"on":"Carrer de Sant Julià"}

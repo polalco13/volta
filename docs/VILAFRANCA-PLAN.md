@@ -1,6 +1,6 @@
 # Plan: Vilafranca, tan jugable como Barcelona y con más detalle
 
-Estado: en marcha desde el 29/12/2026. Hecho: fase 0 y calle piloto de la fase 1 (Carrer de la Cort, 35 casas) y la fase 3 entera: las 8 misiones nuevas (con el R4, la basílica con su cripta y una cava por dentro, que adelantan parte de las fases 4 y 5), trucos, carreras, persecuciones, encargos y retos. Cada fase acaba en algo que se puede probar con `npm run dev:vilafranca`.
+Estado: en marcha desde el 29/12/2026. Hecho: fase 0; de la fase 1, las fachadas del casco antiguo (582 casas; faltan tejados, árboles, suelo, mobiliario y tiendas), y la fase 3 entera: las 8 misiones nuevas (con el R4, la basílica con su cripta y una cava por dentro, que adelantan parte de las fases 4 y 5), trucos, carreras, persecuciones, encargos y retos. Cada fase acaba en algo que se puede probar con `npm run dev:vilafranca`.
 
 ## La idea
 
@@ -18,7 +18,7 @@ Barcelona gana en cantidad. Vilafranca puede ganar en **verdad por metro cuadrad
 | Lugares con ficha | 46 | 18 | 50 |
 | Casas con placa | 16 | 3 | 34 |
 | Modelos de monumentos | 152 | 8 | 25 |
-| Fachadas copiadas de la casa real | unas 2.900 | 35 | 611, después 1.399 |
+| Fachadas copiadas de la casa real | unas 2.900 | 582 | 587, después 1.399 |
 | Rampas y bordillos para trucos / saltos / pruebas | 34 / 14 / 11 | 18 / 8 / 6 | 18 / 8 / 6 |
 | Carreras / controles / escondites de coche | 12 / 11 / 11 | 6 / 7 / 8 | 6 / 5 / 8 |
 | Edificios famosos donde se entra | 1 | 1 (y una cava y la estación) | 3 |
@@ -34,7 +34,7 @@ Barcelona gana en cantidad. Vilafranca puede ganar en **verdad por metro cuadrad
 
 ### 1. El casco antiguo, casa por casa (grande)
 Primero una calle piloto, **Carrer de la Cort**, para decidir el nivel de detalle antes de seguir.
-- **Fachadas reales:** leer las fotos oficiales del Catastro (puertas, balcones, persianas, color, piedra) y pasarlas al juego. El proyecto ya tiene la herramienta; la foto nunca se usa como imagen. Primero las 611 casas, después hasta 1.399.
+- **Fachadas reales:** leer las fotos oficiales del Catastro (puertas, balcones, persianas, color, piedra) y pasarlas al juego. El proyecto ya tiene la herramienta; la foto nunca se usa como imagen. **Hecho en 582 de las 587 casas** con fachada a menos de 250 m de la Plaça de la Vila (las 611 de arriba son todos los edificios del Catastro; aquí solo cuentan los que tienen una pared a la calle); 3 tienen la foto vacía, 1 estaba en obras y 1 era un solar. Después, hasta 1.399.
 - **Tejados y árboles reales:** sacarlos del láser del ICGC en lugar de ponerlos por regla.
 - **Suelo y mobiliario:** pavimento, farolas, bancos, fuentes y pilones de cada plaza.
 - **Tiendas:** los nombres que están en OpenStreetMap (72), completados con los rótulos que se lean en las fotos y confirmados por ti.
