@@ -120,7 +120,7 @@ export const RACES = [ // night: the clock goes to night for this race and back 
   { id: 'vf_santpau', name: 'Up to Sant Pau', text: 'A hundred metres of climb, rows of vines on both sides, and the whole Penedès at the finish.', rivals: 5, at: [[41.35138, 1.70126], [41.34954, 1.69314], [41.35082, 1.68625], [41.35560, 1.68036], [41.3590, 1.6825]] },
   { id: 'vf_estacio', name: 'The train will not wait', text: 'From the station down the Avinguda de Barcelona and home along the Avinguda de la Pelegrina.', rivals: 4, at: [[41.34479, 1.70291], [41.34693, 1.70638], [41.34795, 1.71074], [41.35245, 1.70847], [41.35407, 1.70637]] },
   { id: 'vf_poligon', name: 'The trading estate', text: 'Wide roads, square corners, and streets called Wine, Cava and Macabeu.', rivals: 6, at: [[41.33043, 1.68051], [41.33381, 1.6749], [41.33255, 1.67012]] },
-  { id: 'vf_nit', name: 'Night of Sant Fèlix', text: 'After the fireworks: la Girada and the ring road, by headlight.', rivals: 6, night: true, at: [[41.337, 1.7], [41.33594, 1.70478], [41.33855, 1.70698], [41.34733, 1.70815]] },
+  { id: 'vf_nit', name: 'Night of Sant Fèlix', text: 'After the fireworks: from la Girada up the Avinguda de Tarragona and across the whole town, by headlight.', rivals: 6, night: true, at: [[41.337, 1.7], [41.34122, 1.69414], [41.34555, 1.70074], [41.34733, 1.70815]] },
 ];
 /** The season: where each rival is at home, what they say of it, and the race one has to win besides. All INVENTED. */
 export const SEASON = {
