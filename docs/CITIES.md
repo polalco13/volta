@@ -57,8 +57,21 @@ Downloads go to `raw/`, results between the steps to `work/v/`; neither is in th
 | Hire stations | **invented**: the town has no public bikes |
 | The human tower on Plaça de la Vila | a real custom on 30 August, here every day; its people are **invented** |
 | People and story of the pigeon's missions | **invented** |
+| Rails, platforms and stations of the R4 | places from OpenStreetMap; **estimated**: heights and slopes, the hall and its finishes, the stairs on Plaça de l'Estació |
+| Train of the R4 | a Civia of series 465: length, cars, width and doors as published ([Wikipedia](https://es.wikipedia.org/wiki/Civia)); its face is **estimated**. The timetable, one train every 30 minutes each way, is **invented** |
+| Saturday market | a real market of more than 200 stalls ([turismevilafranca.com](https://www.turismevilafranca.com/)). The 31 stalls, their places and goods, and that it stands here every day, are **invented** |
+| Dragon, eagle, giants and big-heads of the Festa Major | dates, measures of the dragon and what the eagle carries from the Catalan Wikipedia. Faces, colours, clothes and the height of the giants are **estimated**, the four big-heads **invented**, and so are the squares on which they stand all year |
+| Inside of the basilica and its crypt | length, width, bays, chapels, windows, organ and works of art from the [heritage map](https://patrimonicultural.diba.cat/) and the [Enciclopèdia](https://www.enciclopedia.cat/). All heights, the single chapels, the way down and the size of the crypt are **estimated**; windows and figures are drawn here after their subjects, they are no copies |
+| Grape harvest | **invented** as a game, black grapes all year included |
+| Cava cellar at Mastinell | rooms and people **invented**. How bottles are riddled, by an eighth of a turn at 25 to 30 degrees, is [known](https://www.infoagro.com/viticultura/cava2.htm) |
 
 Dates and facts in the texts come from the [heritage map of the Diputació de Barcelona](https://patrimonicultural.diba.cat/), the [Gran Enciclopèdia Catalana](https://www.enciclopedia.cat/) and the Catalan Wikipedia.
+
+## Missions of its own
+
+`src/cities/vilafranca-missions.js` holds the lists and places; `src/vila/` holds what they need: the market, the beasts, the harvest, the cellar and the basilica. A mission on foot is done with `emit('vila', { id })`.
+
+A room behind a door extends `Room` in `src/vila/room.js`: it gives the door, builds itself with the kit of the stations (`src/transit/kit`), and says who stands in it.
 
 ## Real fronts, street by street
 
@@ -68,4 +81,4 @@ Dates and facts in the texts come from the [heritage map of the Diputació de Ba
 
 ## Still missing
 
-Buses and the R4 railway do not run, nothing can be entered, and only Carrer de la Cort has the real fronts of its houses. Its porches can be looked into, not walked through.
+Buses do not run. Only the station, the basilica and the cava cellar can be entered. The R4 goes as far as Els Monjos and La Granada, and these two halts have no way out: one crosses to the other platform and rides home. Only Carrer de la Cort has the real fronts of its houses. Its porches can be looked into, not walked through.

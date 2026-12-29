@@ -2,7 +2,7 @@
 // The game is INVENTED, and so is the season: the real harvest runs from the end of July to October.
 import * as THREE from 'three';
 import { Fleet } from '../world.js'; import { project } from '../city.js'; import { hash } from '../data.js'; import { HARVEST } from '../cities/vilafranca-missions.js'; import { emit } from '../play/bus.js'; import { handling } from '../play/moves.js'; import { paint, rod, box, merge } from '../shapes.js';
-const NEED = 12, RIPE = 20, GREEN = 9, TIME = 100, DARK = [0x24153a, 0x33204c, 0x1f1838, 0x432850], PALE = [0x9fb650, 0x88a63f, 0xb3c25e];
+const NEED = 12, RIPE = 20, GREEN = 9, TIME = 75, DARK = [0x24153a, 0x33204c, 0x1f1838, 0x432850], PALE = [0x9fb650, 0x88a63f, 0xb3c25e];
 
 /** One bunch, hanging from its stalk at the origin. */
 function bunch(hexes, seed) {
