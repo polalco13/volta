@@ -9,14 +9,14 @@ const at = (lat, lon) => {
 const remei = { name: 'Remei', id: 'old_woman', trade: 'Retired cork sorter', voice: 'Alice', ...at(41.34700, 1.69655), place: 'Plaça de Jaume I' };
 export const contacts = [
   { ...remei, why: 'She sits below the stone castellers and tells them to stand up straight.' },
-  { name: 'Magí', id: 'waiter', trade: 'Waiter, off duty since 1998', voice: 'Brian', ...at(41.34585, 1.69958), place: 'Rambla de Nostra Senyora',
+  { name: 'Magí', id: 'waiter', trade: 'Waiter, off duty since 1998', voice: 'Brian', ...at(41.34557, 1.70063), place: 'Rambla de Nostra Senyora',
     why: 'Magí knows what everybody drinks, and what they say they drink.' },
-  { name: 'Neus', id: 'office_woman', trade: 'Winemaker', voice: 'Laura', ...at(41.35312, 1.68440), place: 'The vines by Mastinell',
+  { name: 'Neus', id: 'office_woman', trade: 'Winemaker', voice: 'Laura', ...at(41.35313, 1.68433), place: 'The vines by Mastinell',
     why: 'Neus talks to her vines. This year they have started to answer.' },
-  { name: 'Isidre', id: 'old_man', trade: 'Keeper of the lost luggage', voice: 'Bill', ...at(41.34497, 1.70262), place: 'Railway station',
+  { name: 'Isidre', id: 'old_man', trade: 'Keeper of the lost luggage', voice: 'Bill', ...at(41.34496, 1.70259), place: 'Railway station',
     why: 'Isidre has 214 umbrellas and one tuba. Nobody has ever come for the tuba.' },
   { ...remei, why: 'Remei is back on her bench. She has saved you a crumb.' },
-  { name: 'Joana', id: 'shopper_woman', trade: 'Tuba, first and only', voice: 'Laura', ...at(41.34803, 1.69690), place: 'Casa de la Festa Major',
+  { name: 'Joana', id: 'shopper_woman', trade: 'Tuba, first and only', voice: 'Laura', ...at(41.34801, 1.69687), place: 'Casa de la Festa Major',
     why: 'Joana looks after the giants. They are very quiet, and very bad at cards.' },
 ];
 
