@@ -1,4 +1,5 @@
 // The first ride: seven small things, each learnt by doing it. Under two minutes; Enter ends it at any time.
+import { NAME } from '../city.js';
 import { on, emit } from './bus.js';
 const COUNT = 7;
 export class Lesson {
@@ -26,7 +27,7 @@ export class Lesson {
     if (this.i >= COUNT) return; const v = Math.abs(B.v); if (T.mode === 'ground') { this.up('m', v * dt); if (I.sprint && I.go) this.up('dash', v * dt); if (I.steer < -.3 && v > 1) this.up('left', dt); if (I.steer > .3 && v > 1) this.up('right', dt); if (I.brake && v > .5 && this.was > 1.5) this.up('brake'); if (B.skid > .5 && this.c.brake) this.up('skidT', dt); if (this.c.skidT > .3) this.c.skid = 1; } if (T.mode === 'wheelie') this.up('wheel', dt); this.was = v;
     if (this.steps()[this.i].k >= .999) { this.sound.ping(784, .16, .06, 'triangle'); this.sound.ping(1047, .3, .06, 'triangle', .1); if (this.i === COUNT - 1) { this.i = COUNT; this.hold = 3.2; this.sound.found(); this.fx.burst('confetti', B); this.t0 = this.t; } else this.hold = .75; }
   }
-  show() { if (!this.on) return null; if (this.i >= COUNT) return { title: 'Ara sí. Barcelona is yours.', text: 'The rest is under Menu, Tricks', done: true }; const s = this.steps()[this.i]; return this.hold ? { ...s, k: 1, done: true } : { ...s, title: `${this.i + 1}/${COUNT} ${s.title}` }; }
+  show() { if (!this.on) return null; if (this.i >= COUNT) return { title: `Ara sí. ${NAME} is yours.`, text: 'The rest is under Menu, Tricks', done: true }; const s = this.steps()[this.i]; return this.hold ? { ...s, k: 1, done: true } : { ...s, title: `${this.i + 1}/${COUNT} ${s.title}` }; }
 }
 
 const PRACTICE = {
@@ -35,7 +36,7 @@ const PRACTICE = {
     { title: 'Bank', text: 'Turn in the air with <kbd>A</kbd> or <kbd>D</kbd>', check: ({ walk }) => Math.abs(walk.pigeon.flight.x) > .3 && walk.pigeon.bird.mode === 'air' },
     { title: 'Dive', text: 'Hold <kbd>Shift</kbd> to fold your wings', small: 'Let go and flap to pull up', check: ({ walk }) => walk.pigeon.flight.dive && walk.pigeon.bird.mode === 'air' },
     { title: 'Touch down', text: 'Hold <kbd>S</kbd> to brake and land', small: 'B refills your drops. C aims, Space drops. Fly through gold rings for secret missions.', check: ({ walk }) => walk.pigeon.flight.down },
-    { title: 'Barcelona from above', text: '<kbd>N</kbd> deals a dare. <kbd>Tab</kbd> takes you back.' },
+    { title: `${NAME} from above`, text: '<kbd>N</kbd> deals a dare. <kbd>Tab</kbd> takes you back.' },
   ],
   drive: [
     { title: 'Pull away', text: 'Hold <kbd>W</kbd> to accelerate', small: 'V changes the camera. E gets you out at low speed.', check: ({ drive }) => drive.body.gas > .3 && drive.body.v > 1 },

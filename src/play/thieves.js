@@ -1,5 +1,6 @@
 // Bag and phone thieves, the Rambla's own sport. One theft at a time: somebody walks up to a tourist, snatches, runs for the lanes, and is knocked down by you or gets away.
 // The thief is anybody of the cast by even chance: body, age, sex and skin say nothing, and neither do the clothes. Only the guard is left out, who has to make the arrest.
+import { BCN } from '../city.js';
 import * as THREE from 'three'; import { project, clamp, damp, angleTo, hash } from '../data.js'; import { KERB } from '../ground.js'; import { IDS } from '../people/cast.js'; import { SHORE } from '../life.js';
 import { shape } from '../art/library.js'; import { emit } from './bus.js';
 import { Crew } from './crew.js';
@@ -8,7 +9,7 @@ const FAST = 5.1, AWAY = 40, RAMBLA = 45, ANYBODY = IDS.filter(id => id !== 'gua
 const SPOTS = [[41.38007, 2.17511, 60, 260], [41.40360, 2.17440, 230, 260]].map(([a, b, ...r]) => [...project(a, b), ...r]), RARE = 1500;
 const off = (x, z, L) => { let b = 1e9; for (let i = 1; i < L.length; i++) { const [ax, az] = L[i - 1], dx = L[i][0] - ax, dz = L[i][1] - az, u = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1), 0, 1); b = Math.min(b, Math.hypot(ax + dx * u - x, az + dz * u - z)); } return b; };
 /** Is this the Rambla? The street map knows, whatever cells are loaded. */
-export const onRambla = (S, x, z) => { const n = S.names.indexOf('La Rambla') + 1; for (const i of S.grid.near(x, z, 14)) if (n && S.name[S.segs[i][0]] === n) return true; return false; };
+export const onRambla = (S, x, z) => { const N = (BCN ? ['La Rambla'] : ['Rambla de Nostra Senyora', 'Rambla de Sant Francesc']).map(q => S.names.indexOf(q) + 1).filter(Boolean); for (const i of S.grid.near(x, z, 14)) if (N.includes(S.name[S.segs[i][0]])) return true; return false; };
 
 export class Thieves {
   constructor({ scene, people, streets, props, bodies, voices, ui }) {

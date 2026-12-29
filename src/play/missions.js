@@ -23,7 +23,7 @@ const MISSIONS = {
   ],
   foot: [
     ['seat', 'Grab a seat', 'Press E beside an empty bench or café chair.'],
-    ['sprint', 'Sprint down La Rambla', 'Hold Shift and W on La Rambla, south of Plaça de Catalunya.'],
+    ['sprint', BCN ? 'Sprint down La Rambla' : 'Sprint down a rambla', BCN ? 'Hold Shift and W on La Rambla, south of Plaça de Catalunya.' : 'Hold Shift and W on Rambla de Nostra Senyora or Rambla de Sant Francesc.'],
     ['transit', 'Catch a bus or train', 'Press E at metro stairs to go down. Walk through an open train or bus door.'],
     ['interview', 'Finish a job interview', 'Press E at a company door. Stay for the verdict, hired or not.'],
     ['basilica', 'Visit Sagrada Família', 'Join the queue at the Nativity or Passion entrance and walk inside.'],
@@ -34,7 +34,7 @@ const MISSIONS = {
     ['dispatch', 'Secret missions · J', ''],
     ['claws', 'Claw dive a lookout · F', 'Carry a secret message. Fly within 42 m of a lookout. Q locks on and F dives with claws. No drop needed.'],
     ['climb', 'Fly 60 m above ground', 'Hold W to climb. Try over a wide square.'],
-    ['drop', 'Leave a gift on La Rambla', 'Fly over La Rambla and press Space. Eat with E to refill.'],
+    ['drop', BCN ? 'Leave a gift on La Rambla' : 'Leave a gift on a rambla', `Fly over ${BCN ? 'La Rambla' : 'Rambla de Nostra Senyora'} and press Space. Eat with E to refill.`],
     ['snack', 'Steal a snack', 'Fly close to someone holding food and press E.'],
     ['perch', 'Perch on a stranger', 'Brake with S just above someone’s head or shoulder.'],
     ['hat', 'Hit a hat', 'Press C to aim. Move the sight with WASD or drag. Press Space when it turns gold.'],

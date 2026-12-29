@@ -75,6 +75,16 @@ npm run dev
 
 Open [localhost:5199](http://localhost:5199/). The local game runs solo by default. [Multiplayer setup](docs/TOGETHER.md) is optional.
 
+### Vilafranca del Penedès
+
+This fork has a second city: the whole of [Vilafranca del Penedès](docs/CITIES.md), its basilica, a human tower on Plaça de la Vila, and vineyards row by row up to the hills.
+
+```sh
+npm run dev:vilafranca
+```
+
+[How it was made, and what in it is measured, estimated or invented](docs/CITIES.md).
+
 ## Contribute
 
 **Know a street we got wrong?** [Open an issue](https://github.com/jcllobet/volta/issues/new) with the nearest intersection, what you expected and a screenshot. Press `P` for the in-game camera.

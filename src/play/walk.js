@@ -1,6 +1,7 @@
 // Walking as a way of its own to be in the city, beside the bike and the pigeon: no hire, no meter, nothing to look after. How she moves is src/play/foot.js; this is how a walk begins and ends,
 // the hands on mouse and keys while it lasts, seats, passers-by, and the short lesson. The old way, off the bike with E while the meter runs, stays as it was.
 //   go('walk' | 'bike' | 'pigeon' | 'car')   changes over, from wherever one is      free   she walks without a hire      turn()   what Tab does
+import { BCN } from '../city.js';
 import { angleTo, clamp } from '../data.js';
 import { bird } from '../pigeon/bird.js';
 import { emit } from './bus.js';
@@ -190,7 +191,7 @@ export class Walk {
   teach(dt, I, m) { const c = this.c; if (this.hold > 0) { this.hold -= dt; if (this.hold <= 0) { this.at++; if (this.at > 4) this.learnt(); else this.c = {}; } return; } if (this.at === 0) { c.m = (c.m || 0) + m; if (this.locked || I.steer) c.turn = (c.turn || 0) + dt; } if (this.at === 1 && I.sprint && m > 0) c.run = (c.run || 0) + dt; if (this.at === 2 && this.I.looking) c.look = (c.look || 0) + dt; if (this.at === 3) c.t = (c.t || 0) + dt; const L = this.steps()[this.at]; if (L && L.k >= .999) { this.sound.ping(784, .16, .05, 'triangle'); this.sound.ping(1047, .3, .05, 'triangle', .1); this.hold = this.at === 3 ? 2.6 : .7; if (this.at === 3) this.at = 4; } }
   steps() { const c = this.c, u = (...L) => L.reduce((a, x) => a + Math.min(1, x || 0), 0) / L.length, K = k => `<kbd>${k}</kbd>`; return [
     { title: 'Walk', text: `Hold ${K('W')}, turn with ${K('A')}${K('D')}`, small: 'Or click into the picture and turn with the mouse', k: u(c.m / 6, c.turn / .4) }, { title: 'Run and jump', text: `Hold ${K('Shift')} with ${K('W')}, jump with ${K('Space')}`, small: 'C changes between walking and jogging', k: u(c.run / 1.2, c.jump) },
-    { title: 'Look about', text: `Through your own eyes with ${K('V')}. Drag to look round`, k: u(c.view, c.look / .4) }, { title: 'Where to', text: `${K('E')} sits down, takes a bike, opens doors. ${K('M')} is the map`, small: 'It shows every metro entrance and bus stop, and finds the way there', k: u(c.t / 7) }]; }
+    { title: 'Look about', text: `Through your own eyes with ${K('V')}. Drag to look round`, k: u(c.view, c.look / .4) }, { title: 'Where to', text: `${K('E')} sits down, takes a bike, opens doors. ${K('M')} is the map`, small: BCN ? 'It shows every metro entrance and bus stop, and finds the way there' : 'It finds the way there', k: u(c.t / 7) }]; }
   show() { if (this.at < 0 || this.seat) return null; if (this.at > 3) return { title: 'Bon passeig!', text: `<kbd>Z</kbd> brings a bike, <kbd>Tab</kbd> makes you the pigeon`, done: true }; const s = this.steps()[this.at]; return this.hold > 0 ? { ...s, k: 1, done: true } : { ...s, title: `${this.at + 1}/4 ${s.title}` }; }
   learnt() { this.at = -1; this.hold = 0; this.play.saved.strolled = true; this.ui.save(); }
 }

@@ -50,7 +50,10 @@ def main(pbf, osm, cad, out):
     old = Polygon([city.project(*q) for q in TOWN['old']]); corner = shapely.box(b[0] - 40, b[1] - 40, b[0] - 30, b[1] - 30)   # no quarter of villas is known by name: gardens come from the houses themselves
     unit = lambda g, kind, **p: dict(type='Feature', geometry=mapping(to_utm(g)), properties=dict(TIPUS_UA=kind, **p))
     (out / 'admin').mkdir(parents=True, exist_ok=True); (out / 'admin/0301100100_UNITATS_ADM_POLIGONS.json').write_text(json.dumps(dict(type='FeatureCollection', features=[unit(area, 'TERME'), unit(old, 'DISTRICTE', DISTRICTE='01'), unit(corner, 'DISTRICTE', DISTRICTE='05'), unit(corner, 'BARRI', BARRI='21')])))
-    (out / 'stations.json').write_text(json.dumps(dict(data=dict(stations=[]))))   # no public bikes here
+    # Hire stations. INVENTED: the town has no public bikes, but the game needs somewhere to take one and to give it back
+    HIRE = [('Plaça de Jaume I', 41.34690, 1.69625), ('Plaça de la Vila', 41.34625, 1.69830), ('Rambla de Nostra Senyora', 41.34548, 1.70034), ('Rambla de Sant Francesc', 41.34505, 1.69870), ('Railway station', 41.34512, 1.70262), ('Mercat de Sant Salvador', 41.34212, 1.69305), ('La Girada', 41.33770, 1.70150), ('L’Espirall', 41.35345, 1.70280), ('Mastinell', 41.35322, 1.68560), ('Miravinya Sant Pau', 41.35880, 1.68262),
+        ('Sant Julià', 41.35050, 1.69950), ('Poble Nou', 41.34140, 1.69780), ('Les Clotes', 41.34860, 1.69330), ('Avinguda de Tarragona', 41.34400, 1.69500), ('Parc de Sant Julià', 41.34806, 1.70558), ('Molí d’en Rovira', 41.34380, 1.70800)]
+    (out / 'stations.json').write_text(json.dumps(dict(data=dict(stations=[dict(station_id=900000 + i, name=n, lat=a, lon=o, capacity=18) for i, (n, a, o) in enumerate(HIRE)]))))
 
     houses = [(ref, unary_union([cadastre.polygon(r) for f, r in v['parts'] if f > 0])) for ref, v in sorted(blds.items())]; houses = [(k, p) for k, p in houses if not p.is_empty]; ht = STRtree([p for _, p in houses])
     streets = [(w[1], LineString(world(w[2]))) for w in d['ways'] if w[1].get('highway') in ('primary', 'secondary', 'tertiary', 'unclassified', 'residential', 'living_street', 'pedestrian') and len(w[2]) > 1 and w[1].get('area') != 'yes' and w[1].get('tunnel', 'no') == 'no']; st = STRtree([l for _, l in streets])

@@ -1,3 +1,4 @@
+import { BCN } from '../city.js';
 import { section, span } from './map-section.js';
 import { project } from '../city.js';
 import { meta } from '../models/xemeneies.js';
@@ -25,7 +26,7 @@ function notes(data) {
     network: 'Lines connect the nodes of the street network. Routing follows these connections, not the painted road surface.',
     surfaces: 'We turn OpenStreetMap lines and polygons into roads, pavements, paths and planted ground. These are the surfaces under the wheels.',
     plans: `The outlines of ${houses.length.toLocaleString()} building parts give us wall positions and the open courtyards inside each block.`,
-    trees: `${trees.length.toLocaleString()} tree positions. We use Barcelona’s inventory for street trees and place woodland and garden trees by rule. The crowns are symbols, not measured sizes.`,
+    trees: `${trees.length.toLocaleString()} tree positions. ${BCN ? 'We use Barcelona’s inventory for street trees and place woodland and garden trees by rule.' : 'A few hundred are on OpenStreetMap. The others are placed by rule.'} The crowns are symbols, not measured sizes.`,
     houses: `${houses.length.toLocaleString()} building parts, ${n.toLocaleString()} with a year. Warm roofs are older, cool roofs newer and grey undated. We estimate heights from floors and check them against scans. Landmark models replace some blocks in the game.` + (chimneys.length ? ' The three red shafts use measured positions and heights.' : ''),
     roofs: !roofs ? 'The roof survey could not be loaded.' : roofs.length ? `${roofs.length.toLocaleString()} samples from ICGC Territorial LiDAR. Each dot is a roof return above the terrain, sampled every 4 m. Slide the layers together to compare. Gaps can mean no coverage, not an empty plot.` : 'No classified roof returns here. Our survey covers only part of Barcelona. Try L’Auditori.',
   };

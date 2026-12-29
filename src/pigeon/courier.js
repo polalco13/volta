@@ -1,4 +1,5 @@
 import { Vector3 } from 'three';
+import { BCN } from '../city.js';
 import { bird, emit } from './bird.js';
 import { contacts, dispatches, clipId } from './dispatches.js';
 import { Handoff } from './handoff.js';
@@ -158,7 +159,7 @@ export class Courier {
     s.ended = false;
     this.handoff.pose();
     this.post.dialogue();
-    if (!m || line === s.lines.length) return;
+    if (!m || !BCN || line === s.lines.length) return; // the voices were recorded for Barcelona
     const id = clipId(this.index, s.receiving ? 'receive' : 'send', line);
     try {
       const response = await fetch(`./data/voices/${id}.mp3`);

@@ -7,8 +7,8 @@ import { Blips, ICONS } from './blips.js';
 import { at, onWay, wrap } from './ways.js';
 import { plain } from './map-search.js';
 import { landmarks } from '../world.js';
-import { project } from '../city.js'; import { hire } from '../hire/brands.js';
-const KEY = 'barcelona-by-bike-gps', GO = '#1a7bff', WALK = '#12a5a0', THERE = { bike: 16, foot: 7, car: 24 }, /** All that is on the map of a race or a chase. */ HUNT = new Set(['cop', 'trap', 'hideout']);
+import { BCN, CITY, project } from '../city.js'; import { hire } from '../hire/brands.js';
+const KEY = BCN ? 'barcelona-by-bike-gps' : `volta-${CITY}-gps`, GO = '#1a7bff', WALK = '#12a5a0', THERE = { bike: 16, foot: 7, car: 24 }, /** All that is on the map of a race or a chase. */ HUNT = new Set(['cop', 'trap', 'hideout']);
 const el = (t, c, h, p) => { const e = document.createElement(t); if (c) e.className = c; if (h) e.innerHTML = h; p?.append(e); return e; };
 /** The looks: a plain link, so that it works with and without a bundler. */
 const sheet = () => new Promise(done => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./gps.css', import.meta.url).href; l.onload = l.onerror = done; document.head.append(l); });

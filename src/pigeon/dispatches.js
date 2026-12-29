@@ -1,4 +1,5 @@
-import { project } from '../city.js';
+import { BCN, project } from '../city.js';
+import * as town from '../cities/vilafranca-dispatches.js';
 
 const at = (lat, lon) => {
   const [x, z] = project(lat, lon);
@@ -6,7 +7,7 @@ const at = (lat, lon) => {
 };
 
 const merce = { name: 'Mercè', id: 'old_woman', trade: 'Retired postmistress', voice: 'Alice' };
-export const contacts = [
+export const contacts = !BCN ? town.contacts : [
   { ...merce, x: -24, z: -10, place: 'Plaça de Catalunya',
     why: 'Look for the woman counting pigeons. She always stops at seven.' },
   { name: 'Quim', id: 'waiter', trade: 'Fishmonger', voice: 'Brian', ...at(41.38014, 2.18928), place: 'Mercat de la Barceloneta',
@@ -19,7 +20,7 @@ export const contacts = [
     why: 'Mercè is counting visitors at the Nativity gate. She’s going to need a bigger notebook.' },
 ];
 
-export const dispatches = [
+export const dispatches = !BCN ? town.dispatches : [
   {
     title: 'The seventh bird',
     send: [

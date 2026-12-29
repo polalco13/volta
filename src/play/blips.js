@@ -1,6 +1,7 @@
 // The signs on the maps: what they look like, where they are, and how they sit on the rim when their place lies outside.
 // Both maps (src/play/minimap.js, src/play/bigmap.js) draw from the one list that Gps keeps here.
 
+import { BCN } from '../city.js';
 import { SANS } from '../type.js';
 
 /** Each sign: colour of the disc, order (higher lies on top), what the legend says, and the drawing in a box from -12 to 12. */
@@ -8,7 +9,7 @@ export const ICONS = {
   goal: { c: '#ffd000', ink: '#141414', top: 90, name: 'Goal', d: 'M-5 9V-9M-5-8H7L3.5-3.5 7 1H-5' },
   company: { c: '#6a3df0', top: 50, name: 'Companies', d: 'M-7 8V-7H2V8M2-2H7V8M-9 8H9M-4-3.5H-1M-4 .5H-1M-4 4.5H-1' },
   hiring: { c: '#0f8a50', top: 55, name: 'Companies hiring', d: 'M-7 8V-7H2V8M2-2H7V8M-9 8H9M-4-3.5H-1M-4 .5H-1M-4 4.5H-1' },
-  dock: { c: '#d4001a', top: 20, name: 'Bicing stations', d: 'M-5 3.5m-3.6 0a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0-7.2 0M5 3.5m-3.6 0a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0-7.2 0M-5 3.5-2-3.5H3.5L5 3.5M-2-3.5 0 3.5 3.5-3.5M2.5-6.5H5' },
+  dock: { c: '#d4001a', top: 20, name: BCN ? 'Bicing stations' : 'Bike stations', d: 'M-5 3.5m-3.6 0a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0-7.2 0M5 3.5m-3.6 0a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0-7.2 0M-5 3.5-2-3.5H3.5L5 3.5M-2-3.5 0 3.5 3.5-3.5M2.5-6.5H5' },
   share: { c: '#46b914', top: 20, name: 'Shared bikes', d: 'M-5 3.5m-3.6 0a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0-7.2 0M5 3.5m-3.6 0a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0-7.2 0M-5 3.5-2-3.5H3.5L5 3.5M-2-3.5 0 3.5 3.5-3.5M2.5-6.5H5' },
   stands: { c: '#54606b', top: 8, name: 'Bike stands with room', d: 'M-7 7V-2A3.5 3.5 0 0 1 0-2V7M0-2A3.5 3.5 0 0 1 7-2V7M-9 7H9' },
   police: { c: '#1b3f94', top: 60, name: 'Police', d: 'M0-9 7.5-6V0C7.5 5 4 7.5 0 9.5-4 7.5-7.5 5-7.5 0V-6ZM-3.5 0-1 3 4-3' },

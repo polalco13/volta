@@ -5,7 +5,7 @@ globalThis.self ??= globalThis; // some models ask for the window
 const F = path.join(DATA, 'land.json'), J = JSON.parse(fs.readFileSync(F)); if (J.levelled) { console.log('done already: run tools/land.py first'); process.exit(1); }
 /** Gardens, squares, water and bridges follow the ground themselves. */
 const DEEP = new Set(['castell_montjuic']); // their own walls go down into the hill: here the land is only dug away
-const OWN = new Set(['tibidabo_temple']); // the height of their own point is that of their front door
+const OWN = new Set(['tibidabo_temple', 'basilica_vilafranca']); // the height of their own point is that of their front door
 const KNOWN = { palau_nacional: 74 }; // the terrace, 32.2 m above the square below, as its file says
 const OPEN = /^(pont_|rambla_de_mar|park_guell|laberint|placa_catalunya|parc_|font_|cascada)/, FLAT = 7, EASE = 15, MOST = 8; // metres round the outline that are level too (a square of the grid is 8 m), and over which it runs out; the most that is dug away or heaped up (src/footing.js builds a wall for the rest)
 const G = await unpack(J), H = (x, z) => heightOf(G, x, z), old = G.h.slice(), was = { ...G, h: old }, clamp = v => Math.min(1, Math.max(0, v)), soft = v => { v = clamp(v); return v * v * (3 - 2 * v); };

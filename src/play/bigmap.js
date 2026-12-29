@@ -1,15 +1,16 @@
 // The big map (M): the whole city down to one block. A click sets the goal, a click on a sign shows its card, the search finds streets, shops and companies.
+import { BCN, NAME } from '../city.js';
 import { ICONS } from './blips.js';
 import { SANS } from '../type.js';
 import { road, riderDot } from './minimap.js';
 import { metres, minutes } from './gps.js'; import { Layers } from './layers.js'; import { Work } from './map-work.js';
 const NEAREST = 3.4, el = (t, c, h, p) => { const e = document.createElement(t); if (c) e.className = c; if (h) e.innerHTML = h; p?.append(e); return e; }, svg = (k, s = 22) => `<svg width="${s}" height="${s}" viewBox="-17 -17 34 34" aria-hidden="true"><circle r="16" fill="#fff"/><circle r="14.5" fill="${ICONS[k].c}"/><path d="${ICONS[k].d}" fill="none" stroke="${ICONS[k].ink || '#fff'}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-const KIND = { dispatch: 'Secret pigeon mission', street: 'Street', shop: 'Shop', company: 'Company', dock: 'Bicing station', share: 'Shared bikes', stands: 'Bike stands', sight: 'Sight', house: 'Modernista house', police: 'Police station', metro: 'Metro station', fgc: 'FGC station', bus: 'Bus stop', heritage: 'Heritage', monument: 'Public art' };
+const KIND = { dispatch: 'Secret pigeon mission', street: 'Street', shop: 'Shop', company: 'Company', dock: BCN ? 'Bicing station' : 'Bike station', share: 'Shared bikes', stands: 'Bike stands', sight: 'Sight', house: 'Modernista house', police: 'Police station', metro: 'Metro station', fgc: 'FGC station', bus: 'Bus stop', heritage: 'Heritage', monument: 'Public art' };
 
 export class BigMap {
   constructor(gps) {
     this.gps = gps; this.on = false; this.x = 0; this.z = 0; this.k = .6; this.to = null; this.names = []; this.hits = []; this.v = [0, 0]; this.ptr = new Map(); this.query = 0;
-    const e = this.el = el('div', 'gps-map keep off', '<canvas tabindex="0" aria-label="Map of Barcelona"></canvas><div class="gps-find"><input type="search" placeholder="Street, shop, station, building, statue" aria-label="Search the map" autocomplete="off" spellcheck="false"><ul role="listbox"></ul></div><div class="gps-card off"></div><div class="gps-foot"><button class="gps-out" aria-label="Zoom out">−</button><button class="gps-in" aria-label="Zoom in">+</button><button class="gps-me" aria-label="Where am I?" title="Where am I?"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M1 9 19 1 11 19 9 11Z"/></svg><span>Where am I?</span></button><button class="gps-line"></button><button class="gps-mode"></button><p>Click sets your goal. Drag to move, scroll to come closer. <kbd>G</kbd> clears the goal, <kbd>M</kbd> goes back.</p></div><button class="gps-back">Ride on</button>', gps.root);
+    const e = this.el = el('div', 'gps-map keep off', `<canvas tabindex="0" aria-label="Map of ${NAME}"></canvas>` + '<div class="gps-find"><input type="search" placeholder="Street, shop, station, building, statue" aria-label="Search the map" autocomplete="off" spellcheck="false"><ul role="listbox"></ul></div><div class="gps-card off"></div><div class="gps-foot"><button class="gps-out" aria-label="Zoom out">−</button><button class="gps-in" aria-label="Zoom in">+</button><button class="gps-me" aria-label="Where am I?" title="Where am I?"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M1 9 19 1 11 19 9 11Z"/></svg><span>Where am I?</span></button><button class="gps-line"></button><button class="gps-mode"></button><p>Click sets your goal. Drag to move, scroll to come closer. <kbd>G</kbd> clears the goal, <kbd>M</kbd> goes back.</p></div><button class="gps-back">Ride on</button>', gps.root);
     el('p', 'gps-tip', 'Click anywhere on the map to set a goal', e);
     this.c = e.querySelector('canvas'); this.g = this.c.getContext('2d', { alpha: false }); this.input = e.querySelector('input'); this.list = e.querySelector('ul'); this.card = e.querySelector('.gps-card');
     e.querySelector('.gps-back').onclick = () => this.leave(); e.querySelector('.gps-me').onclick = () => { this.glide(gps.p.x, gps.p.z, Math.max(this.k, 1.2)); }; e.querySelector('.gps-in').onclick = () => this.zoom(1.7); e.querySelector('.gps-out').onclick = () => this.zoom(1 / 1.7);
@@ -33,7 +34,7 @@ export class BigMap {
         </svg><span>City model<small>Pull apart the layers of this block</small></span>
       </button>
       <h3>Citywide maps</h3><div class="gps-topics" role="group" aria-label="Citywide maps"></div>`, menus);
-    const topics = panel.querySelector('.gps-topics');
+    const topics = panel.querySelector('.gps-topics'); if (!BCN) for (const e of [topics, topics.previousElementSibling]) e.remove(); // those maps were drawn from Barcelona's own surveys
     let active;
     const close = () => {
       if (!active) return;
@@ -53,7 +54,7 @@ export class BigMap {
         active = { button, panel };
         panel.hidden = false; panel.scrollTop = 0;
         button.setAttribute('aria-expanded', 'true');
-        if (button === layers) loadTopics();
+        if (BCN && button === layers) loadTopics();
       };
     };
     attach(legend, this.kinds, 'city-legend');

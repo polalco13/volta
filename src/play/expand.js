@@ -1,4 +1,5 @@
 // The prompt with which a coding agent can build the next square of the city. docs/EXPAND.md says the same for people; whoever changes the steps there changes them here.
+import { NAME } from '../city.js';
 import { CELL } from '../pack.js';
 import { NORTH, SOUTH, WEST, EAST } from '../city.js';
 const list = (x0, z0, x1, z1) => { const L = []; for (let z = z0 / CELL; z < z1 / CELL; z++) for (let x = x0 / CELL; x < x1 / CELL; x++) L.push(`${x}_${z}`); return L.join(' '); };
@@ -6,7 +7,7 @@ const list = (x0, z0, x1, z1) => { const L = []; for (let z = z0 / CELL; z < z1 
 /** at: { name, station, town: { name, cadastre } | null, box: [x0, z0, x1, z1] in game metres, degrees: [south, west, north, east] } */
 export function prompt({ name, station, town, box, degrees }) {
   const [s, w, n, e] = degrees.map(v => v.toFixed(4)), out = degrees[0] < SOUTH || degrees[1] < WEST || degrees[2] > NORTH || degrees[3] > EAST, place = town ? `${name}${station && station !== name ? `, round the station ${station}` : ''}` : 'the strip of sea and shore beside the city', id = (town ? name : 'sea').normalize('NFD').replace(/[^a-zA-Z ]/g, '').trim().toLowerCase().replace(/ +/g, '-'), cad = town?.cadastre;
-  return `Extend this 3D Barcelona by one square: ${place}.
+  return `Extend this 3D ${NAME} by one square: ${place}.
 
 The game is a walk and a bike ride through the real city in the browser (three.js, no framework). It ends at the line in public/data/outline.json. Move that line outward by this square and build what stands there, from open data, as true to life as the rest.
 

@@ -24,7 +24,7 @@ export const forget = () => cache.clear();
 export async function fresh(id) { if (!CAT[id]) return null; const c = await compile(CAT[id], 0, rest); for (const p of c.list) if (p.slot !== 'extra') slim(p.geo); return c; }
 export const has = id => !!CAT[id];
 /** The city's own skyline: their far version stands from anywhere in the city until the near one takes over. The others go when they are too small to tell. */
-const ALWAYS = new Set(['colom', 'sagrada_familia', 'torre_glories', 'hotel_w', 'hotel_arts', 'torre_mapfre', 'tibidabo_temple', 'torre_collserola', 'palau_nacional', 'castell_montjuic', 'norrsken_house']);
+const ALWAYS = new Set(['colom', 'sagrada_familia', 'torre_glories', 'hotel_w', 'hotel_arts', 'torre_mapfre', 'tibidabo_temple', 'torre_collserola', 'palau_nacional', 'castell_montjuic', 'norrsken_house', 'basilica_vilafranca']);
 /** meta.city: the city whose landmark it is, Barcelona if it does not say. */
 export const landmarks = () => Object.values(CAT).filter(m => m.meta?.kind === 'landmark' && m.meta.at && (m.meta.city || 'barcelona') === CITY);
 const inside = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [ax, az] = P[i], [bx, bz] = P[j]; if (az > z !== bz > z && x < (bx - ax) * (z - az) / (bz - az) + ax) c = !c; } return c; };

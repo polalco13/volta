@@ -1,7 +1,8 @@
 // ROSIE, the lead character: she knows every shortcut in Barcelona and never takes one. docs/HERO.md has the measures.
+import { NAME } from './city.js';
 import * as THREE from 'three';
 import { Body } from './hero/body.js'; import { INDEX } from './hero/rig.js'; import { looks } from './hero/skin.js'; import { shape, pictures } from './hero/clothes.js'; import { Helmet } from './hero/helmet.js'; import { Face, EYES } from './hero/face.js'; import { ACTS, LENGTH, ride, sitting, solve, mix, own, stepping, OWN } from './hero/acts.js'; import { damp, clamp } from './data.js'; import { whole } from './land.js'; import { personOf } from './together/people.js';
-export const HERO = { name: 'Rosie', line: 'Knows every shortcut in Barcelona and never takes one.', sleeve: 0xd9930f, cuff: 0x17171a, glove: null, skin: 0xd6a78c, nail: 0xdfb0a3, jeans: 0x36486b, shoe: 0xe4e0d6, bag: 0x5d6243, hair: 0xc09a62 };
+export const HERO = { name: 'Rosie', line: `Knows every shortcut in ${NAME} and never takes one.`, sleeve: 0xd9930f, cuff: 0x17171a, glove: null, skin: 0xd6a78c, nail: 0xdfb0a3, jeans: 0x36486b, shoe: 0xe4e0d6, bag: 0x5d6243, hair: 0xc09a62 };
 /** TONE: the skin of Rosie's face, linear; her hands are painted to go with it. */
 const cutOf = id => personOf(id).cut ? '-' + personOf(id).cut : '', styles = l => ({ top: l.top[0], bottom: l.bottom[0], shoes: l.shoes[0] }), outfitOf = l => [...Object.values(styles(l)), cutOf(l.person)].join(), TONE = [.6172, .2874, .1812];
 export class Hero {
