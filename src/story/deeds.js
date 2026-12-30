@@ -26,8 +26,8 @@ export const DEEDS = {
   },
   /** One race against one rival, who drives the car that story.json gives them. */
   race: {
-    begin(S, s) { const R = S.G.drive.races, A = S.book.actors[s.rival]; run(S, async mine => { await R.begin(s.race, null, { name: A.name, ...A.car }); if (mine() && !R.on) return null; }); },
-    step(S, s) { const R = S.G.drive.races; if (S.result === undefined && R.state === 'go' && R.done.length) S.result = 0; /* there is nothing left to drive for */ if (!judge(S, s, 1)) return false; R.close(); S.G.drive.chase.vanish(); /* whoever was after her for a scrape on the way */ return true; }, stop: S => { const R = S.G.drive.races; R.stop(); },
+    begin(S, s) { const R = S.G.drive.races, A = S.book.actors[s.rival]; run(S, async mine => { const lost = S.beaten?.[S.now.id] || 0; await R.begin(s.race, null, { name: A.name, ...A.car, skill: A.car.skill * (1 - .06 * Math.min(4, lost)) }); /* a little slower each time she has lost: the story has to go on */ if (mine() && !R.on) return null; }); },
+    step(S, s) { const R = S.G.drive.races; if (S.result === undefined && R.state === 'go' && R.done.length) S.result = 0; /* there is nothing left to drive for */ if (S.result === 0) { const n = S.now.id; S.beaten = { ...S.beaten, [n]: (S.beaten?.[n] || 0) + 1 }; } if (!judge(S, s, 1)) return false; R.close(); S.G.drive.chase.vanish(); /* whoever was after her for a scrape on the way */ return true; }, stop: S => { const R = S.G.drive.races; R.stop(); },
   },
   act: {
     begin(S, s) { run(S, () => new Promise(ok => S.G.vila.festa.go(s.act, r => ok(r ? 1 : null)))); }, step: (S, s) => judge(S, s), stop: S => S.G.vila.festa.halt(),
