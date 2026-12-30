@@ -23,6 +23,10 @@ const RAMBLA = [[-37.7, 98.2], [-15.6, 119.9], [1.1, 137.9], [49.4, 190.9], [85.
 // ---- Plaça de la Constitució and Plaça de l'Oli: no photograph of the whole was found; the paving is what shows at the foot of the Cadastre's photographs of the houses.
 const CONST = [[-36.6, -110.5], [-36, -111.6], [30.6, -64], [36.6, -60.3], [37, -60.5], [48.7, -52.3], [55.4, -48.9], [62, -43.5], [67.9, -51.1], [31.4, -76.7], [32.8, -78.2], [30.4, -79.9], [29.2, -78.4], [1.4, -99.5], [-.2, -99.3], [-.7, -100.3], [-3.6, -101.8], [-3.6, -103.3], [-32.6, -122.9], [-34.7, -120.4], [-32.9, -118.8], [-32.9, -116.7], [-33.7, -115.3], [-37.3, -115.3], [-38.6, -116], [-40.7, -113.4]];
 const OLI = [[-146, -91.5], [-145.2, -90.4], [-142.7, -89.5], [-139.4, -93.8], [-114.9, -134.2], [-114.2, -136.4], [-119.7, -135.6]], lane = frame(-142.9, -90.9, .5, -.866);
+/** El Grill Vilafranca keeps the pavement before its door to itself. */
+const GRILL = [168.4, 203.6, 12], clearOf = ([gx, gz, r], L) => L.filter(([, x, z]) => Math.hypot(x - gx, z - gz) > r);
+/** Places in this town where the rules put no containers, bins, terraces or road works: x, z, metres. Doors that open, and the front of Mastinell. */
+export const KEEP = [GRILL, [-1064.9, -737.5, 13], [-1072.5, -715, 7], [77.8, 156.3, 5], [-46, 107.6, 6], [-85.7, 82.5, 5]];
 
 export const SQUARES = [
   { id: 'vila', out: VILA, floors: [{ kind: 'pavers', at: [29.7, 30], yaw: .7, poly: VILA }, strip(plates(-.6, 0), plates(8.2, 0), .84, 'granite'), ...along(10, i => ({ kind: 'plate', at: plates(i * .84 - .28, -.3), yaw: -.814, poly: [[-.28, -.3], [.32, -.3], [.32, .3], [-.28, .3]].map(([u, v]) => plates(i * .84 + u, v)) }))],
@@ -44,8 +48,10 @@ export const SQUARES = [
 /** What stands there: how it is drawn (still.js) and what stops a wheel: r, a round thing; box, [width, depth]. Things with keep: true are too heavy to be knocked over. bulb: how high its light hangs; lamp: a floodlight that lights the ground further than a street lamp (light/town.js). */
 export const THINGS = {
   fanal_vila: { near: 30, far: 330, maxNear: 6, maxFar: 20, r: .2, bulb: 3.4 }, fanal_vila_u: { near: 30, far: 330, maxNear: 10, maxFar: 20, r: .2, bulb: 3.05 }, fanal_bola: { near: 26, far: 300, maxNear: 6, maxFar: 12, r: .12, bulb: 4.45 }, mastil_vila: { near: 40, far: 420, maxNear: 6, maxFar: 12, r: .12, bulb: 9.6, lamp: { reach: 42, power: 4.2 }, keep: true },
-  banc_fusta: { near: 24, far: 190, maxNear: 12, maxFar: 30, seat: true }, banc_pedra: { near: 26, far: 190, maxNear: 8, maxFar: 12, seat: true, box: [1.7, .4], keep: true }, banc_pedra_corbat: { near: 40, far: 220, maxNear: 1, maxFar: 1, keep: true, arc: [3.6, .95, .3] },
-  paperera_negra: { near: 20, far: 170, maxNear: 8, maxFar: 24, r: .24 }, pilona_inox: { near: 20, far: 170, maxNear: 8, maxFar: 12, r: .07 }, pilona_negra: { near: 20, far: 170, maxNear: 6, maxFar: 12, r: .1, keep: true }, test_ferro: { near: 24, far: 170, maxNear: 2, maxFar: 4, r: .5, keep: true }, punt_servei: { near: 26, far: 190, maxNear: 1, maxFar: 2, r: .28, keep: true },
-  taula_terrassa: { near: 18, far: 160, maxNear: 8, maxFar: 20, r: .75 }, terrassa_petita: { near: 22, far: 170, maxNear: 4, maxFar: 12, box: [2.3, 1.8] }, xemeneia_rambla: { near: 34, far: 330, maxNear: 6, maxFar: 10, r: .74, keep: true }, caixa_olivera: { near: 24, far: 190, maxNear: 8, maxFar: 24, box: [1.3, 1.3], keep: true },
+  banc_fusta: { near: 24, far: 190, maxNear: 12, maxFar: 44, seat: true }, banc_pedra: { near: 26, far: 190, maxNear: 8, maxFar: 12, seat: true, box: [1.7, .4], keep: true }, banc_pedra_corbat: { near: 40, far: 220, maxNear: 1, maxFar: 1, keep: true, arc: [3.6, .95, .3] },
+  paperera_negra: { near: 20, far: 170, maxNear: 8, maxFar: 36, r: .24 }, pilona_inox: { near: 20, far: 170, maxNear: 8, maxFar: 12, r: .07 }, pilona_negra: { near: 20, far: 170, maxNear: 6, maxFar: 12, r: .1, keep: true }, test_ferro: { near: 24, far: 170, maxNear: 2, maxFar: 4, r: .5, keep: true }, punt_servei: { near: 26, far: 190, maxNear: 1, maxFar: 2, r: .28, keep: true },
+  taula_terrassa: { near: 18, far: 160, maxNear: 8, maxFar: 34, r: .75 }, terrassa_petita: { near: 22, far: 170, maxNear: 4, maxFar: 12, box: [2.3, 1.8] }, xemeneia_rambla: { near: 34, far: 330, maxNear: 6, maxFar: 10, r: .74, keep: true }, caixa_olivera: { near: 24, far: 190, maxNear: 8, maxFar: 28, box: [1.3, 1.3], keep: true },
+  
+ 
   bardissa_balta: { near: 34, far: 260, maxNear: 1, maxFar: 1, keep: true, boxes: [[3.3, .75, 6.7, 1.6], [.75, 1.5, 1.6, 3.1]] }, parterre_mila: { near: 44, far: 280, maxNear: 1, maxFar: 1, r: 5.2, keep: true }, font_rasa: { near: 34, far: 220, maxNear: 1, maxFar: 1 },
 };
