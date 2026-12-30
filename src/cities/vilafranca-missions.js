@@ -8,6 +8,8 @@ export const CELLAR = { at: [41.352804, 1.683967], yaw: 285 }; // yaw: the way o
 export const CLUB = { at: [41.345193, 1.698530], yaw: 49.45 };
 /** The foot of the steps of the Cinema Kubrick (src/models/cinema_kubrick.js). */
 export const CINEMA = { at: [41.345631, 1.697051], yaw: 244.73 };
+/** The front of El Grill Vilafranca, Rambla de Nostra Senyora 49 (src/models/el_grill_vilafranca.js). */
+export const GRILL = { at: [41.344767, 1.699612], yaw: 143.53 };
 /** Where the beasts of the Festa Major stand: [lat, lon] and the way they look, in degrees. That they stand there, and on every day of the year, is INVENTED; what is said of them is not (ca.wikipedia.org). */
 export const BEASTS = [
   { id: 'drac_vilafranca', name: "El Drac", at: [41.346717, 1.697259], yaw: 0, text: "Written about since 1600. 3.95 metres, 107 kilos, and six places for fire: three in the mouth, one on each wing, one on the tail." },
@@ -28,6 +30,7 @@ export const MISSIONS = {
     ['cellar', 'Riddle and serve in a cava cellar', 'Go down into the cellar at Mastinell. Give every bottle on the rack an eighth of a turn, then open one for the guests.', { name: 'Cava cellar', at: CELLAR.at }],
     ['club', 'Dance at the Casino', 'The door on the right of the Casino, on Rambla de Sant Francesc, leads up to the old theatre. Step on the lit floor and press E on the beat.', { name: 'Casino', at: CLUB.at }],
     ['cinema', 'See a film at the Kubrick', 'Up the steps of the cinema on Carrer del General Prim. Buy a ticket at the box office, find your row, sit down with E and stay until the lights come up.', { name: 'Cinema Kubrick', at: CINEMA.at }],
+    ['grill', 'Have something at El Grill', 'The red front on Rambla de Nostra Senyora, by the wooden pergola. Order at the bar or sit down outside, and finish what they bring you.', { name: 'El Grill Vilafranca', at: GRILL.at }],
     ['beasts', 'Find the beasts of the Festa Major', 'The dragon, the eagle, the giants and the big-heads stand about the old town. Look at each of them closely.', { name: 'The dragon', at: BEASTS[0].at }],
   ],
   drive: [
