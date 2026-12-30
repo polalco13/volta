@@ -41,8 +41,9 @@ export class Room {
   key(k) { if (k !== 'use' || !this.free()) return false; if (this.on) { for (const q of this.keys) if (q.hint()) { q.go(); return true; } if (this.near(...this.plan.out, 2.1, this.plan.start[1])) { this.leave(); return true; } return false; } if (!this.outside()) return false; const q = this.shut; if (q?.go) q.go(); else this.enter().then(() => q && this.G.vila.hours.let(this.o)); return true; }
   get veil() { return this.G.below.trains.ride.veil; }
   async shade(work) { this.busy = true; const v = this.veil, was = v.style.transition; v.style.opacity = 1; await new Promise(r => setTimeout(r, 260)); try { await work(); } finally { await new Promise(r => setTimeout(r, 160)); v.style.opacity = 0; v.style.transition = was; this.busy = false; } }
-  enter() {
-    return this.shade(async () => { const S = await this.need(), [x, y, z, yaw] = this.plan.start, w = S.world(x, y, z, yaw); this.F.loss?.stop(); this.F.land(S.floors, w.x, w.z, w.y, w.yaw); this.G.bike.camYaw = this.G.walk.head = w.yaw; this.G.vila.place = { street: this.o.name, hood: this.o.hood, cross: '', two: true }; this.lend(); this.G.sound.one?.('knock', .14, { rate: .5 }); this.entered?.(); });
+  /** at: another place in it than behind the door. */
+  enter(at) {
+    return this.shade(async () => { const S = await this.need(), [x, y, z, yaw] = at || this.plan.start, w = S.world(x, y, z, yaw); this.F.loss?.stop(); this.F.land(S.floors, w.x, w.z, w.y, w.yaw); this.G.bike.camYaw = this.G.walk.head = w.yaw; this.G.vila.place = { street: this.o.name, hood: this.o.hood, cross: '', two: true }; this.lend(); this.G.sound.one?.('knock', .14, { rate: .5 }); this.entered?.(); });
   }
   leave() {
     return this.shade(async () => { const [x, z, yaw] = this.o.door, d = this.o.step || 2.6, b = [x - Math.sin(yaw) * d, z + Math.cos(yaw) * d]; this.F.land(null, b[0], b[1], undefined, yaw + Math.PI); this.G.bike.camYaw = this.G.walk.head = yaw + Math.PI; this.gone(); this.G.sound.one?.('knock', .12, { rate: .5 }); });
@@ -52,7 +53,7 @@ export class Room {
   step(dt) { if (this.S && this.lent && !this.on && !this.busy) this.gone(); if (!this.on) return; if (this.lent) { const P = this.G.traffic.people; P.t += dt; P.ring++; } for (const f of this.S.ticks) f(dt); for (const f of this.ticks) f(dt); }
   // ---- the people of the street, lent as the stations do it (src/transit/riders.js)
   lend() { const P = this.G.traffic.people; if (!P.crowd || this.lent) return; this.lent = { p: P.p, on: P.crowd.visible }; P.p = this.people = []; P.lent = true; this.G.below.scene.add(P.crowd); P.crowd.visible = true; for (const q of this.o.people?.(this.S) || []) this.stand(q); }
-  stand({ id, x, y, z, yaw = 0, how = 'metro' }) { const w = this.S.world(x, y, z, yaw), p = this.G.traffic.people.make({ id, x: w.x, z: w.z, yaw: w.yaw, mode: 'stand', how, home: [w.x, w.z, w.yaw] }); if (!p) return null; if (!this.people.includes(p)) this.people.push(p); p.true = w.y; p.y = w.y - H(p.x, p.z); p.fresh = 1; return p; }
+  stand({ id, x, y, z, yaw = 0, how = 'metro', style, pal }) { const w = this.S.world(x, y, z, yaw), p = this.G.traffic.people.make({ id, x: w.x, z: w.z, yaw: w.yaw, mode: 'stand', how, home: [w.x, w.z, w.yaw], style, pal }); if (!p) return null; if (!this.people.includes(p)) this.people.push(p); p.true = w.y; p.y = w.y - H(p.x, p.z); p.fresh = 1; return p; }
   /** Nobody is drawn from inside their own head. */
   draw(dt) { const P = this.G.traffic.people, c = P.cam = this.G.camera, L = P.p; P.crowd.visible = true; P.p = L.filter(p => Math.hypot(p.x - c.position.x, p.z - c.position.z) > .6); P.draw(dt, this.G.bike.pos, P.clock || 0); P.p = L; }
   home() { const P = this.G.traffic.people; if (!this.lent) return; for (const p of this.people) P.free.push(p.row); P.p = this.lent.p; P.lent = false; this.people = []; this.G.below.street.add(P.crowd); this.lent = null; }

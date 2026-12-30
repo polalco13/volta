@@ -164,6 +164,10 @@ export class Casino extends Room {
   entered() { const B = this.G.below; this.sky ??= B.scene.children.find(o => o.isHemisphereLight); this.keep = { sun: B.sun.color.clone(), power: B.sun.intensity, sky: this.sky.color.clone(), dim: this.sky.intensity, env: B.scene.environmentIntensity, bloom: INSIDE.bloom }; this.inHall = 0; }
   left() { if (this.game) this.stopped(true); if (this.set) this.offDecks(true); const W = this.keep, B = this.G.below; if (W) { B.sun.color.copy(W.sun); B.sun.intensity = W.power; this.sky.color.copy(W.sky); this.sky.intensity = W.dim; B.scene.environmentIntensity = W.env; INSIDE.bloom = W.bloom; this.keep = null; } this.joy = 0; }
 
+  /** Where the story sets her down for a dance: the middle of the floor. */
+  get post() { return [0, U, MID, PI]; }
+  /** Where two people stand who would rather not be heard: under the boxes, across from the bar. */
+  get nook() { return [-6.6, U, -31.4, 0]; }
   // ---- dancing: E on the beat. A ring closes on her with every beat that counts
   dance() {
     const F = this.F, q = this.S.world(0, U, MID, PI); F.pos.x = q.x; F.pos.z = q.z; F.yaw = this.G.bike.camYaw = q.yaw; const b0 = Math.ceil(this.beat / 4) * 4 + 4, beats = [...[0, 2, 4, 6, 8, 10, 12, 14], ...[16, 17, 18, 19, 20, 21, 22, 23]].map(b => b0 + b); this.game = { beats, i: 0, good: 0, row: 0, best: 0, t: 0, style: 0, a: 2.5, from: this.beat, b0 };
@@ -180,7 +184,7 @@ export class Casino extends Room {
   hit() { const g = this.game; if (!g) return; const next = g.beats[g.i]; if (next === undefined) return; const off = (this.beat - next) * BEAT; if (off < -.42) return; if (Math.abs(off) <= .2) { g.good++; g.row++; g.best = Math.max(g.best, g.row); if (g.good % 3 === 0) g.style = (g.style + 1) % 4; this.G.sound.ping?.(660 + g.row * 35, .1, .11); if (g.row === 6) this.music?.cheer(.35); } else g.row = 0; g.i++; this.tell(); }
   tell() { const g = this.game; this.F.ask.chase(`${g.good} on the beat`, g.row > 2 ? `${g.row} in a row` : 'E when the ring closes', 0); }
   stopped(gone) {
-    const g = this.game, F = this.F; this.game = null; F.ask.ring(null); this.label(); F.ask.chase(''); if (F.act?.name === 'dance') F.act = null; if (F.shot === this.own) F.shot = null; if (gone || !g) return; if (g.good < 10) { this.G.ui.toast(`${g.good} of 16 on the beat`, 'The floor is kind and looks elsewhere. The bass drum is the one that counts: press with it.', '', 5200); return; }
+    const g = this.game, F = this.F, told = this.told; this.game = this.told = null; queueMicrotask(() => told?.(gone || !g ? null : g.good / g.beats.length)); F.ask.ring(null); this.label(); F.ask.chase(''); if (F.act?.name === 'dance') F.act = null; if (F.shot === this.own) F.shot = null; if (gone || !g) return; if (g.good < 10) { this.G.ui.toast(`${g.good} of 16 on the beat`, 'The floor is kind and looks elsewhere. The bass drum is the one that counts: press with it.', '', 5200); return; }
     this.danced++; this.joy = 1; this.music?.jump('drop'); this.music?.cheer(1); this.confetti.material.uniforms.uT.value = 0; this.confetti.visible = true; this.G.ui.toast(g.good > 14 ? 'The floor is yours' : `${g.good} of 16 on the beat`, 'They have made a circle round you. In this theatre that used to take three acts.', '', 6200); emit('vila', { id: 'club' });
   }
 

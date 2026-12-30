@@ -10,6 +10,7 @@
 .story-goal small:empty { display: none }
 #ui.driving .story-goal { bottom: 126px }
 #ui.chasing .story-goal { bottom: 176px }
+#ui.acting .story-goal { bottom: 226px }
 
 .story-name { position: absolute; right: 30px; bottom: 170px; font-size: 40px; font-weight: 700; line-height: 1; letter-spacing: -.02em; color: var(--wine-light); text-shadow: 0 2px 14px #000c, 0 0 3px #000a }
 #ui.driving .story-name { bottom: 326px }

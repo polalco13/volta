@@ -2,8 +2,10 @@
   "start": { "name": "Railway station", "at": [41.34481, 1.70285] },
   "actors": {
     "magi": { "name": "Magí", "look": "waiter", "style": 0, "colours": 0, "seed": 3 },
-    "neus": { "name": "Neus", "look": "office_woman", "style": 0, "colours": 1, "seed": 5 }
+    "neus": { "name": "Neus", "look": "office_woman", "style": 0, "colours": 1, "seed": 5 },
+    "baldiri": { "name": "Baldiri", "look": "suit_man", "style": 0, "colours": 1, "seed": 11, "car": { "car": "car_saloon", "color": 1579294, "skill": 0.95, "says": ["Thirty years on this road.", "Your grandfather went by tractor."] } },
+    "friend": { "name": "A friend of his", "look": "office_man", "style": 0, "colours": 0, "seed": 7 }
   },
-  "missions": ["not-my-van"],
+  "missions": ["not-my-van", "eighth-of-a-turn", "nobody-looks", "like-a-notary", "last-fire"],
   "films": ["opening"]
 }

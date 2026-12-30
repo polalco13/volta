@@ -1,0 +1,46 @@
+{
+  "id": "last-fire",
+  "title": "The Last Fire",
+  "text": "The first of September. The devils light up, and there is one paper too many in the folder.",
+  "clock": "night",
+  "feast": true,
+  "reward": 150,
+  "start": { "at": [41.346992, 1.698382], "yaw": 307 },
+  "places": { "fire": { "name": "The last fire", "at": [41.346933, 1.696788] } },
+  "cast": {
+    "neus": { "at": [41.34714, 1.698126], "yaw": 130 },
+    "baldiri": { "at": [41.34699, 1.69665], "yaw": 100 },
+    "after": { "is": "neus", "at": [41.34688, 1.69669], "yaw": 60 }
+  },
+  "steps": [
+    { "do": "go", "to": "neus", "near": 4, "text": "Find *Neus* before the devils light up.", "checkpoint": true,
+      "message": { "from": "magi", "text": "Half past nine. Bring the folder, and a hat." } },
+    { "do": "talk", "with": "neus", "lines": [
+      { "who": "neus", "say": "His signature. And the receipt. He told me he’d paid, and I only half believed him." },
+      { "who": "you", "say": "So it’s over." },
+      { "who": "neus", "say": "The receipt says so. The signature says something else, as long as somebody can find it in a drawer." },
+      { "choose": [
+        { "say": "Then we tear it up.", "then": [{ "who": "neus", "say": "Baldiri owns glue." }] },
+        { "say": "What would he have done?", "then": [{ "who": "neus", "say": "Your grandfather? Left it next to his coffee." }] }
+      ] },
+      { "who": "neus", "say": "The devils finish in front of the church. Keep the receipt, and give the other one to the last fire." },
+      { "who": "you", "say": "Under all those sparks, with a folder full of paper." },
+      { "who": "neus", "say": "Hat on. Run." }
+    ] },
+    { "do": "act", "act": "foc", "text": "Run with the *devils* to the basilica.", "hint": "Stay close to the forks. The fire waits for nobody.", "fail": "The fire went on without you", "checkpoint": true },
+    { "do": "burn", "to": "fire", "text": "Give the debt to the *last fire*.", "checkpoint": true },
+    { "do": "talk", "with": "baldiri", "lines": [
+      { "who": "baldiri", "say": "That was the only copy." },
+      { "who": "you", "say": "Paper gets lost so easily in a crowd." }
+    ] },
+    { "do": "talk", "with": "after", "lines": [
+      { "who": "neus", "say": "So. The vines are yours." },
+      { "choose": [
+        { "say": "Ours.", "then": [{ "who": "neus", "say": "Then half of the pruning is yours too." }] },
+        { "say": "I don’t know how to prune.", "then": [{ "who": "neus", "say": "Nobody does. You cut, and in spring you find out." }] }
+      ] },
+      { "who": "neus", "say": "The bottles want their eighth of a turn. Eight o’clock." },
+      { "who": "you", "say": "Five past." }
+    ] }
+  ]
+}

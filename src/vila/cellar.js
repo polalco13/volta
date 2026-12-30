@@ -33,6 +33,8 @@ export class Cellar extends Room {
     this.ticks.push(dt => this.play(dt));
   }
   get stand0() { return [1.02, -32.2]; }
+  /** Where the story sets her down for a shift. */
+  get post() { return [1.02, -D, -32.2, PI / 2]; }
   async start() {
     const { world, streets: S } = this.G, [x, z, yaw] = this.o.door, f = await new Fleet(world.scene, 'cellar_door', [{ x, y: S.height(x, z), z, yaw: yaw + PI }], { near: 45, far: 260 }).load(); if (!f) return this; for (const c of [f.a, f.b]) for (const m of c?.meshes || []) await this.G.firsts.ready(m, world.scene); f.dirty = true; world.fleets.push(f);
     const c = Math.cos(yaw), s = Math.sin(yaw), P = [[-2, .1], [2, .1], [2, -3.6], [-2, -3.6]].map(([u, v]) => [x + c * u - s * v, z + s * u + c * v]); P.forEach((p, i) => S.wall(...p, ...P[(i + 1) % 4])); return this;

@@ -1,0 +1,39 @@
+{
+  "id": "like-a-notary",
+  "title": "Like a Notary",
+  "text": "Baldiri has the folder, and he has never been beaten on the road through the vines.",
+  "clock": "golden",
+  "reward": 100,
+  "start": { "at": [41.353567, 1.703631], "yaw": 225 },
+  "cast": {
+    "baldiri": { "at": [41.353349, 1.70333], "yaw": 45 },
+    "beaten": { "is": "baldiri", "at": [41.35255, 1.684228], "yaw": 135 }
+  },
+  "steps": [
+    { "do": "go", "to": "baldiri", "near": 5, "text": "Meet *Baldiri* where the road leaves for the vines.", "checkpoint": true,
+      "message": { "from": "magi", "text": "He’s coming. He was very hurt about the notary." } },
+    { "do": "talk", "with": "baldiri", "lines": [
+      { "who": "baldiri", "say": "So it’s you. You have his face. For your sake, I hope you don’t have his memory." },
+      { "who": "you", "say": "You have a folder of his." },
+      { "who": "baldiri", "say": "I have a folder of everybody’s." },
+      { "choose": [
+        { "say": "He paid you.", "then": [{ "who": "baldiri", "say": "Did he? Then there must be a receipt somewhere." }] },
+        { "say": "I’ll race you for it.", "then": [{ "who": "baldiri", "say": "Listen to that. He never raced anybody. He could count." }] }
+      ] },
+      { "who": "you", "say": "First one to the far end of the vines keeps the folder." },
+      { "who": "baldiri", "say": "And when I win, you sign the vines over tonight. No first of September, no devils, no smoke." },
+      { "who": "you", "say": "If you win." }
+    ] },
+    { "do": "race", "race": "vf_vinyes", "rival": "baldiri", "text": "Beat *Baldiri* through the vines.", "fail": "You gave up the race", "poor": "Baldiri got there first", "checkpoint": true },
+    { "do": "talk", "with": "beaten", "lines": [
+      { "who": "baldiri", "say": "I’ve driven that road for thirty years." },
+      { "who": "you", "say": "The folder." },
+      { "who": "baldiri", "say": "Take it. The receipt, his signature, everything. It’s only paper, and paper gets lost so easily in a crowd." },
+      { "choose": [
+        { "say": "Is that a threat?", "then": [{ "who": "baldiri", "say": "It’s the Festa Major. Things happen." }] },
+        { "say": "Not this one.", "then": [{ "who": "baldiri", "say": "That’s what your grandfather thought about the receipt." }] }
+      ] },
+      { "who": "baldiri", "say": "Until the last fire there’s still a signature. After that, we’ll see who has it." }
+    ] }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "id": "eighth-of-a-turn",
+  "title": "An Eighth of a Turn",
+  "text": "Neus pays by the bottle, and talks once your hands are dirty.",
+  "clock": "morning",
+  "reward": 60,
+  "start": { "at": [41.35313, 1.68433], "yaw": 220 },
+  "cast": {
+    "neus": { "at": [41.35279, 1.684036], "yaw": 60 },
+    "magi": { "at": [41.34557, 1.70063], "yaw": 145 }
+  },
+  "van": { "model": "van_white_bcn", "at": [41.352723, 1.684110], "yaw": 180 },
+  "steps": [
+    { "do": "go", "to": "neus", "near": 4, "text": "Meet *Neus* at the cellar door.", "checkpoint": true,
+      "message": { "from": "neus", "text": "It’s five past eight. The bottles have been waiting since eight." } },
+    { "do": "talk", "with": "neus", "lines": [
+      { "who": "neus", "say": "You’re late. Your grandfather was always late too. He blamed the tractor." },
+      { "choose": [
+        { "say": "Tell me about the debt.", "then": [{ "who": "neus", "say": "Bottles first. I only talk to people with dirty hands." }] },
+        { "say": "What do I have to do?", "then": [{ "who": "neus", "say": "What I say. It’s quicker." }] }
+      ] },
+      { "who": "neus", "say": "There’s a rack down there that wants its eighth of a turn, and guests who want a glass. Don’t mix them up.", "gesture": "point" }
+    ] },
+    { "do": "shift", "room": "cellar", "good": 0.5, "text": "Work the shift in the *cellar*.", "hint": "Turn the bottles, then serve two tables.", "fail": "Neus has sent you home before the end", "poor": "Too many cloudy bottles", "checkpoint": true },
+    { "do": "talk", "with": "neus", "lines": [
+      { "who": "neus", "say": "Not one of them exploded. My first day was worse." },
+      { "who": "you", "say": "My hands are dirty. The debt." },
+      { "who": "neus", "say": "Your grandfather borrowed from Baldiri and signed the vines against it. After that he never bought so much as a new hat." },
+      { "choose": [
+        { "say": "Then where did the money go?", "then": [{ "who": "neus", "say": "I’d like to ask Baldiri that. He doesn’t drink with me." }] },
+        { "say": "Did he pay it back?", "then": [{ "who": "neus", "say": "He told me it was settled. Baldiri says it isn’t. Only one of them is still here to argue." }] }
+      ] },
+      { "who": "you", "say": "Where do I find Baldiri?" },
+      { "who": "neus", "say": "Ask Magí. He knows where everybody is. Take him this wine, and take my van. This one really is mine.", "gesture": "point" }
+    ] },
+    { "do": "board", "text": "Get in *Neus’s van*.", "checkpoint": true },
+    { "do": "go", "to": "magi", "in": "van", "near": 14, "stop": true, "text": "Take the wine to *Magí*, on Rambla de Nostra Senyora.", "checkpoint": true,
+      "message": { "from": "neus", "text": "That wine is for the Rambla, not for Magí. Count the bottles with him." } },
+    { "do": "talk", "with": "magi", "lines": [
+      { "who": "magi", "say": "And whose van is it this time?" },
+      { "who": "you", "say": "Hers. Ask anybody." },
+      { "who": "magi", "say": "I never ask. It spoils the day." },
+      { "choose": [
+        { "say": "I’m looking for Baldiri.", "then": [{ "who": "magi", "say": "People usually look for the way out when he comes in." }] },
+        { "say": "Neus says you know where everybody is.", "then": [{ "who": "magi", "say": "Only the ones who haven’t paid for their coffee." }] }
+      ] },
+      { "who": "magi", "say": "Tonight he’s at the Casino. Upstairs, where the music is. Wear shoes you can dance in." }
+    ] }
+  ]
+}

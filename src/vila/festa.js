@@ -15,14 +15,14 @@ export class Festa {
   async begin() { if (this.on) return; this.on = true; this.was = this.G.ui.saved.clock; await Promise.all(this.dress.map(d => Promise.resolve(d.up()).catch(e => console.error('festa', e)))); emit('festa', { on: true }); }
   end() { if (!this.on) return; this.halt(); this.on = false; for (const d of this.dress) d.down(); if (this.was !== undefined) this.clock(this.was); emit('festa', { on: false }); }
   clock(k) { const A = this.G.play.A; if (this.G.ui.saved.clock !== k) A.when(k); }
-  halt() { const a = this.act; if (!a) return; this.set(null); a.stop(); }
+  halt() { this.turn = (this.turn || 0) + 1; /* one that is still being set up gives up too */ const a = this.act; if (!a) return; this.set(null); a.stop(); }
   set(a) { this.act = a; this.G.ui.root.classList.toggle('acting', !!a); }
-  /** Goes to an act and plays it: she is set down where it starts, at its hour. */
-  async go(id) {
-    const G = this.G, a = this.acts.find(q => q.id === id); if (!a || this.busy) return; this.busy = true; this.halt(); G.play.A.resume();
-    try { await this.begin(); await a.need?.(); this.clock(a.clock); const [x, z] = a.metres || project(...a.at); await G.walk.land(x, z, (a.yaw || 0) * Math.PI / 180); } catch (e) { console.error('festa ' + id, e); this.busy = false; return G.ui.toast('Not today', 'This act could not be set up. Try again from the menu.', '', 4000); }
+  /** Goes to an act and plays it: she is set down where it starts, at its hour. told(result or null): called at its end in place of the card. */
+  async go(id, told) {
+    const G = this.G, a = this.acts.find(q => q.id === id); if (!a || this.busy) return told?.(null); this.busy = true; this.halt(); const turn = this.turn, off = () => turn !== this.turn; G.play.A.resume();
+    try { await this.begin(); await a.need?.(); if (off()) { this.busy = false; return told?.(null); } this.clock(a.clock); const [x, z] = a.metres || project(...a.at); await G.walk.land(x, z, (a.yaw || 0) * Math.PI / 180); } catch (e) { console.error('festa ' + id, e); this.busy = false; told?.(null); return G.ui.toast('Not today', 'This act could not be set up. Try again from the menu.', '', 4000); }
     this.busy = false; this.set(a); let r = null; G.ui.toast(a.name, a.when, '', 4200);
-    try { r = await a.play(this); } catch (e) { console.error('festa ' + id, e); } if (this.act !== a) return; this.set(null); a.stop();
+    try { r = await a.play(this); } catch (e) { console.error('festa ' + id, e); } if (this.act !== a || off()) return told?.(null); this.set(null); a.stop(); if (told) return told(r);
     if (!r) return G.ui.toast(a.name, 'It goes on without you. The menu, Festa, brings you back.', '', 3600); this.over(a, r);
   }
   over(a, { score = 1, note = '', rows = [] }) {

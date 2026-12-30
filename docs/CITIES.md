@@ -93,7 +93,7 @@ Downloads go to `raw/`, results between the steps to `work/v/`; neither is in th
 | Ball de Foc | [on 1 September, by the Ball de Diables, since 2003, with the alchemist and the Silè, up to Santa Maria](https://ca.wikipedia.org/wiki/Ball_de_Foc); [the dress of the devils](https://patrimonicultural.diba.cat/print/pdf/node/73514). The look of the Silè, the tunnel of forks, and that only part of the route is run are **invented** |
 | The same shops inside | rooms, goods, prices, assistants and their words **invented**; always open here. The small plates at La Biciclera and Entre línies are **invented** |
 | Booklet on the town, sold in the bookshop | facts from the [Catalan Wikipedia](https://ca.wikipedia.org/wiki/Vilafranca_del_Pened%C3%A8s), the [heritage map](https://patrimonicultural.diba.cat/), its [sheet on the catànies](https://patrimonicultural.diba.cat/print/pdf/node/73633) and the tourist office's guide of 2025; the booklet itself is **invented** |
-| The story: Magí, Neus, Baldiri, the grandfather, his debt and the van | **invented**, in real streets. Neus’s vines are no real estate |
+| The story: Magí, Neus, Baldiri, the grandfather, his debt, the receipt, the race for the folder and the van | **invented**, in real streets. Neus’s vines are no real estate |
 | Jobs with wages: bosses, wages, tips, steps up, prices, customers and what they say | **invented**, at real places. Months, sugar and degrees of the cava asked for in the cellar: [D.O. Cava](https://www.cava.wine/en/categories-types/serving-storing/). The castellers are volunteers and are no job |
 
 Dates and facts in the texts come from the [heritage map of the Diputació de Barcelona](https://patrimonicultural.diba.cat/), the [Gran Enciclopèdia Catalana](https://www.enciclopedia.cat/) and the Catalan Wikipedia.
@@ -120,8 +120,16 @@ A mission of the story is a file in `cities/vilafranca/data/story/`; `story.json
 | `talk` | the lines with `with`; `choose` gives answers, each with lines of its own |
 | `board` | get in the van |
 | `escape` | the owner rings the police; lose them. `cars`: how many come at once, two if it is not said; `patience`: seconds at speed until they give up the hunt and only look for the van |
+| `shift` | a shift in a `room` (`cellar`), worth at least `good` of 1 |
+| `dance` | the dance of a `room` (`casino`), `good` as above |
+| `overhear` | two people of `story.json` (`who`) talk in a `room` and do not see her; `lines` as in `talk` |
+| `race` | a race of the city (`race`) against one `rival`, whose `car` stands in `story.json`; it is won or lost, and no prize or record is kept |
+| `act` | an act of the Festa Major, by its id |
+| `burn` | a bowl of fire at `to`; E gives it the paper |
 
-Any step may have `text` (the goal; `*word*` is what to look for), a `hint`, a `message` on the phone and `checkpoint: true`, where a retry begins. Goals and dialogue are English. `node --test tools/play/story.test.mjs` reads every file. `film` names a film shown before the mission, once, and again when it is begun anew: a file of the same folder, listed in `films`. It is played in the town itself, shot by shot: `set` (`open`, `fire`, `train`, `platform`), `eye` and `look` (the way of the lens), `say` (words under the picture) and `music` (a phrase of `src/story/theme.js`). `src/story/film.js` says the rest. The words and the tune are **invented**. A new kind of step is an entry of `STEPS` in `src/story/index.js` and of `KINDS` in `check.js`.
+These say why they were lost with `fail` (she walked away) and `poor` (not good enough). `start` is a `station` or `at`, where the story waits for that mission; `places` are spots with a `name`; `feast: true` dresses the town; and somebody of the cast may stand in a second spot under another name with `is`.
+
+Any step may have `text` (the goal; `*word*` is what to look for), a `hint`, a `message` on the phone and `checkpoint: true`, where a retry begins. Goals and dialogue are English. `node --test tools/play/story.test.mjs` reads every file. `film` names a film shown before the mission, once, and again when it is begun anew: a file of the same folder, listed in `films`. It is played in the town itself, shot by shot: `set` (`open`, `fire`, `train`, `platform`), `eye` and `look` (the way of the lens), `say` (words under the picture) and `music` (a phrase of `src/story/theme.js`). `src/story/film.js` says the rest. The words and the tune are **invented**. A new kind of step is an entry of `STEPS` in `src/story/index.js` or of `DEEDS` in `src/story/deeds.js`, and of `KINDS` in `check.js`.
 
 ## Landmarks and the modernista route
 

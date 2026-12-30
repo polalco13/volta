@@ -46,8 +46,9 @@ export class Races {
     const { Season } = await import('./season.js');
     return this.season ??= new Season(this);
   }
-  async begin(id, kit = null) {
-    const race = RACES.find(r => r.id === id), D = this.drive; if (!race || this.on) return; if (D.taxi.on) return D.ui.toast('Taxi mode', 'Press X to go off duty first.', '', 2200); if (D.chase?.on) return D.ui.toast('Not now', 'First lose the police.', '', 2200); this.close(); this.dare.drop(); this.meet.clear(); this.state = 'coming'; this.race = race;
+  /** guest: the only rival, for whom nothing is won or written down: the story's (src/story). */
+  async begin(id, kit = null, guest = null) {
+    const race = RACES.find(r => r.id === id), D = this.drive; if (!race || this.on) return; if (D.taxi.on) return D.ui.toast('Taxi mode', 'Press X to go off duty first.', '', 2200); if (D.chase?.on) return D.ui.toast('Not now', 'First lose the police.', '', 2200); this.close(); this.dare.drop(); this.meet.clear(); this.state = 'coming'; this.race = race; this.guest = guest;
     const entry = this.entry = {};
     try {
       if (!this.course) {
@@ -74,9 +75,10 @@ export class Races {
     } catch (e) { if (this.entry !== entry) return; console.error(e); this.stop(); D.ui.toast('This race cannot start', 'Try another one.', '', 3000); }
   }
   /** The light has turned green for a dare: from where both stand. */
-  off(n, prize) { const D = this.drive; this.close(); Object.assign(this, { race: n.race, way: n.route.way, gates: n.route.gates, line: n.line, rivals: [n.r], prizes: [prize], gate: 0, time: 0, t: 0, done: [], out: [], lapGates: 0, turn: (this.turn || 0) + 1, start: { x: n.x, z: n.z, yaw: n.yaw, at: 0 } }); this.way.seconds = this.way.len / 27; n.r.pilot.start(0); D.traffic.racers = [n.r.item]; this.near = this.count(D.body, { gate: 0 }); D.gps().follow(this.way, this.gates.at(-1), this.race.name); this.mark(); this.startGuide(); this.board.racing(true); this.fast(true); this.green(); }
+  off(n, prize) { const D = this.drive; this.close(); this.guest = null; Object.assign(this, { race: n.race, way: n.route.way, gates: n.route.gates, line: n.line, rivals: [n.r], prizes: [prize], gate: 0, time: 0, t: 0, done: [], out: [], lapGates: 0, turn: (this.turn || 0) + 1, start: { x: n.x, z: n.z, yaw: n.yaw, at: 0 } }); this.way.seconds = this.way.len / 27; n.r.pilot.start(0); D.traffic.racers = [n.r.item]; this.near = this.count(D.body, { gate: 0 }); D.gps().follow(this.way, this.gates.at(-1), this.race.name); this.mark(); this.startGuide(); this.board.racing(true); this.fast(true); this.green(); }
   /** Who drives against you: others each time, never the same twice in one race. */
   crew(race, n) {
+    if (this.guest) return [this.guest];
     const opponent = this.season?.opponent(race.id);
     if (opponent) return [opponent];
     if (this.season?.duel) this.season.cancel();
@@ -183,6 +185,7 @@ export class Races {
   }
 
   finish(eliminated = 0) {
+    if (this.guest) return this.settle();
     const S = this.store, id = this.race.id, before = S.best[id], dare = id === 'dare', duel = this.season?.duel;
     if (!eliminated) { this.mine = this.time; this.near = 0; }
     const L = this.order(), place = L.findIndex(q => q.me) + 1, prize = eliminated ? 0 : this.prizes[place - 1] || 0;
@@ -203,6 +206,7 @@ export class Races {
     if (eliminated || chase.on) { this.rivals = []; this.drive.traffic.racers = []; }
     place < 4 && !eliminated ? this.drive.sound.found() : this.drive.sound.ping(392, .5, .06, 'triangle'); emit('race', { id, state: 'done', place, time: this.time });
   }
+  settle() { this.mine = this.time; this.near = 0; const id = this.race.id, place = this.order().findIndex(q => q.me) + 1; this.board.racing(false); this.board.start(null); this.state = 'done'; this.after(); emit('race', { id, state: 'done', place, time: this.time }); }
   showResult() {
     const result = this.pending;
     this.pending = null;

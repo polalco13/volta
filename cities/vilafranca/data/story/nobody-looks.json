@@ -1,0 +1,44 @@
+{
+  "id": "nobody-looks",
+  "title": "Nobody Looks at a Dancer",
+  "text": "Baldiri is at the Casino tonight, and he talks when there is music.",
+  "clock": "night",
+  "reward": 80,
+  "start": { "at": [41.34557, 1.70063], "yaw": 235 },
+  "cast": { "magi": { "at": [41.345123, 1.698421], "yaw": 100 } },
+  "steps": [
+    { "do": "go", "to": "magi", "near": 5, "text": "Meet *Magí* outside the Casino.", "hint": "Rambla de Sant Francesc, two minutes on foot.", "checkpoint": true,
+      "message": { "from": "magi", "text": "He’s upstairs, buying drinks for everybody. Never trust that." } },
+    { "do": "talk", "with": "magi", "lines": [
+      { "who": "magi", "say": "Linen suit, under the boxes. That’s Baldiri." },
+      { "choose": [
+        { "say": "I’ll just go and ask him.", "then": [{ "who": "magi", "say": "And he’ll just tell you? He hasn’t told his own mother what he paid for the car." }] },
+        { "say": "What do I do?", "then": [{ "who": "magi", "say": "Nothing that looks like something." }] }
+      ] },
+      { "who": "magi", "say": "Dance. Nobody looks twice at somebody who’s dancing, and from the floor you hear everything." },
+      { "who": "you", "say": "You haven’t seen me dance." },
+      { "who": "magi", "say": "Then once will be enough." }
+    ] },
+    { "do": "dance", "room": "casino", "good": 0.6, "text": "Dance until *Baldiri* stops looking.", "hint": "E when the ring closes. Ten of sixteen on the beat will do.", "fail": "You walked off the floor", "poor": "Baldiri has noticed you", "checkpoint": true },
+    { "do": "overhear", "room": "casino", "who": ["baldiri", "friend"], "lines": [
+      { "who": "friend", "say": "And the family? Has nobody asked?" },
+      { "who": "baldiri", "say": "Who’s going to ask? The old man is gone, and I have the papers." },
+      { "who": "friend", "say": "But he paid you. I was there. He counted it out on the table." },
+      { "who": "baldiri", "say": "Every last cent. I wrote him a receipt, and he left it lying next to his coffee. A trusting man." },
+      { "who": "friend", "say": "And you picked it up?" },
+      { "who": "baldiri", "say": "I keep everything. It’s in the folder with the rest." },
+      { "who": "baldiri", "say": "On the first the devils put out the last fire, the vines are mine, and nobody reads a folder in the smoke." }
+    ] },
+    { "do": "talk", "with": "magi", "lines": [
+      { "who": "you", "say": "He paid. All of it. Baldiri has had the receipt all along." },
+      { "who": "magi", "say": "And I’ve been telling the whole town he owed me a coffee." },
+      { "choose": [
+        { "say": "I’ll go to the police.", "then": [{ "who": "magi", "say": "They’ll remember you. They were very interested in that van." }] },
+        { "say": "I’ll take the folder.", "then": [{ "who": "magi", "say": "You’ve already taken one thing that wasn’t yours this week. Look how that went." }] }
+      ] },
+      { "who": "magi", "say": "There’s one thing Baldiri can’t say no to. He thinks nobody knows the road through the vines the way he does." },
+      { "who": "you", "say": "A race." },
+      { "who": "magi", "say": "I’ll tell him you said he drives like a notary." }
+    ] }
+  ]
+}
