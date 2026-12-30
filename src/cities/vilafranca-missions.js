@@ -10,6 +10,8 @@ export const CLUB = { at: [41.345193, 1.698530], yaw: 49.45 };
 export const CINEMA = { at: [41.345631, 1.697051], yaw: 244.73 };
 /** The front of El Grill Vilafranca, Rambla de Nostra Senyora 49 (src/models/el_grill_vilafranca.js). */
 export const GRILL = { at: [41.344767, 1.699612], yaw: 143.53, keep: [-5, 5, 0, 5] /* its terrace, where no tree may grow: tools/town_scan.py */ };
+/** The door on the right of Cal Figarot, Carrer del General Prim 11: src/vila/figarot.js */
+export const FIGAROT = { at: [41.345857, 1.696576], yaw: 205.47 };
 /** Where the beasts of the Festa Major stand: [lat, lon] and the way they look, in degrees. That they stand there, and on every day of the year, is INVENTED; what is said of them is not (ca.wikipedia.org). */
 export const BEASTS = [
   { id: 'drac_vilafranca', name: "El Drac", at: [41.346717, 1.697259], yaw: 0, text: "Written about since 1600. 3.95 metres, 107 kilos, and six places for fire: three in the mouth, one on each wing, one on the tail." },
@@ -33,6 +35,7 @@ export const MISSIONS = {
     ['grill', 'Have something at El Grill', 'The red front on Rambla de Nostra Senyora, by the wooden pergola. Order at the bar or sit down outside, and finish what they bring you.', { name: 'El Grill Vilafranca', at: GRILL.at }],
     ['work', 'Earn your first wage', 'Ask for a shift with E: at the last market stall, in the booth of the Casino, in the cellar at Mastinell, among the vines, at El Grill or at the Kubrick. Menu, Work shows them all.', { name: 'Market stall', at: [41.34493, 1.69867] }],
     ['shop', 'Spend your first wages', 'Seven shops of the town let you in. Try Cudié, on the corner of the Rambla: walk up to the counter and press E.', { name: 'Cudié', at: [41.345683, 1.697545] }],
+    ['colla', 'Hold a tower at Cal Figarot', 'It is rehearsal night at Carrer del General Prim 11. Go through the house to the courtyard, have your sash wound, and take a place in the pinya.', { name: 'Cal Figarot', at: FIGAROT.at }],
     ['beasts', 'Find the beasts of the Festa Major', 'The dragon, the eagle, the giants and the big-heads stand about the old town. Look at each of them closely.', { name: 'The dragon', at: BEASTS[0].at }],
   ],
   drive: [
