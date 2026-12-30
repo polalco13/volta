@@ -27,10 +27,14 @@ export function own(rel) { if (BCN || !/^(data|cover)\//.test(rel)) return null;
 /** Drawn or measured for Barcelona's streets, and of no use anywhere else. */
 const LEAVE = ['cover/reel.mp4', 'data/cells', 'data/atlas', 'data/ghosts', 'data/spawn', 'data/film-santa.bin.gz'];
 const TYPES = { '.json': 'application/json', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
+/** Models no street of this city shows: another city's landmarks and, without a harbour, the boats. Three quarters of the code, and once more in every worker. src/props.js asks Plaça de Francesc Macià for the shape of its island, so that one stays. */
+let spare; const strangers = () => spare ??= (async () => { globalThis.self ??= globalThis; const { CAT } = await import('../src/models/index.js'); return new Set(Object.entries(CAT).filter(([id, { meta: m }]) => id !== 'placa_francesc_macia' && (m?.kind === 'landmark' ? (m.city || 'barcelona') !== CITY : m?.kind === 'boat')).map(([id]) => id)); })();
+/** src/models/index.js without them. */
+async function ours(code) { const out = await strangers(), gone = []; code = code.replace(/^import \* as (m\d+) from '\.\/(\w+)\.js';\n/gm, (all, m, id) => out.has(id) ? (gone.push(`${id}: ${m}`), '') : all); const drop = new Set(gone); return code.replace(/export const CAT = \{ (.*) \};/, (_, L) => `export const CAT = { ${L.split(', ').filter(q => !drop.has(q)).join(', ')} };`); }
 /** For Vite: the name of the city in the code, its page, and its own files over those of public/. */
 export const cityPlugin = () => ({
   name: 'city', enforce: 'pre',
-  transform: (code, id) => id.split('?')[0].endsWith('/src/city.js') ? { code: named(code), map: null } : null,
+  transform: async (code, id) => { const f = id.split('?')[0]; return f.endsWith('/src/city.js') ? { code: named(code), map: null } : !BCN && f.endsWith('/src/models/index.js') ? { code: await ours(code), map: null } : null; },
   transformIndexHtml: { order: 'pre', handler: cityHtml },
   configureServer(server) { server.middlewares.use((req, res, next) => { const f = own(decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, '')); if (!f) return next(); res.setHeader('content-type', TYPES[path.extname(f)] || 'application/octet-stream'); res.setHeader('cache-control', 'no-store'); fs.createReadStream(f).pipe(res); }); },
 });
