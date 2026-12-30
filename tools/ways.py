@@ -1,5 +1,5 @@
 """The way every bus line really takes, as a chain of our own streets: lanes, one-way streets and lights then follow by themselves. Run it again whenever public/data/streets.json or the timetable is made anew: a way names streets by their number.
-usage: python3 -I tools/ways.py <tmb.zip> <amb.zip> [--osm bus-ways.json] [--report report.json]     GTFS files; --osm: ways where OpenStreetMap lets buses go against a one-way street or through a walking street
+usage: python3 -I tools/ways.py <tmb.zip> <amb.zip> [--osm bus-ways.json] [--report report.json]     GTFS files; --op: whose they are, if not by their names (tools/town_bus.py); --osm: ways where OpenStreetMap lets buses go against a one-way street or through a walking street
 writes public/data/transit/ways.json: { n: streets in the map, ways: [way] }
   way = { l: line, op: 'tmb' | 'amb', d: 0 | 1, k: hash of its stop ids, n: number of stops, on: share of its length inside the city that lies on streets a bus may use,
           p: pieces, each [first street * 2 + (1 along it), 'turns'] or [x, z, x, z, ...] where there is no street of ours (a yard, the land beyond the edge),
@@ -9,8 +9,9 @@ A hidden Markov model does the matching: every 12 m of the shape of the timetabl
 """
 import base64, collections, csv, heapq, io, json, math, re, struct, sys, zipfile
 from pathlib import Path
-ROOT = Path(__file__).resolve().parent.parent; DATA = ROOT / 'public/data'
-C = {k: float(v) for k, v in re.findall(r'export const ([A-Z0-9]+) = (-?[\d.]+);', (ROOT / 'src/city.js').read_text())}
+sys.path.insert(0, str(Path(__file__).resolve().parent))   # python -I leaves it out
+import city
+ROOT, DATA, C = city.ROOT, city.DATA, vars(city)
 argv = sys.argv[1:]; opt = lambda k: argv[argv.index(k) + 1] if k in argv else None
 OSM, REPORT = opt('--osm'), opt('--report'); FILES = [a for i, a in enumerate(argv) if a.endswith('.zip')]
 xz = lambda lon, lat: ((float(lon) - C['LON0']) * C['KX'], -(float(lat) - C['LAT0']) * C['KZ'])
@@ -213,7 +214,7 @@ def b36(v): s = ''; v = int(v); return '0' if not v else ''.join(reversed([ABC[(
 def rows(z, name): return csv.DictReader(io.TextIOWrapper(z.open(name), 'utf-8-sig'))
 ways, report = [], []; bounds = head['bounds']
 for f in FILES:
-    op = 'amb' if 'amb' in Path(f).name else 'tmb'
+    op = opt('--op') or ('amb' if 'amb' in Path(f).name else 'tmb')
     with zipfile.ZipFile(f) as z:
         routes = {r['route_id']: r for r in rows(z, 'routes.txt') if r['route_type'] in ('3', '700', '702', '704')}; live = {r['service_id'] for r in rows(z, 'calendar_dates.txt') if r['exception_type'] == '1' and r['date'] >= '20261123'}
         cal = {r['service_id'] for r in rows(z, 'calendar.txt') if r.get('end_date', '') >= '20261123' and '1' in (r.get(d) for d in ('monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'))} if 'calendar.txt' in z.namelist() else set()

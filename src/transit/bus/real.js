@@ -7,7 +7,8 @@ import { spec as long } from '../../models/tmb_bus_long.js';
 import { spec as amb } from '../../models/amb_bus.js';
 import { spec as aero } from '../../models/aerobus.js';
 import { inside, move, carrier, layout } from './inside.js';
-const SPEC = { tmb_bus: city, tmb_bus_long: long, amb_bus: amb, aerobus: aero }, NEAR = 38, MOST = 3; // at NEAR its painted glass still hides the inside, see veil() in src/models/tmb_bus.js
+/** Vilafranca puts its own bus in here (src/vila/bus.js). */
+export const SPEC = { tmb_bus: city, tmb_bus_long: long, amb_bus: amb, aerobus: aero }, NEAR = 38, MOST = 3; // at NEAR its painted glass still hides the inside, see veil() in src/models/tmb_bus.js
 const frame = () => new Promise(r => requestAnimationFrame(r)), E = new THREE.Euler(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1);
 
 export class Real {

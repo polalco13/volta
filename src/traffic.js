@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { H, under } from './land.js';
 import { sizeOf as crowdSize } from './seen.js';
 import { hash, clamp, damp, angleTo } from './data.js';
-import { SIDE } from './city.js';
+import { SIDE, BCN } from './city.js';
 import { Fleet } from './world.js';
 import { riseOf } from './sticky.js';
 import { Tuners } from './drive/race/tuners.js';
@@ -14,13 +14,15 @@ import { bustle } from './people/tourists.js';
 
 const CARS = [0x17191b, 0x9da2a6, 0xd9dbda, 0x2a3f5f, 0x4c5155, 0x6e1519, 0x2d4438, 0x77848d], OLD = [0x7a1f1c, 0xd8cfb4, 0x2f5a46, 0x9fb7c4, 0xc99a2e, 0x27476b], COAT = [0x23262b, 0x2d3a52, 0x5b4a3a, 0x8a7a5e, 0x6e2c2f, 0x39473c, 0x7b8086, 0xb89b6e, 0x4a5f78, 0xc9c2b2, 0x9b3b2d, 0xd2a63c];
 // buses have no share: they come by the timetable (src/transit/buses.js). late: loaded by call(), when it is first needed. share of traffic, length, half width, colours; top: biggest road class it keeps to; slow: metres a second
-export const KINDS = [
+const ALL = [
   { id: 'taxi_bcn', p: 20, L: 4.65, w: .92, c: [0xffffff] }, { id: 'moto_scooter', p: 16, L: 1.9, w: .42, c: [0xe9eae8, 0x17191b, 0x8a1418, 0x20365c, 0x9da2a6], slow: 9, wheel: .27 }, { id: 'cargo_bike', p: 4, L: 1.9, w: .4, c: COAT, slow: 5, wheel: .31 }, { id: 'van_white_bcn', p: 6, L: 4.4, w: .95, c: [0xf1f1ee, 0xe4e6e6], grime: .6 },
   { id: 'car_hatch', p: 9, L: 4.15, w: .9, c: CARS }, { id: 'car_saloon', p: 5, L: 4.7, w: .93, c: CARS }, { id: 'car_suv', p: 7, L: 4.5, w: .94, c: CARS }, { id: 'car_small', p: 8, L: 3.85, w: .88, c: CARS }, { id: 'car_electric', p: 4, L: 4.7, w: .94, c: CARS },
   { id: 'white_van', p: 6, L: 5.5, w: 1, c: [0xf1f1ee, 0xe4e6e6], grime: .72 }, { id: 'guardia_urbana', p: 2, L: 4.5, w: .94, c: [0xffffff], siren: .3 }, { id: 'ambulance_bcn', p: 1.5, L: 5.95, w: 1.02, c: [0xffffff], siren: .7, top: 4 }, { id: 'bin_lorry', p: 1.5, L: 8.3, w: 1.18, c: [0xffffff], top: 4, wheel: .47 },
   { id: 'tmb_bus', p: 0, L: 12, w: 1.28, c: [0xffffff], top: 3, wheel: .48 }, { id: 'tmb_bus_long', p: 0, L: 18, w: 1.28, c: [0xffffff], top: 3, wheel: .48 }, { id: 'amb_bus', p: 0, L: 12, w: 1.28, c: [0xffffff], top: 3, wheel: .48 }, { id: 'aerobus', p: 0, L: 12, w: 1.28, c: [0xffffff], top: 3, wheel: .48 }, { id: 'bus_turistic', p: 0, L: 12, w: 1.28, c: [0xffffff], top: 3, wheel: .48 },
   { id: 'moto_guardia', p: 0, L: 1.9, w: .42, c: [0xffffff], wheel: .27, late: true },
 ];
+/** Vilafranca has one bus of its own in place of four of Barcelona's; src/vila/bus.js drives it. */
+export const KINDS = BCN ? ALL : [...ALL.filter(k => !/^(tmb_bus_long|amb_bus|aerobus|bus_turistic)$/.test(k.id)), { id: 'vila_bus', p: 0, L: 10.4, w: 1.28, c: [0xffffff], top: 3, wheel: .48, doors: [[-4.62, -3.32], [-.98, .32]] }];
 const TOTAL = KINDS.reduce((a, k) => a + k.p, 0);
 // how far ahead a driver looks, step by step (metres); boxes are [x, z, forward x, forward z, half length, half width]
 const LOOK = [0, .7, 1.5, 2.4, 3.5, 4.8, 6.3, 8, 10, 12.3, 15, 18, 21.5, 25.5, 30, 35.5, 42], Q0 = {}, Q1 = {}, M0 = [0, 0, 0, 0, 0, 0], M1 = [0, 0, 0, 0, 0, 0], M2 = [0, 0, 0, 0, 0, 0], FAR = { x: 1e6, z: 1e6 };
