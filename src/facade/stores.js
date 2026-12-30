@@ -5,11 +5,11 @@ import { STORES } from '../stores/index.js'; import { BCN } from '../city.js';
 import { compile, FINISH, uber } from '../kit.js';
 import { project, clamp } from '../data.js';
 import { H as groundAt } from '../land.js';
-import { settle } from './shader.js';
+import { settle } from './shader.js'; import { premisesBy } from './chains.js';
 
 const PAVE = .12, NEAR = 84, FAR = 210, LIST = BCN ? Object.values(STORES) : [], at = {};
-/** Another city brings its own shops, before the first house is built; those of Barcelona stay at home. */
-export async function loadStores() { if (!BCN) LIST.push(...Object.values((await import('../vila/storefronts.js')).STORES)); }
+/** Another city brings its own shops, and what the nameless ones sell, before the first house is built; those of Barcelona stay at home. */
+export async function loadStores() { if (BCN) return; const [a, b] = await Promise.all([import('../vila/storefronts.js'), import('../vila/premises.js')]); LIST.push(...Object.values(a.STORES)); premisesBy(b.premises); }
 export const stats = { placed: [], built: 0 };
 const note = q => { if (!stats.placed.some(p => p[0] === q[0] && p[1] === q[1] && p[2] === q[2])) stats.placed.push(q); }; // a cell may come back
 /** The fixed places of all stores: { m, x, z, nx, nz }. A third number after lat, lon is the compass direction the front faces. */
