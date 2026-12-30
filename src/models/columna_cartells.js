@@ -1,0 +1,8 @@
+// The round column for posters on Plaça del Penedès, crowned by a cage of bars: two of them on a photograph of the Cadastre. The posters are shapes of colour, not copies. 3.6 m estimated.
+export const meta = { id: 'columna_cartells', name: 'Poster column', kind: 'street', about: 'Layer upon layer of concerts that have already been.' };
+export function build(k, detail) {
+  const { lathe, rod, put, box } = k, far = !!detail, n = far ? 10 : 32, H = k.hash, matte = [lathe([[.5, .18], [.5, 2.55]], 0xd9d6ce, n)], paint = [lathe([[.56, 0], [.56, .14], [.51, .18]], 0x3c4245, n), lathe([[.5, 2.55], [.54, 2.57], [.54, 2.63], [.44, 2.66]], 0x3c4245, n), lathe([[.6, 3.32], [.68, 3.36], [.68, 3.42], [0, 3.5]], 0x3c4245, n), lathe([[.36, 2.64], [.36, 3.34]], 0x23282a, n)];
+  const C = [0xb23a2c, 0x27324a, 0xe4b63a, 0x171717, 0xe9e5da, 0x3f7a8c, 0x7a2f55]; const g = []; for (let j = 0; j < 4; j++) for (let i = 0; i < 9; i++) { if (H(i, j + 3) < .14) continue; const a = (i + H(i, j) * .3) / 9 * 6.283, w = .24 + H(i, j + 20) * .07, y = .5 + j * .56 + (H(i, j + 9) - .5) * .06, c = C[Math.floor(H(i, j + 40) * 7)]; for (const s of far ? [0] : [-1, 0, 1]) { const b = a + s * w / 1.52; g.push(put(box(w * (far ? 1.1 : .345), .5, .004, c), { at: [Math.sin(b) * .503, y, Math.cos(b) * .503], rot: [0, b, 0] })); } if (!far) { g.push(put(box(w * .3, .05, .004, 0xf3efe4), { at: [Math.sin(a) * .5075, y + .14, Math.cos(a) * .5075], rot: [0, a, 0] })); } }
+  matte.push(...g); const m = far ? 8 : 28; for (let i = 0; i < m; i++) { const a = i / m * 6.283, s = Math.sin(a), c = Math.cos(a); paint.push(rod([s * .46, 2.62, c * .46], [s * .62, 3.36, c * .62], .012, 0x596064, .012, far ? 3 : 5)); }
+  return { parts: { matte, paint } };
+}

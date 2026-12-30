@@ -1,0 +1,6 @@
+// A clipped hedge standing by itself, 3 m long, 1 m wide and 1.05 m tall: they close the paving of Plaça del Penedès towards the sand. Places and lengths from the orthophotos of 2010 and 2024, height estimated from a photograph of the Cadastre. Along x.
+export const meta = { id: 'bardissa_curta', name: 'Clipped hedge', kind: 'street', about: 'Good for hide-and-seek if you are under seven.' };
+export function build(k, detail) {
+  const far = !!detail, H = k.hash, matte = [k.box(2.84, .92, .84, 0x222f1c, 0, .5, 0)], leaf = [], n = far ? 170 : 1500; for (let i = 0; i < n; i++) { const f = H(i, 1), u = (H(i, 2) - .5) * 2.96, v = (H(i, 3) - .5) * .96, y = .06 + H(i, 4) * .96, j = (H(i, 5) - .5), s = far ? .21 : .068; let at, rot; if (f < .36) { at = [u, 1 + j * .07, v]; rot = [-1.57 + j, H(i, 6) * 6.3, 0]; } else if (f < .84) { const q = f < .6 ? 1 : -1; at = [u, y, q * (.47 + j * .06)]; rot = [j, q > 0 ? 0 : 3.14, H(i, 6) * 6.3]; } else { const q = f < .92 ? 1 : -1; at = [q * (1.47 + j * .06), y, v]; rot = [j, q * 1.57, H(i, 6) * 6.3]; } leaf.push(k.put(k.paint(new k.THREE.PlaneGeometry(s, s * 1.3), [0x3f5a2e, 0x34502a, 0x4c6a38, 0x2c4424][i % 4]), { at, rot })); }
+  return { parts: { matte, leaf } };
+}
