@@ -28,7 +28,7 @@ export class Stall {
       J.time = J.long = 13 - J.level * 2; this.show({ who, title: `${euro(total)}, please`, text: `They hand you ${euro(note)}. How much goes back?` }, [change, ...wrong].map((v, i) => ({ text: euro(v), good: !i })), right => { if (right) { J.right++; if (good) J.tips += J.time > J.long * .5 ? 1 : .5; this.G.sound.ping?.(1250, .12, .05, 'triangle'); } else this.G.ui.toast('They count it again', 'And then you do.', '', 2200); J.n++; this.next(); });
     });
   }
-  show(o, L, done) { const J = this.job, k = J.n * 5 + J.seed + (o.title.length % 3), M = L.map((q, i) => [hash(i, k), q]).sort((a, b) => a[0] - b[0]).map(q => q[1]); this.F.ask.show({ chat: true, ...o, options: M.map(q => ({ text: q.text, go: () => done(q.good) })) }); }
+  show(o, L, done) { const J = this.job, k = J.n * 5 + J.seed + (o.title.length % 3), M = L.map((q, i) => [hash(i, k), q]).sort((a, b) => a[0] - b[0]).map(q => q[1]); this.F.ask.show({ chat: true, sudden: true, ...o, options: M.map(q => ({ text: q.text, go: () => done(q.good) })) }); }
   step(dt) {
     const J = this.job; if (!J) return; const F = this.F; if (!F.on || F.floor || F.act?.name !== 'stall') return this.end(true); if (!F.ask.open) { if (J.time) return this.end(true); return; } /* the card was closed with Esc */
     J.time -= dt; F.ask.chase(`Customer ${Math.min(J.n + 1, J.all)} of ${J.all}`, `${Math.max(0, Math.ceil(J.time))} s`, 0); if (J.time <= 0) { F.ask.close(); this.G.ui.toast('They went to the next stall', 'With their bag, their money and an opinion.', '', 2400); J.n++; this.next(); }

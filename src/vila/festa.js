@@ -24,7 +24,7 @@ export class Festa {
   }
   over(a, { score = 1, note = '', rows = [] }) {
     const D = this.saved.done, first = D[a.id] === undefined, i = this.acts.indexOf(a), next = this.acts[i + 1]; D[a.id] = Math.max(D[a.id] || 0, Math.round(score * 100)); this.G.ui.save(); if (first) this.G.sound.found?.(); emit('festa', { act: a.id, score }); if (this.acts.every(q => D[q.id] !== undefined)) emit('vila', { id: 'festa' });
-    this.G.foot.ask.show({ chat: true, who: 'Festa Major', title: a.name, text: note, rows, options: [...next ? [{ text: `On to: ${next.name}`, go: () => this.go(next.id) }] : [], { text: 'Once more', go: () => this.go(a.id) }, { text: 'Stay a while', go: () => {} }, { text: 'Back to an ordinary day', go: () => this.end() }] });
+    this.G.foot.ask.show({ chat: true, sudden: true, who: 'Festa Major', title: a.name, text: note, rows, options: [...next ? [{ text: `On to: ${next.name}`, go: () => this.go(next.id) }] : [], { text: 'Once more', go: () => this.go(a.id) }, { text: 'Stay a while', go: () => {} }, { text: 'Back to an ordinary day', go: () => this.end() }] });
   }
   page(q) {
     const D = this.saved.done, n = this.acts.filter(a => D[a.id] !== undefined).length; el('p', '', 'The Festa Major of Sant Fèlix fills the last days of August. Here it waits for you all year: pick an act and you stand in the middle of it.', q);

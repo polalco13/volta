@@ -21,6 +21,8 @@ export class Thieves {
   /** Seconds between two thefts here, on average. */
   often(x, z) { if (onRambla(this.s, x, z)) return RAMBLA; for (const [a, b, r, s] of SPOTS) if (Math.hypot(a - x, b - z) < r) return s; for (const o of this.metros()) if (Math.hypot(o.x - x, o.z - z) < 40) return 420; if (off(x, z, SHORE.slice(0, 13)) < 160) return 420; return RARE; }
   ahead(p) { const B = this.B, dx = p.x - B.x, dz = p.z - B.z, d = Math.hypot(dx, dz); return { d, f: (dx * this.bf[0] + dz * this.bf[1]) / (d || 1) }; }
+  /** Seconds on a rambla until the crew comes, on average. In Vilafranca the ramblas are the way to every door, not the place one goes to be robbed: whoever walks there is mostly left alone, never where E has something to do, and so is the rider who has caught one. */
+  pause(walking) { if (BCN) return 6; const { walk: { foot }, missions } = this.play; return walking ? foot.h ? 1e9 : 300 : missions?.done.thief ? 120 : 6; }
   ambush() { return !this.job && !!this.play && new Crew(this).start(); }
   /** Picks a tourist well ahead and somebody who will rob them. id: who is the thief, for tests. */
   plan(id = ANYBODY[Math.floor(this.dice() * ANYBODY.length)]) {
@@ -92,7 +94,7 @@ export class Thieves {
       if ((this.rest -= dt) > 0 || !(live || walking) || bv <= 1 || dt <= 0) return;
       const s = this.often(B.x, B.z);
       if (s === RAMBLA) {
-        if ((walking || !this.play?.snatch.on) && this.dice() < dt / 6 && !this.ambush()) this.rest = 1.5;
+        if ((walking || !this.play?.snatch.on) && this.dice() < dt / this.pause(walking) && !this.ambush()) this.rest = 1.5;
       } else if (live && this.t > 25 && this.dice() < dt / (s - 55) && !this.plan()) this.rest = 1.5;
       return;
     }
