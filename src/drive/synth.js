@@ -1,9 +1,10 @@
-/** The electric car as sound, worked out sample by sample from what gauge.js tells: no recording, no loop. Runs in the AudioWorklet (worklet.js) and in Node (tools/drive/listen.mjs). */
-import { AT, W, R, LIGHT, SETTS } from './gauge.js';
+import { AT, W, R, LIGHT, SETTS, SIZE, VOICES } from './gauge.js';
 import { RADIUS } from './body.js';
+import { Band, BLOCK, Slide, clamp, ease, sine, soft } from './dsp.js';
+import { Exhaust } from './exhaust.js';
 
 /**
- * What the motor sounds like. calm: close to a real electric car, tyres and wind come first. sport: a full voice that climbs with the speed and opens up under load. race: rawer, louder, with a siren on top. engine: no motor at all, for a car with a petrol engine (engine.js).
+ * What the motor sounds like. calm: close to a real electric car, tyres and wind come first. sport: a full voice that climbs with the speed and opens up under load. race: rawer, louder, with a siren on top. engine: no electric motor.
  * pull, coast, regen: how loud each multiple of the motor's turning (ORDERS) is while it works, rolls and brakes; level: loudness of the three in dB; bite: how far it is driven into saturation, rolling and pulling; open: how bright, in hertz, rolling and more under load; rough: ripple of the torque; song: the inverter; kick: the push at a start.
  */
 export const CHARACTERS = {
@@ -12,31 +13,17 @@ export const CHARACTERS = {
   engine: { pull: [0, 0, 0, 0, 0, 0, 0, 0, 0], coast: [0, 0, 0, 0, 0, 0, 0, 0, 0], regen: [0, 0, 0, 0, 0, 0, 0, 0, 0], level: [-90, -90, -90], bite: [.5, .9], open: [700, 1900], rough: 0, song: 0, kick: 0 },
   race: { pull: [.8, .75, .95, .5, .9, .35, .62, .45, .1], coast: [.35, .8, .4, .4, .22, .12, .05, .03, .01], regen: [.1, .4, .3, .5, .9, .3, .6, .25, .06], level: [-32, -12.5, -23.5], bite: [1, 3.6], open: [900, 4300], rough: .4, song: 1.3, kick: 1.2 },
 };
-const ORDERS = [1, 2, 3, 4, 6, 8, 12, 16, 24], GEAR = [9.2, 9.13], DEEP = 4, BLOCK = 64, QUIET = .4;
-
-const TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v, ease = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, dB = v => 10 ** (v / 20), lerp = (a, b, t) => a + (b - a) * t;
-const TABLE = Float32Array.from({ length: 4098 }, (_, i) => Math.sin(i / 4096 * TAU));
-/** Sine of so many turns, 0 or more. */
-const sine = p => { const x = (p - (p | 0)) * 4096, i = x | 0; return TABLE[i] + (TABLE[i + 1] - TABLE[i]) * (x - i); };
-/** Rounds off what is too loud; small values pass unchanged. */
-const soft = x => { const y = x < -3 ? -3 : x > 3 ? 3 : x; return y * (27 + y * y) / (27 + 9 * y * y); };
-
-/** A filter that may be retuned while it sounds (state variable, trapezoidal). */
-class Band {
-  constructor(rate, f, q) { this.rate = rate; this.a = this.b = 0; this.tune(f, q); }
-  tune(f, q = this.q) { this.f = f; this.q = q; const g = Math.tan(Math.PI * clamp(f, 10, this.rate * .45) / this.rate), k = this.k = 1 / q; this.g = g; this.a1 = 1 / (1 + g * (g + k)); this.a2 = g * this.a1; this.a3 = g * this.a2; return this; }
-  /** Only what lies about f; as loud at f as it came in. */
-  mid(x) { const v = x - this.b, m = this.a1 * this.a + this.a2 * v, l = this.b + this.a2 * this.a + this.a3 * v; this.a = 2 * m - this.a; this.b = 2 * l - this.b; return m * this.k; }
-  low(x) { const v = x - this.b, m = this.a1 * this.a + this.a2 * v, l = this.b + this.a2 * this.a + this.a3 * v; this.a = 2 * m - this.a; this.b = 2 * l - this.b; return l; }
-  /** What makes white noise of -1 to 1 through mid() come out with a loudness (rms) of 1. */
-  get even() { return 1 / Math.sqrt(Math.PI / 3 * this.f / this.q / this.rate); }
-}
-/** A number on its way to another without a step in it. */
-class Slide {
-  constructor(rate, sec, v = 0) { this.v = this.at = v; this.d = 0; this.k = 1 - Math.exp(-BLOCK / rate / sec); }
-  to(goal, k = this.k) { this.at += (goal - this.at) * k; this.d = (this.at - this.v) / BLOCK; }
-  next() { return this.v += this.d; }
-}
+const ORDERS = [1, 2, 3, 4, 6, 8, 12, 16, 24], DEEP = 4, QUIET = .4;
+const TAU = Math.PI * 2, dB = v => 10 ** (v / 20), lerp = (a, b, t) => a + (b - a) * t;
+const ELECTRIC = {
+  '': { ratio: [9.2, 9.13], orders: [1, 1, 1, 1, 1, 1, 1, 1, 1], gain: 1, regen: 1, kick: 1, ripple: 1, inverter: 1750 },
+  '3': { ratio: [9.04, 9], orders: [.65, 1, .6, 1.4, .7, 1.18, 1, 1, .8], gain: .94, regen: 1.16, kick: .95, ripple: .72, inverter: 2020 },
+  s: { ratio: [7.56, 7.5], orders: [1.32, 1.35, .63, 1.12, .68, .47, .83, .4, .35], gain: 1.08, regen: 1.35, kick: 1.25, ripple: .46, inverter: 1620 },
+  y: { ratio: [9.4, 9.12], orders: [.75, 1.42, .6, .94, .46, .74, .55, .4, .2], gain: .82, regen: 1, kick: .78, ripple: .62, inverter: 1860 },
+  cyberbeast: { ratio: [8.52, 8.19], orders: [1.85, 1.25, 1.22, .65, .98, .5, .25, .15, .12], gain: 1.16, regen: 1.3, kick: 1.54, ripple: 1.5, inverter: 1310 },
+  taycan: { ratio: [8.05, 8.42], low: 15.56, orders: [1.15, .58, 1.52, .87, 1.32, .65, .7, .55, .18], gain: 1.1, regen: 1.5, kick: 1.18, ripple: 1.1, inverter: 1500 },
+  carmen: { ratio: [10.26, 10.1], orders: [.56, .87, .78, 1.08, 1.35, 1.57, 1.32, 1, .62], gain: 1.05, regen: 1.4, kick: 1.1, ripple: .64, inverter: 2250 },
+};
 
 // loudness in dB of four bands of noise at 50 km/h, for each kind of ground: rumble, body, tread, hiss; then small stones, and joints: metres between them, how uneven, how deep
 const BANDS = [[88, .8], [330, .8], [930, .85], [3400, .6]], CLIMB = [.75, .85, .9, 1], CABIN = [11, 4, -7, -12];
@@ -51,8 +38,9 @@ const RATIO = [1, 1.09, .93, 1.16, .88, 1.05, .97, 1.12];
 
 export class CarSynth {
   constructor(rate, character = 'sport') {
-    this.rate = rate; this.seed = 9241; this.row = new Float32Array(AT.rival + LIGHT * 7); this.silent = 1e9; this.asleep = true; const S = (sec, v) => new Slide(rate, sec, v), B = (f, q) => new Band(rate, f, q), two = f => [f(0), f(1)];
+    this.rate = rate; this.seed = 9241; this.row = new Float32Array(SIZE); this.silent = 1e9; this.asleep = true; const S = (sec, v) => new Slide(rate, sec, v), B = (f, q) => new Band(rate, f, q), two = f => [f(0), f(1)];
     this.on = S(.09); this.cab = 0; this.speed = this.load = this.slow = this.regen = this.wind = this.wet = this.gone = this.trembles = this.way = 0; this.air = [0, 0];
+    this.exhaust = new Exhaust(rate); this.jitter = 0; this.pad = B(1800, 1.65); this.brake = S(.045);
     this.units = two(() => ({ at: 0, fast: 0, amps: ORDERS.map(() => S(.03)) })); this.bite = S(.04, 1); this.motor = S(.04); this.tone = two(() => B(1500, .62)); this.ripple = B(38, .7); this.rough = S(.05); this.song = { at: [0, 0, 0], hz: 2000, sway: 0, level: S(.03) }; this.kick = { at: 0, level: S(.035) }; this.wake = { at: 0, level: S(.12), left: 0 };
     this.roll = two(() => BANDS.map(q => ({ f: B(...q), g: S(.05) }))); this.blow = two(() => ({ f: B(330, .55), g: S(.08) })); this.rush = two(() => ({ f: B(620, .6), g: S(.018) })); this.spray = two(() => ({ f: B(5200, .6), g: S(.08) })); this.kinds = new Float32Array(6); this.kinds[0] = 1;
     this.joints = [0, 1, 2, 3].map(() => ({ next: .1, left: 0, long: 1, deep: 0 })); this.tiles = two(() => [B(128, 2), B(345, 1.7), B(1080, 1.1)]); this.tile = S(.04); this.tileBright = S(.05); this.grain = two(() => [B(1250, 1.8), B(3300, 1.3)]); this.stone = S(.04);
@@ -61,7 +49,7 @@ export class CarSynth {
     this.rivals = RATIO.map(k => ({ k, at: 0, cry: 0, hz: 0, tone: S(.05), hiss: S(.05), call: S(.04), l: S(.04), r: S(.04), f: B(750, .6), dull: 0, cut: .5 })); this.choose(character);
   }
   choose(name) { this.c = CHARACTERS[name] || CHARACTERS.sport; }
-  tell(row) { this.row.set(row); this.silent = 0; }
+  tell(row) { if (row[AT.on]) this.row.set(row); else this.row[AT.on] = 0; this.silent = 0; }
   chance() { return ((this.seed = Math.imul(this.seed, 1664525) + 1013904223 | 0) >>> 0) / 4294967296; }
   noise() { return (this.seed = Math.imul(this.seed, 1664525) + 1013904223 | 0) / 2147483648; }
   /** A random walk that stays about 0, as wide as 1, forgetting itself in sec seconds. */
@@ -76,26 +64,48 @@ export class CarSynth {
 
   /** Every 64 samples: from the row to where each sound has to go. */
   plan() {
-    const { row: q, rate, c } = this, sec = BLOCK / rate, near = (t, up) => 1 - Math.exp(-sec / (up ?? t)); this.silent += sec; const on = this.silent < QUIET ? q[AT.on] : 0;
+    const { row: q, rate } = this, sec = BLOCK / rate, near = t => 1 - Math.exp(-sec / t); this.silent += sec; const on = this.silent < QUIET ? q[AT.on] : 0;
+    this.voice = ELECTRIC[VOICES[q[AT.voice]]] || ELECTRIC[''];
     if (on && this.on.at < .01) this.arrive(); this.on.to(on); if (!on && this.on.at < 1e-5) { this.asleep = true; return; }
     this.cab += clamp(q[AT.inside] - this.cab, -sec / .12, sec / .12); const cab = ease(0, 1, this.cab);
     this.speed += (q[AT.speed] - this.speed) * near(.04); this.load += (q[AT.pull] - this.load) * near(q[AT.pull] > this.load ? .05 : .09); this.slow += (this.load - this.slow) * near(2.6); this.regen += (q[AT.regen] - this.regen) * near(.09); this.wet += (q[AT.wet] - this.wet) * near(.3); const v = this.speed;
-    this.planMotor(near, cab); this.planGround(v, cab, near); this.planTyres(v, cab, near); this.planRivals(q); if (this.cab > 0) for (const s of this.shell) for (const f of s) f.tune(17000 * (1350 / 17000) ** cab);
+    if (q[AT.cylinders]) {
+      this.jitter = this.stray(this.jitter, .046);
+      this.exhaust.plan(q, cab, near, this.jitter);
+    } else this.planMotor(near, cab);
+    this.pad.tune(1250 + 26 * Math.min(v, 42));
+    this.brake.to(q[AT.brake] * ease(.35, 4, v) * dB(-37 - 8 * cab) * this.pad.even);
+    this.planGround(v, cab, near); this.planTyres(v, cab, near); this.planRivals(q); if (this.cab > 0) for (const s of this.shell) for (const f of s) f.tune(17000 * (1350 / 17000) ** cab);
     const rub = this.rub, r = q[AT.scrape]; rub.g.to(ease(.3, 11, r) * dB(-15 - 3 * cab), r > 0 ? near(.015) : near(.07)); rub.f[1].tune(1250 + 14 * Math.min(r, 30)); if (r > 0) rub.side += (q[AT.side] - rub.side) * near(.03);
   }
   /** Fresh behind the wheel: nothing slides over from where the car was heard last. */
-  arrive() { const q = this.row; this.asleep = false; this.cab = q[AT.inside]; this.speed = q[AT.speed]; this.load = this.slow = q[AT.pull]; this.regen = q[AT.regen]; this.wet = q[AT.wet]; this.gone = 0; this.wake.left = 1; this.wake.at = 0; this.units.forEach((u, i) => u.fast = this.turning(i)); }
+  arrive() { const q = this.row; this.asleep = false; this.exhaust.model = null; this.cab = q[AT.inside]; this.speed = q[AT.speed]; this.load = this.slow = q[AT.pull]; this.regen = q[AT.regen]; this.wet = q[AT.wet]; this.gone = 0; this.wake.left = 1; this.wake.at = 0; this.units.forEach((u, i) => u.fast = this.turning(i)); }
   /** Turns a second of the motor on one axle: 0 in front, 1 behind. */
-  turning(i) { const q = this.row, k = AT.wheel + 8 * i; return Math.abs(q[k + W.rate] + q[k + 4 + W.rate]) / 2 / TAU * GEAR[i]; }
+  turning(i) {
+    const q = this.row, k = AT.wheel + 8 * (this.voice === ELECTRIC.carmen ? 1 : i);
+    const ratio = i && this.voice.low && !q[AT.highGear] ? this.voice.low : this.voice.ratio[i];
+    return Math.abs(q[k + W.rate] + q[k + 4 + W.rate]) / 2 / TAU * ratio;
+  }
   planMotor(near, cab) {
-    const { row: q, c, rate, load, regen } = this, sec = BLOCK / rate, v = this.speed, revs = q[AT.revs]; this.gone += (revs - this.gone) * near(revs > this.gone ? .3 : .22); this.trembles = (this.trembles + sec * 8.5) % 1; const held = this.gone * 7 * GEAR[0] / TAU / RADIUS * (1 + .02 * Math.sin(this.trembles * TAU)), work = Math.max(load, this.gone * .55), brake = regen * (1 - work), rest = Math.max(0, 1 - work - brake), hot = clamp(work * 1.15, 0, 1), sum = work + brake + rest;
+    const { row: q, c, rate, load, regen, voice } = this, sec = BLOCK / rate, v = this.speed, revs = q[AT.revs];
+    this.gone += (revs - this.gone) * near(revs > this.gone ? .3 : .22);
+    this.trembles = (this.trembles + sec * 8.5) % 1;
+    const held = this.gone * (1 + .055 * Math.sin(this.trembles * TAU));
+    const work = Math.max(load, this.gone * .55), brake = regen * (1 - work), rest = Math.max(0, 1 - work - brake), hot = clamp(work * 1.15, 0, 1);
     let fastest = 0; this.units.forEach((u, i) => {
-      u.fast += (Math.max(this.turning(i), held) - u.fast) * near(.022); const n = u.fast; fastest = Math.max(fastest, n); u.step = n / rate;
-      ORDERS.forEach((o, j) => { const f = n * o, body = f * f / (f * f + 2300) * (1 + .75 * hill(f, 172, .5) + .6 * hill(f, 415, .42) + .35 * hill(f, 1120, .4)) / (1 + (f / 2500) ** 2); u.amps[j].to(i && j < DEEP ? 0 : (c.pull[j] * work + c.coast[j] * rest + c.regen[j] * brake) / sum * body); });
+      u.fast += (this.turning(i) - u.fast) * near(.022); const n = u.fast; fastest = Math.max(fastest, n); u.step = n / rate;
+      ORDERS.forEach((o, j) => { const f = n * o, body = f * f / (f * f + 2300) * (1 + .75 * hill(f, 172, .5) + .6 * hill(f, 415, .42) + .35 * hill(f, 1120, .4)) / (1 + (f / 2500) ** 2); u.amps[j].to(i && j < DEEP ? 0 : (c.pull[j] * work + c.coast[j] * rest + c.regen[j] * brake) * voice.orders[j] * body); });
     });
-    const moves = ease(1.2, 24, fastest), climb = clamp(v / 45, 0, 1), level = (dB(c.level[1] + 7 * climb + 3 * (work - this.slow)) * hot ** 1.2 + dB(c.level[0] + 3 * climb) * rest + dB(c.level[2] + 2 * climb) * brake) * moves;
-    this.bite.to(lerp(c.bite[0], c.bite[1], work)); this.motor.to(level * (1 - .2 * cab) * (1 + .22 * this.gone * Math.sin(this.trembles * TAU))); this.rough.to(c.rough * (.25 + work)); const open = (c.open[0] + c.open[1] * hot * (.45 + .55 * climb) + v * 14) * (1 - .5 * cab); for (const f of this.tone) f.tune(open);
-    const s = this.song; s.sway = this.stray(s.sway, .05); s.hz = 1750 + 95 * Math.min(v + this.gone * 4, 16) + 26 * s.sway; s.wide = fastest * 8; s.level.to(c.song * dB(-37 - 7 * cab) * ease(.3, .85, work) * ease(.2, 2, v + this.gone * 3) * (1 - ease(7, 19, v))); this.kick.hz = 43 + v * 2.6; this.kick.level.to(c.kick * dB(-22) * ease(.35, .9, load) * ease(.05, 1, v) * (1 - ease(3, 13, v))); const w = this.wake; w.left = Math.max(0, w.left - sec / .8); w.level.to(w.left > 0 ? Math.sin(Math.PI * w.left) * dB(-36) : 0);
+    const moves = ease(1.2, 24, fastest), climb = clamp(v / 45, 0, 1), level = (dB(c.level[1] + 7 * climb + 3 * (work - this.slow)) * hot ** 1.2 + dB(c.level[0] + 3 * climb) * rest + dB(c.level[2] + 2 * climb) * voice.regen * brake) * moves * voice.gain;
+    this.bite.to(lerp(c.bite[0], c.bite[1], work)); this.motor.to(level * (1 - .2 * cab)); this.rough.to(c.rough * voice.ripple * (.25 + work)); const open = (c.open[0] + c.open[1] * hot * (.45 + .55 * climb) + v * 14) * (1 - .5 * cab); for (const f of this.tone) f.tune(open);
+    const s = this.song; s.sway = this.stray(s.sway, .05);
+    s.hz = voice.inverter + 95 * Math.min(v + this.gone * 4, 16) + 26 * s.sway;
+    s.wide = Math.min(fastest * 8, s.hz * 1.8);
+    s.level.to(c.song * dB(-37 - 7 * cab) * (Math.max(.82 * held, ease(.3, .85, work)) + .36 * voice.regen * brake) * ease(.2, 2, v + this.gone * 3) * (1 - ease(7, 19, v)));
+    this.kick.hz = 43 + v * 2.6;
+    const launch = ease(.35, .9, load) * ease(.05, 1, v);
+    this.kick.level.to(c.kick * voice.kick * dB(-22) * Math.max(.58 * held, launch) * (1 - ease(3, 13, v)));
+    const w = this.wake; w.left = Math.max(0, w.left - sec / .8); w.level.to(w.left > 0 ? Math.sin(Math.PI * w.left) * dB(-36) : 0);
   }
   planGround(v, cab, near) {
     const { row: q, kinds } = this, want = new Float32Array(6); let turns = 0; for (let i = 0; i < 4; i++) { const k = AT.wheel + 4 * i, g = q[k + W.ground] | 0; want[GROUND[g] ? g : 0] += .25; turns += Math.min(1, Math.abs(q[k + W.rate]) * RADIUS / Math.max(v, .5)) / 4; } let stones = 0, tile = 0; const say = [0, 0, 0, 0], pace = Math.max(v, .01) / 13.9;
@@ -124,25 +134,32 @@ export class CarSynth {
   planRivals(q) {
     this.rivals.forEach((r, i) => {
       const k = AT.rival + 7 * i, g = q[k + R.gain]; r.live = g > 0 || r.l.at + r.r.at > 1e-5; if (!r.live) return; const v = q[k + R.speed], pull = q[k + R.pull], pan = q[k + R.pan], dop = g > 0 ? q[k + R.pitch] : 1; if (r.l.at + r.r.at < 1e-5) r.hz = 0;
-      const hz = v / RADIUS / TAU * GEAR[0] * 2 * r.k * dop / this.rate; r.hz = r.hz ? r.hz + (hz - r.hz) * .06 : hz; r.l.to(g * Math.cos((pan + 1) * Math.PI / 4)); r.r.to(g * Math.sin((pan + 1) * Math.PI / 4)); r.cut = 1 - Math.exp(-TAU * clamp(q[k + R.low], 300, 16000) / this.rate);
+      const hz = v / RADIUS / TAU * ELECTRIC[''].ratio[0] * 2 * r.k * dop / this.rate; r.hz = r.hz ? r.hz + (hz - r.hz) * .06 : hz; r.l.to(g * Math.cos((pan + 1) * Math.PI / 4)); r.r.to(g * Math.sin((pan + 1) * Math.PI / 4)); r.cut = 1 - Math.exp(-TAU * clamp(q[k + R.low], 300, 16000) / this.rate);
       r.tone.to((pull > 0 ? dB(-24 + 9 * pull) : dB(-26)) * ease(.3, 6, v)); r.f.tune(700 * dop); r.hiss.to(dB(-27) * Math.min(v / 14, 3) ** 1.3 * r.f.even); r.call.to(ease(.8, 4, q[k + R.slip]) * dB(-20)); r.whine = 640 * r.k * dop / this.rate * (1 + .05 * this.sing[i & 3].sway);
     });
   }
 
   render(left, right) { for (let from = 0; from < left.length; from += BLOCK) { this.plan(); if (this.asleep) { left.fill(0, from, from + BLOCK); right.fill(0, from, from + BLOCK); } else this.fill(left, right, from); } }
   fill(L, Rt, from) {
-    const { rate, units, roll, blow, rush, spray, tiles, joints, grain, sing, tear, scrub, rub, shell, rivals, song, kick, wake, tone } = this, forward = this.speed / rate, shut = this.cab > 0, amps = units.map(u => u.amps), n = ORDERS.length, jointed = this.tile.at > 1e-5 || this.tile.v > 1e-5, rubbed = rub.g.at > 1e-6 || rub.g.v > 1e-6, hit = this.blows.some(b => b.left > 0), wide = song.wide / rate, shape = this.shape;
+    const { rate, units, roll, blow, rush, spray, tiles, joints, grain, sing, tear, scrub, rub, shell, rivals, song, kick, wake, tone } = this, forward = this.speed / rate, shut = this.cab > 0, petrol = this.row[AT.cylinders], n = ORDERS.length, jointed = this.tile.at > 1e-5 || this.tile.v > 1e-5, rubbed = rub.g.at > 1e-6 || rub.g.v > 1e-6, hit = this.blows.some(b => b.left > 0), wide = song.wide / rate, shape = this.shape;
     for (let i = from; i < from + BLOCK; i++) {
       const a = this.noise(), b = this.noise(), m = this.noise();
-      // the motor: two units, each turned by its own axle, driven into the same iron
-      let one = 0, two = 0; const ua = units[0], ub = units[1]; ua.at += ua.step; if (ua.at >= 1) ua.at -= 1; ub.at += ub.step; if (ub.at >= 1) ub.at -= 1;
-      for (let j = 0; j < n; j++) one += sine(ua.at * ORDERS[j] + j * .13) * amps[0][j].next(); for (let j = DEEP; j < n; j++) two += sine(ub.at * ORDERS[j] + j * .29) * amps[1][j].next(); /* both sing the high notes; two deep ones side by side would only throb */
-      const drive = this.bite.next(), ripple = 1 + this.ripple.mid(m) * 7 * this.rough.next(), loud = this.motor.next() * ripple / (.35 + .5 * drive); let ml = tone[0].low(soft((one + two * .3) * drive) * loud), mr = tone[1].low(soft((one * .9 + two * .42) * drive) * loud);
-      const hz = song.hz / rate, sl = song.level.next(); if (sl > 1e-6) { for (let j = 0; j < 3; j++) { song.at[j] += hz + (j - 1) * wide * .5; song.at[j] -= song.at[j] | 0; } const s = (sine(song.at[0]) + .55 * sine(song.at[1]) + .8 * sine(song.at[2])) * sl; ml += s; mr += s; }
-      const kl = kick.level.next(); if (kl > 1e-6) { kick.at += kick.hz / rate; kick.at -= kick.at | 0; const s = (soft(1.7 * sine(kick.at)) + .3 * sine(kick.at * 2)) * kl; ml += s; mr += s; }
-      const wl = wake.level.next(); if (wl > 1e-6) { wake.at += (92 + 74 * (1 - wake.left)) / rate; const s = (sine(wake.at) + .5 * sine(wake.at * 1.5) + .25 * sine(wake.at * 3)) * wl; ml += s; mr += s; }
+      let ml, mr;
+      if (petrol) ml = mr = this.exhaust.next(a, b);
+      else {
+        let one = 0, two = 0;
+        const ua = units[0], ub = units[1]; ua.at += ua.step; if (ua.at >= 1) ua.at -= 1; ub.at += ub.step; if (ub.at >= 1) ub.at -= 1;
+        for (let j = 0; j < n; j++) one += sine(ua.at * ORDERS[j] + j * .13) * ua.amps[j].next();
+        for (let j = DEEP; j < n; j++) two += sine(ub.at * ORDERS[j] + j * .29) * ub.amps[j].next();
+        const drive = this.bite.next(), ripple = 1 + this.ripple.mid(m) * 7 * this.rough.next(), loud = this.motor.next() * ripple / (.35 + .5 * drive);
+        ml = tone[0].low(soft((one + two * .3) * drive) * loud); mr = tone[1].low(soft((one * .9 + two * .42) * drive) * loud);
+        const hz = song.hz / rate, sl = song.level.next(); if (sl > 1e-6) { for (let j = 0; j < 3; j++) { song.at[j] += hz + (j - 1) * wide * .5; song.at[j] -= song.at[j] | 0; } const s = (sine(song.at[0]) + .55 * sine(song.at[1]) + .8 * sine(song.at[2])) * sl; ml += s; mr += s; }
+        const kl = kick.level.next(); if (kl > 1e-6) { kick.at += kick.hz / rate; kick.at -= kick.at | 0; const s = (soft(1.7 * sine(kick.at)) + .3 * sine(kick.at * 2)) * kl; ml += s; mr += s; }
+        const wl = wake.level.next(); if (wl > 1e-6) { wake.at += (92 + 74 * (1 - wake.left)) / rate; const s = (sine(wake.at) + .5 * sine(wake.at * 1.5) + .25 * sine(wake.at * 3)) * wl; ml += s; mr += s; }
+      }
 
-      let l = 0, r = 0;
+      const brake = this.pad.mid(m) * this.brake.next();
+      let l = brake, r = brake;
       for (let s = 0; s < 2; s++) {
         const y = s ? b : a, x = y * .8 + m * .6, bands = roll[s]; let o = 0; for (let j = 0; j < 4; j++) o += bands[j].f.mid(x) * bands[j].g.next();
         o += blow[s].f.mid(x) * blow[s].g.next() + rush[s].f.mid(y) * rush[s].g.next() + spray[s].f.mid(y) * spray[s].g.next() + tear[s].f.mid(y) * tear[s].g.next() + scrub[s].f.mid(y) * scrub[s].g.next(); if (s) r = o; else l = o;

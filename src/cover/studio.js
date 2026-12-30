@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { aloof } from '../land.js';
 import { joints, loadCar } from '../drive/car-mesh.js';
 import { DOORS, Doors } from '../drive/doors.js';
-import { TESLAS } from '../drive/teslas.js';
+import { MODELS } from '../drive/models.js';
 import { finishes } from './finish.js';
 import { mine } from '../hire/brands.js';
 import { model } from '../world.js';
@@ -34,7 +34,8 @@ function shadow({ data, nx, nz, x, z }, hubs) {
   return floor;
 }
 
-function assemble(files, materials, eye) {
+/** Assemble a stationary car from the body and cabin packs. The caller owns the finishes. */
+export function assembleCar(files, materials, eye) {
   const root = new THREE.Group(), J = joints(root, { ...files[1].parts, ...files[0].parts });
   for (const file of files) for (const { name, part, geometry } of file.meshes) {
     if (name === 'shade' || name === 'swept') continue;
@@ -157,8 +158,8 @@ export function miniature(cover) {
         canvas.style.visibility = 'hidden';
         if (canvas.parentNode !== parent) parent.prepend(canvas);
         hint.textContent = 'Loading preview…';
-        const spec = TESLAS[id];
-        const next = character ? await previewCharacter() : car ? assemble(await loadCar(id, true), finish.materials, new THREE.Vector3(...spec.eye)) : await previewBike(id);
+        const spec = MODELS[id];
+        const next = character ? await previewCharacter() : car ? assembleCar(await loadCar(id, true), finish.materials, new THREE.Vector3(...spec.eye)) : await previewBike(id);
         if (version !== request) { next.dispose(); return; }
         subject = next;
         scene.add(subject.root);
@@ -323,12 +324,13 @@ export function showroom(stage) {
   return {
     load(id) { return loadCar(id, true); },
     show(id, files) {
-      selected = TESLAS[id];
+      selected = MODELS[id];
       const { name, mph60, spec } = selected;
-      heading.textContent = 'Tesla ' + name;
+      heading.textContent = name;
       stats.textContent = `0–60 mph in ${mph60} s  ·  ${Math.round(spec.top * 3.6)} km/h  ·  ${spec.mass.toLocaleString('en-GB')} kg`;
       car?.dispose();
-      car = assemble(files, finish.materials, new THREE.Vector3(...selected.eye));
+      car = assembleCar(files, finish.materials, new THREE.Vector3(...selected.eye));
+      doors.hidden = !car.doors.available;
       scene.add(car.root);
       last = performance.now();
       view(false, true);

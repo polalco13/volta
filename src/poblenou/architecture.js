@@ -92,12 +92,6 @@ function ceiling(k, plan, w, d, h) {
       }
     }
   }
-  if (plan.id === 'flex') for (let x=4; x<w; x+=4) {
-    const start = 6.1-x*.155, span = 12.9-x*.04-start;
-    k.box(x,h-.85,start+span/2,.1,.1,span,plaster);
-    for (const side of [-1,1]) k.box(x,h-.47,start+span/2+side*span*.25,.09,.1,span*.52,plaster,'box',pi/2,side*.18);
-    k.box(x,h-.035,start+span*.43,3.8,.05,1.6,0xcde6ef,'light');
-  }
 }
 
 export function shell(k, plan, h) {
@@ -109,10 +103,9 @@ export function shell(k, plan, h) {
   ceiling(k,plan,w,d,h);
   border.forEach((a,i) => {
     const b = border[(i+1)%border.length];
-    if (id==='flex' && (i===4 || i===border.length-1)) return;
     k.floors?.wall(a,b,-1,h+1);
     edge(k,a,b,length => {
-      const window = length>3.9 && id!=='studio' && id!=='flex' && (id==='garden' ? i===5 : plan.site==='C' || plan.site==='A' || a[0]===0 || a[1]===d);
+      const window = length>3.9 && id!=='studio' && (id==='garden' ? i===5 : plan.site==='C' || plan.site==='A' || a[0]===0 || a[1]===d);
       if (terrace && i===0) {
         k.box(9.65,.58,0,19.3,1.16,.22,plaster);
         k.at(19.3,0,0,()=>windows(k,length-19.3,h,level));
@@ -123,9 +116,6 @@ export function shell(k, plan, h) {
       else {
         const color = id==='studio' ? 0x383435 : id==='coworking' && i===0 ? 0xb45230 : plaster;
         k.box(length/2,h/2,-.08,length+.11,h,.16,color);
-        if (id==='flex' && i===0) for (let row=0; row<16; row++) for (let x=.41; x<length-.82; x+=.82) {
-          k.box(x+(row%2)*.41,row*.32+.16,.018,.8,.309,.045,[0xb19c85,0xc5ac91,0xbea993][(row+Math.floor(x*7))%3]);
-        }
       }
       k.box(length/2,.07,.07,length,.14,.09,rail);
     });

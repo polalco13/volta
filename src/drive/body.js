@@ -1,4 +1,6 @@
-/** How a heavy electric car moves: a body on four springs, four tyres that load up and let go little by little, motors, brakes, and what a blow does to it. Metres, seconds, radians, kilograms. Yaw is a compass bearing, so a positive spin turns right. No three.js, no page. */
+import { Gearbox } from './gearbox.js';
+
+/** How a car moves: a body on four springs, four tyres that load up and let go little by little, motors, brakes, and what a blow does to it. Metres, seconds, radians, kilograms. Yaw is a compass bearing, so a positive spin turns right. No three.js, no page. */
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, ease = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const GRAVITY = 9.81, STEP = 1 / 240, AIR_KG_M3 = 1.225;
 /** push: strongest acceleration, power: watts a kilo, top: metres a second, brake: what the pedal asks for, grip: of a tyre that carries its share of the car at rest. */
@@ -23,19 +25,24 @@ export class CarBody {
   constructor(spec = OWN) {
     Object.assign(this, DEFAULTS, spec);
     this.steering = HAND;
+    this.gearbox = spec.petrol ? new Gearbox(spec.petrol) : null;
+    this.drift = this.lift = this.rearChange = 0;
+    this.highGear = false;
     this.suspension = spec.suspension ? { ...RIDE, ...spec.suspension } : RIDE;
     this.spec = spec; this.length = this.front + this.back; this.inertia = this.mass * (this.hl * this.hl + this.hw * this.hw) / 3 * .88;
     this.x = this.z = this.yaw = this.vx = this.vz = this.spin = this.steer = this.hand = this.gas = this.pedal = this.held = this.push2 = this.side2 = 0; this.pull = 0; this.damage = null; this.turn();
     this.pitch = this.lean = this.heave = this.slip = this.scrub = 0; this.ride = { y: 0, pitch: 0, lean: 0 }; this.y = this.vy = this.nose = this.vnose = this.tip = this.vtip = 0;
+    const balance = spec.frontLoad ?? this.back / this.length;
     this.wheels = [[1, -1], [1, 1], [-1, -1], [-1, 1]].map(([a, b]) => ({
       a: a > 0 ? this.front : -this.back, b: b * (a > 0 ? this.track : this.rearTrack ?? this.track) / 2,
-      radius: a > 0 ? this.radius : this.rearRadius ?? this.radius, rest: this.mass * GRAVITY * (a > 0 ? this.back : this.front) / this.length / 2,
+      arm: this.length * (a > 0 ? 1 - balance : -balance),
+      radius: a > 0 ? this.radius : this.rearRadius ?? this.radius, rest: this.mass * GRAVITY * (a > 0 ? balance : 1 - balance) / 2,
       sideRatio: this.sideRatio, steer: 0, turn: 0, rate: 0, load: 1, slip: 0, ground: 0, up: 0, y: 0, vy: 0, n: 0, side: 0, along: 0, far: 0
     })); this.fresh = true;
   }
   /**
    * What the wheels and the springs do, for everything that draws, sounds or smokes. `wheels` are front left, front right, rear left, rear right, each with
-   * a, b: metres ahead of the middle and to the right of it; steer: radians, right is positive; turn, rate: radians rolled so far and a second, 0 for a locked wheel;
+   * a, b: metres ahead of the middle and to the right of it; arm: metres ahead of the centre of mass; steer: radians, right is positive; turn, rate: radians rolled so far and a second, 0 for a locked wheel;
    * load: weight on it, 1 at rest, 0 in the air; slip: metres a second the rubber scrapes over the ground, 0 while it holds; ground: the kind of streets.surface() under it; up: metres its spring is pushed in from rest; y: metres its hub stands above where it is on a level road.
    * `ride` is the plane the car stands on, calmed: its height `y`, `pitch` and `lean`. The body on its springs, over that plane: `pitch` (nose up) and `lean` (right side down) in radians, `heave` in metres (up).
    */
@@ -50,7 +57,7 @@ export class CarBody {
     }
   }
   turn() { this.fx = Math.sin(this.yaw); this.fz = -Math.cos(this.yaw); }
-  place(x, z, yaw) { this.x = x; this.z = z; this.yaw = yaw; this.clear = null; this.stuckFor = 0; this.vx = this.vz = this.spin = this.steer = this.hand = this.gas = this.pedal = this.held = this.push2 = this.side2 = 0; this.turn(); this.fresh = true; }
+  place(x, z, yaw) { this.gearbox?.reset(); this.drift = this.lift = this.rearChange = 0; this.highGear = false; this.x = x; this.z = z; this.yaw = yaw; this.clear = null; this.stuckFor = 0; this.vx = this.vz = this.spin = this.steer = this.hand = this.gas = this.pedal = this.held = this.push2 = this.side2 = 0; this.turn(); this.fresh = true; }
   /** Stands still on its springs on the ground there is. under: see under.js; without it the ground is level. */
   rest(under) {
     let y = 0, pitch = 0, lean = 0; for (const w of this.wheels) { const x = this.x + this.fx * w.a - this.fz * w.b, z = this.z + this.fz * w.a + this.fx * w.b; w.ground = under ? under.kind(x, z) : 0; w.y = under ? under.height(x, z, w.ground) : 0; w.vy = w.side = w.along = w.across = w.far = w.steer = 0; w.rate = (this.v - this.spin * w.b) / w.radius; w.n = w.rest; y += w.y / 4; pitch += Math.sign(w.a) * w.y / 2 / this.length; lean -= w.y / 4 / w.b; }
@@ -70,7 +77,7 @@ export class CarBody {
   lockAt(u, most = this.grip * this.sideRatio * GRAVITY) { return clamp(Math.atan(this.length * most * .95 / Math.max(u * u, 1)) + TYRE.across[0] * .65, 0, this.lock); }
 
   /**
-   * hands: { go, brake: 0..1, steer: -1..1, hold: the handbrake, stick: steer is where a stick or a driver holds the wheel, not a key }.
+   * hands: { go, brake: 0..1, steer: -1..1, hold: the handbrake, drift: allow powered slides, stick: steer is where a stick or a driver holds the wheel, not a key }.
    * world: { ground: [grip, drag] or under: a ground for each wheel, see under.js, wet: 0..1, climb: rise of the road ahead, limit: metres a second it may not pass }.
    */
   drive(dt, hands, world) {
@@ -86,17 +93,36 @@ export class CarBody {
     const wish = Math.sign(this.hand) * Math.abs(this.hand) ** (stick ? 1 : BEND) * this.lockAt(u, most), help = u > 0 ? Math.sign(side) * Math.max(0, Math.abs(side) - .07) * (stick ? .6 : .95) * lerp(1, .3, this.held) * ease(3, 7, u) : 0;
     this.steer += clamp(clamp(wish + help + this.pull * ease(1, 8, Math.abs(u)), -this.lock, this.lock) - this.steer, -response.rate * h, response.rate * h); return wish;
   }
-  tick(h, { go = 0, brake = 0, steer = 0, hold = false, stick = false }, { ground = GROUND[0], under = null, wet = 0, climb = 0, limit = this.top }) {
+  tick(h, { go = 0, brake = 0, steer = 0, hold = false, stick = false, drift = false }, { ground = GROUND[0], under = null, wet = 0, climb = 0, limit = this.top }) {
     const W = this.wheels, { fx, fz, mass, length, suspension, wheelInertia } = this, u = this.v, s = this.slide, fast = Math.abs(u), hold4 = this.grip * lerp(1, .78, wet), most = hold4 * this.sideRatio * GRAVITY * (under ? ((GROUND[W[0].ground] || GROUND[0])[0] + (GROUND[W[1].ground] || GROUND[0])[0]) / 2 : ground[0]);
-    this.held = hold ? 1 : Math.max(0, this.held - h / .35); this.gas += clamp(go - this.gas, -h * 14, h * 9); this.pedal += clamp(brake - this.pedal, -h * 14, h * 10);
-    const wish = this.wheel(h, steer, stick, u, s - this.spin * this.back, most), backwards = brake > 0 && !go && u < .4, onward = go > 0 && u > -.4;
+    this.held = hold ? 1 : Math.max(0, this.held - h / .35);
+    if (this.gearbox && go > this.gas) this.gas += (go - this.gas) * Math.min(1, h * 10);
+    else this.gas += clamp(go - this.gas, -h * 14, h * (this.response ?? 9));
+    this.pedal += clamp(brake - this.pedal, -h * 14, h * 10);
+    const sideways = Math.abs(s) / Math.max(fast, 3);
+    const slide = drift && u > 0 && !brake ? ease(4, 10, u) * (1 - ease(27, 44, u)) * ease(.4, .94, this.gas) * Math.max(ease(.35, .9, Math.abs(steer)), ease(.09, .25, sideways)) : 0;
+    this.drift += (slide - this.drift) * Math.min(1, h * (slide > this.drift ? 7 : 5));
+    const rearShare = lerp(this.rearShare, Math.max(this.rearShare, .86), this.drift);
+    const wish = this.wheel(h, steer, stick, u, s + this.spin * W[2].arm, most), backwards = brake > 0 && !go && u < .4, onward = go > 0 && u > -.4;
+    const thrust = this.gearbox?.step(h, this, u, s, brake, hold);
+    if (this.rearShift) {
+      const high = u > this.rearShift * (this.highGear ? .66 : 1);
+      if (high !== this.highGear) this.rearChange = .14;
+      this.highGear = high;
+      this.rearChange = Math.max(0, this.rearChange - h);
+    }
     let ask = 0, slow = 0;
     if (onward) {
       const power = this.power * (1 - this.powerFade * ease(27, 55, fast));
-      ask = this.gas * Math.min(this.push, power / Math.max(fast, 1)) * (1 - ease(limit - .05, limit, u));
+      const change = this.rearChange ? 1 - .26 * rearShare * Math.sin(Math.PI * this.rearChange / .14) : 1;
+      ask = (thrust ?? this.gas * Math.min(this.push, power / Math.max(fast, 1)) * change) * (1 - ease(limit - .05, limit, u));
     } else if (go > 0) slow = go * this.brake;
     if (backwards) ask = -brake * 4.2 * (1 - ease(this.reverse - 2, this.reverse, -u)); else if (brake > 0) slow = this.pedal * this.brake;
-    if (!go && !brake) ask = -Math.sign(u) * Math.min(this.regen, this.regenPower / Math.max(fast, 1)) * ease(.4, 5, fast);
+    this.lift = go || brake ? 0 : Math.min(1, this.lift + h * 8);
+    if (!go && !brake) {
+      const resist = this.gearbox ? (this.gearbox.shift ? 0 : .35 + 1.45 * this.gearbox.rpm / this.petrol.red) : Math.min(this.regen, this.regenPower / Math.max(fast, 1));
+      ask = -Math.sign(u) * resist * ease(.4, 5, fast) * (this.voice || this.gearbox ? this.lift : 1);
+    }
     if (u > limit) slow = Math.max(slow, clamp((u - limit) * 2.5, 0, this.brake * .8)); if (hold) ask = Math.min(ask, 0);
     let X = 0, Y = 0, M = 0, up = 0, nod = 0, rock = 0, sum = 0, down = 0; for (const w of W) { sum += w.n; if (w.n > 0) down += .25; } sum = Math.max(sum, 1);
     const rearRatio = this.rearSteer ? this.rearSteer / this.lock * lerp(-1, .3, ease(4, 22, fast)) : 0;
@@ -104,15 +130,15 @@ export class CarBody {
     for (let i = 0; i < 4; i++) {
       const w = W[i], radius = w.radius, front = i < 2, x = this.x + fx * w.a - fz * w.b, z = this.z + fz * w.a + fx * w.b, k = front ? 0 : 1; let [hard, drag] = ground, floor = 0;
       if (under) { w.ground = under.kind(x, z); [hard, drag] = GROUND[w.ground] || GROUND[0]; floor = under.height(x, z, w.ground) + under.rough(x, z, w.ground); }
-      w.steer = Math.atan((front ? frontTan : rearTan) / (1 - slope * w.b)); const c = Math.cos(w.steer), d = Math.sin(w.steer), uw = u - this.spin * w.b, sw = s + this.spin * w.a, along = uw * c + sw * d, across = sw * c - uw * d, low = Math.max(Math.abs(along), SLOW);
+      w.steer = Math.atan((front ? frontTan : rearTan) / (1 - slope * w.b)); const c = Math.cos(w.steer), d = Math.sin(w.steer), uw = u - this.spin * w.b, sw = s + this.spin * w.arm, along = uw * c + sw * d, across = sw * c - uw * d, low = Math.max(Math.abs(along), SLOW);
       const n = w.n = clamp(w.rest + suspension.tyre * (floor - w.y) - suspension.soft * w.vy, 0, w.rest * 5), beside = W[i ^ 1], mu = hold4 * hard * clamp(1 - TYRE.heavy * (n / w.rest - 1), .6, 1.09) * n;
       const roll = low * h / TYRE.lag; w.side += (Math.atan2(across, low) - w.side) * roll / (1 + roll); const far = Math.tan(w.side) / TYRE.across[k], keep = t => { const r = Math.hypot(t, far); return mu * tyre(r) / Math.max(r, 1e-4); };
-      const share = (front ? 1 - this.rearShare : this.rearShare) * lerp(.5, n / Math.max(n + beside.n, 1), .6), at = (w.rate * radius - along) / low / TYRE.along; let pull = ask * mass * share * radius;
+      const share = (front ? 1 - rearShare : rearShare) * lerp(.5, n / Math.max(n + beside.n, 1), .6), at = (w.rate * radius - along) / low / TYRE.along; let pull = ask * mass * share * radius;
       if (pull * u >= 0) { const t = front ? SPIN_UP[0] : lerp(SPIN_UP[0], SPIN_UP[1], Math.min(1, Math.abs(this.hand) + (1 - ease(2, 9, fast)))), m = keep(t) * t * radius, over = at * Math.sign(pull) - t; pull = Math.sign(pull) * Math.min(Math.abs(pull), m + 40) * clamp(1 - over, 0, 1); }
       let stop = slow * mass * radius * n / sum; if (stop > 0 && fast > 2) { const over = -at * Math.sign(along) - SKID; stop = Math.min(stop, keep(SKID) * SKID * radius * 1.04) * clamp(1 - over * 1.6, .1, 1); } if (hold && !front) stop += HOLD; if (go > 0 && u < -.4 || !go && !backwards && !(fast > .5)) stop += 200;
       const stiff = keep(at) / TYRE.along / low, turn = 1 + h / wheelInertia * radius * radius * stiff, rate = (w.rate + h / wheelInertia * (pull + radius * stiff * along)) / turn, stopped = stop * h / wheelInertia / turn; w.rate = Math.abs(rate) <= stopped ? 0 : rate - Math.sign(rate) * stopped;
       const slip = (w.rate * radius - along) / low / TYRE.along, held = keep(slip); w.far = Math.hypot(slip, far); w.along = w.rate * radius - along; w.across = across;
-      const f = held * slip - Math.sign(along) * Math.min(1, Math.abs(along)) * (n * .012 + drag * mass / 4), g = -held * far * w.sideRatio, fxw = f * c - g * d, fyw = f * d + g * c; X += fxw; Y += fyw; M += w.a * fyw - w.b * fxw;
+      const f = held * slip - Math.sign(along) * Math.min(1, Math.abs(along)) * (n * .012 + drag * mass / 4), g = -held * far * w.sideRatio * (front ? 1 : 1 - .24 * this.drift), fxw = f * c - g * d, fyw = f * d + g * c; X += fxw; Y += fyw; M += w.arm * fyw - w.b * fxw;
       const corner = this.y + w.a * this.nose - w.b * this.tip, vc = this.vy + w.a * this.vnose - w.b * this.vtip, push = w.y - corner, dv = w.vy - vc, other = beside.y - this.y - beside.a * this.nose + beside.b * this.tip;
       let p = suspension.spring[k] * push + (dv > 0 ? suspension.in : suspension.out)[k] * dv + suspension.bar[k] * (push - other); if (push > suspension.bump) p += suspension.stop * (push - suspension.bump);
       const force = Math.max(p, -w.rest) - Math.sign(w.a) * suspension.anti * fxw * suspension.high / length * 2 - Math.sign(w.b) * suspension.roll[k] * fyw * suspension.high / Math.abs(w.b);
@@ -130,7 +156,8 @@ export class CarBody {
   /** The helping hand, radians a second squared: draws the turn of the car to what the wheels ask for, and the nose back to where it goes. Little of it with the handbrake on, less for a stick. */
   steady(u, s, wish, most, stick, rearRatio = 0) {
     const low = Math.max(Math.abs(u), 4), want = clamp(u * (Math.tan(wish) - Math.tan(wish * rearRatio)) / this.length, -most / low, most / low), side = u > 2 ? Math.atan2(s, u) : 0, k = ease(2, 7, Math.abs(u)) * (stick ? .6 : 1);
-    return k * ((want - this.spin) * lerp(3.6, 1.2, this.held) + Math.sign(side) * clamp((Math.abs(side) - lerp(.14, .5, this.held)) * 16, 0, 6.5));
+    const loose = Math.max(this.held, this.drift * .62);
+    return k * ((want - this.spin) * lerp(3.6, 1.2, loose) + Math.sign(side) * clamp((Math.abs(side) - lerp(.14, .5, loose)) * 16, 0, 6.5));
   }
   roll(h) { this.x += this.vx * h; this.z += this.vz * h; this.yaw += this.spin * h; this.turn(); }
 

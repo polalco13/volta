@@ -84,7 +84,7 @@ function monitor(k, accent, style) {
   k.box(.27, .808, .346, .066, .033, .1, iron, 'pad');
 }
 
-export function table(k, rect, type = 'work', accent = 0xe9a635) {
+export function table(k, rect, type = 'work', accent = 0xe9a635, seating = chair) {
   const [x,z,w,d] = rect, width = Math.max(w,d), depth = Math.min(w,d);
   const work = type === 'work' || type === 'desk' || type === 'hotdesk', meeting = type === 'meeting';
   const sides = type === 'counter' || type === 'desk' ? [-1] : [-1,1];
@@ -96,7 +96,7 @@ export function table(k, rect, type = 'work', accent = 0xe9a635) {
     const count = Math.max(1, Math.round(width / (work ? 1.36 : 1.05)));
     for (let i=0; i<count; i++) for (const side of sides) {
       const a = width*((i+.5)/count-.5), yaw = side > 0 ? 0 : Math.PI;
-      chair(k, a, side * (depth/2 + .33), yaw, work ? iron : accent, work);
+      seating(k, a, side * (depth/2 + .33), yaw, work ? iron : accent, work);
       const style = type==='hotdesk' ? (Math.round(x*11+z*13)+i*3+side)%6 : 0;
       if (work && style!==5) k.at(a, type === 'desk' ? .19 : side*.12, yaw, () => monitor(k,accent,style));
       if (width > 1.8 && side > 0) {

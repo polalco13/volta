@@ -1,9 +1,9 @@
 import { aisle, flex } from './plan.js';
-import { shell } from './architecture.js';
-import { chair } from './furniture.js';
+import { lounge, warehouse } from './flexroom.js';
+import { stackChair } from './chairs.js';
 import { liveSet } from './studio.js';
 
-const pi = Math.PI, gold = 0xffc333, zinc = 0x616361, cream = 0xeee9dd, height = 5.7;
+const pi = Math.PI, gold = 0xffc333, zinc = 0x616361, cream = 0xeee9dd;
 const [,left,,right] = flex.study.entry[0];
 const span = right-left, mid = (left+right)/2;
 
@@ -79,7 +79,7 @@ function terrace(k) {
 function connection(k) {
   const [[end,z],[start]] = flex.outline.slice(4);
   const a = 2.92, b = 5.67, centre = (a+b)/2;
-  k.box((start+end)/2,4.74,z,end-start,1.92,.17,cream);
+  k.box((start+end)/2,5.04,z,end-start,2.52,.17,cream);
   for (const [l,r] of [[start,a],[b,end]]) {
     k.floors?.wall([l,z],[r,z]);
     k.box((l+r)/2,1.9,z,r-l,3.8,.028,0xa0b9bd,'glass');
@@ -94,11 +94,12 @@ function connection(k) {
 }
 
 export function garageRoom(k) {
-  shell(k,flex,height);
+  warehouse(k);
   shutter(k);
   connection(k);
-  for (const [x,z] of flex.study.seats) chair(k,x,z,aisle.yaw,gold,false);
+  for (const [x,z] of flex.study.seats) stackChair(k,x,z,aisle.yaw);
   for (const seat of k.seats) seat.spectator = true;
   liveSet(k);
   terrace(k);
+  lounge(k);
 }

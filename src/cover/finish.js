@@ -15,7 +15,7 @@ void main() {
   p = (modelMatrix * vec4(position, 1.)).xyz;
   finish = int(aSh.y * 255. + .5);
   shade = aSh.x;
-  gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.);
+  gl_Position = projectionMatrix * (modelViewMatrix * vec4(position, 1.));
 }`;
 
 const fragmentShader = `

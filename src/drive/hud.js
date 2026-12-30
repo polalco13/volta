@@ -1,5 +1,6 @@
 import { Dash } from './dash.js';
 import { DOORS } from './doors.js';
+import { TESLAS } from './teslas.js';
 const CSS = `
 .parked { position: absolute; bottom: max(24px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); pointer-events: auto; text-align: center; color: white; font: 650 14px/1 var(--font-sans) }
 .parked button { font: inherit; color: inherit; background: #101725e8; padding: 0 16px; height: 42px; white-space: nowrap; border-radius: 22px; cursor: pointer }
@@ -48,7 +49,7 @@ export class DriveHud {
   /** How far the car without a key has got, 0 to 1; null when it runs. */
   wiring(k) { this.wires.classList.toggle('off', k === null); if (k !== null) this.wires.style.setProperty('--k', `${(k * 100).toFixed(0)}%`); }
   show(on) { this.root.classList.toggle('driving', on); if (on) this.root.classList.remove('strolling'); else this.sign.classList.remove('on'); }
-  inside(on) { this.root.classList.toggle('cabin', on); }
+  inside(on) { this.root.classList.toggle('cabin', on && Object.hasOwn(TESLAS, this.drive.looks.id)); }
   update(dt, d) {
     if ((this.t += dt) < .25) return; this.t = 0; const S = d.streets, c = d.body, q = S.nearest(c.x, c.z, 16, 7), limit = q && q.d < S.w[q.e] / 2 + 2 ? S.speed[q.e] : 0;
     this.sign.classList.toggle('on', limit > 0); if (limit && limit !== this.limit) this.sign.textContent = limit; this.limit = limit; this.sign.classList.toggle('over', limit > 0 && c.speed * 3.6 > limit + 9);

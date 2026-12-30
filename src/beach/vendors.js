@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { now } from '../transit/clock.js';
+import { pay, price as euro, purse } from '../play/purse.js';
 import { handling, sit } from '../play/moves.js';
 import { merge } from '../shapes.js';
 import { can, sandwich } from './goods.js';
@@ -61,10 +61,7 @@ export class Vendors {
     return `<kbd class="tap">E</kbd> ${offer.title} · €${offer.price}`;
   }
   get purse() {
-    const saved = this.foot.ui.saved.play,
-      day = now().day;
-    if (saved.beach?.day !== day) saved.beach = { day, euros: 25 };
-    return saved.beach;
+    return purse(this.foot.ui);
   }
   key(key) {
     if (key !== 'use' || !this.near) return false;
@@ -80,10 +77,10 @@ export class Vendors {
       chat: true,
       who: call,
       title,
-      text: euros >= price ? text : 'Not enough cash. Your beach money resets tomorrow.',
+      text: euros >= price ? text : 'Not enough cash. Your pocket money is topped up tomorrow.',
       rows: [
         ['Price', `€${price}`],
-        ['Beach money today', `€${euros}`],
+        ['Pocket money today', euro(euros)],
       ],
       options,
     });
@@ -93,8 +90,7 @@ export class Vendors {
     const f = this.foot,
       { price, title } = offers[seller.role];
     if (!f.on || f.away || f.act || seller !== this.near || distance(seller, f.pos) > 2.8 || this.purse.euros < price) return;
-    this.purse.euros -= price;
-    f.ui.save();
+    pay(f.ui, price);
     const massage = seller.role === 'masseuse',
       beer = seller.role === 'beer';
     const duration = massage ? 8 : 3.2;
@@ -136,7 +132,7 @@ export class Vendors {
       },
     });
     sale.action = f.act;
-    f.ui.toast(title, `Paid €${price} · €${this.purse.euros} left today`, '', 2900);
+    f.ui.toast(title, `Paid €${price} · ${euro(this.purse.euros)} left today`, '', 2900);
   }
   serve(p) {
     if (this.sale?.seller !== p) return;

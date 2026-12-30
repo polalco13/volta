@@ -17,9 +17,12 @@ Everything is in `src/play/`. `src/main.js` makes one `Play` (index.js), calls `
 | `missions.js`, `missions.css` | After a lesson ends, the top left shows the easiest unfinished mission. Open the heading to track another mission. Click the tracked mission for a hint. Each mode remembers its selection and credits any mission you complete, even during a lesson. |
 | `../moment.js` | Time of day, weather and graphics at the top right. It shows `saved.clock`, `saved.rain` and `saved.quality`, including changes from the Ride menu |
 | `cards.js` | Keeps everything on the screen apart: a new card that may meet others belongs in its list |
+| `purse.js` | Pocket money, €25 a day, for the beach vendors and the shops: `docs/SUPERMARKETS.md` |
 | `day.js` | The light: it follows the city's one clock (`src/transit/clock.js`) and the true sun of the day. How one light goes over into the next: `docs/LIGHT.md`. `DAY.speed`: only for the hire and its meter 1 second is 30 |
 | `bus.js` | Events between this and the street (react, honk, thieves). Not ours: see the list at its top |
 | `mask.js`, `snatch.js`, `snatchrun.js`, `phones.js` | Thief mode and its button, phone snatching from the bike, the run Pispa!, and the phones, ranks and headlines: see Phone snatching below |
+
+[Banc Barcelona](BANK.md), in `src/bank/`, is a caper on foot that ends in the same pursuit: it calls `heat.steal()` as a snatched phone does.
 
 ## Up a kerb
 Tap Space (A on a pad) early enough for the front tyre to clear the stone, or slow to walking pace and take it square on. A late hop can still catch the front wheel. Rolling up costs speed and knocks the bars towards the line of the kerb. `Tricks.kerb` rolls `dice()` once on the way up at 1.8 m/s or more. The faster and more sideways the approach, the more likely a fall. A wheelie or a step down gives a smaller knock without that risk. A dropped kerb at a crossing is a smooth way up.
@@ -29,6 +32,7 @@ Tap Space (A on a pad) early enough for the front tyre to clear the stone, or sl
 |---|---|
 | `walk.js` | Walking as its own way to be in the city, beside bike and pigeon (the switch at the bottom right, `Z`, the first screen). It wraps `foot.js`, which says how she moves: mouse, seats, ways round posts, passers-by, steps by what is underfoot, four small lessons. `go('walk' / 'bike' / 'pigeon')`, `free`: no hire runs |
 | `trip.js` | Metro, FGC and bus on the maps, and the guide along a journey. The journey itself is worked out by `src/transit/journey.js` (rounds over the real timetable, a few milliseconds at a time) |
+| `../boats/` | Hire boats: a motorboat and a jet ski in Port Vell and Port Olímpic, `docs/BOATS.md` |
 | `edge.js`, `expand.js` | The card at the edge of what is built, and the prompt for the next square: `docs/EXPAND.md` |
 | `spawn.js`, `spawn-places.js` | Where to start: twelve places with pictures from the game, a search, any point of the map |
 
@@ -46,11 +50,35 @@ Her bike is sunk below the street during a walk, not hidden: its lamp is one of 
 
 `node tools/play/robot.mjs tools/play/<script>`: `walk.mjs` the three ways and seats, `stroll.mjs` long walks along real ways (stuck? smooth?), `edge.mjs` card, prompt, chooser, `edges.mjs` the edge by bike, pigeon and from a station, `trip.mjs` a journey, `spawn-shots.mjs` draws the pictures again. `node tools/play/first-screen.mjs walk`; `node tools/transit/journey.mjs` checks journeys against the timetable.
 
+## The nightclub
+
+Sala Almogàvers, Carrer dels Almogàvers 122: dance to the beat, order at the bar. [NIGHTCLUB.md](NIGHTCLUB.md).
+
+## The harbour cable car
+
+On foot, press E at a red portal below the Torre de Sant Sebastià, the Torre de Jaume I or in the gardens of Miramar. The cabins keep to a timetable; T skips the wait and, on board, most of the way to the next tower. See [the cable car](CABLECAR.md).
+
 ## Camp Nou penalties
 
 On foot, open the map with M, search for `Penalties` and choose **Camp Nou · Penalties**. **Start here** takes you to Travessera de les Corts. Press E outside the stadium. Aim with the mouse or arrow keys. Hold the mouse button or Space and release to shoot. At half power the ball reaches the height you picked. A softer kick drops more. A harder one rises. On a gamepad, aim with the left stick and hold A. After five kicks press Enter or A for another round. Esc or B returns you to the street.
 
 The models show a proposed finish, not a survey of the construction site. They interpret the club’s plans for [Spotify Camp Nou](https://www.fcbarcelona.com/en/news/708165/this-is-the-futur-camp-nou) and the [Nou Palau Blaugrana complex](https://www.fcbarcelona.com/en/card/708217/this-is-the-new-palau-blaugrana). The two Barça Escola pitches sit above the smaller arena and ice rink on the former Miniestadi site. The goalkeeper is an original player, not a likeness of a specific footballer.
+
+## Pharmacies
+
+On foot, press E at any pharmacy front to go in: [docs/PHARMACIES.md](PHARMACIES.md).
+
+## Vil·la Lorda
+
+Search the map for `Lorda` and walk up the steps by the bronze gate. The house is invented, its empty plot is not. [How it is made](VILLA.md).
+
+## Parachute jumps
+
+On foot, open the map, search for `Parachute` and choose a tower. Press E at the lift, walk to the end of the board and press Space. Space again opens the parachute; W A S D steer it to the rings. More in docs/PARACHUTE.md.
+
+## Saló Motors
+
+A showroom at Passeig de la Zona Franca. Walk in, press `E` at a car, pick its paint and drive it out of the door. See [SHOWROOM](SHOWROOM.md).
 
 ## Construction sites
 

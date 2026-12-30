@@ -90,7 +90,8 @@ export class LivePitch {
       return;
     }
     const {x,z,y,yaw} = panel[role], eye = role==='berta'?1.6:y+1.28;
-    const d = tall?1.41:1.32, sx = Math.sin(yaw), sz = -Math.cos(yaw);
+    const angle = role==='berta' ? (Math.atan2(mx-x,z-mz)+yaw)/2 : yaw;
+    const d = tall?1.41:1.32, sx = Math.sin(angle), sz = -Math.cos(angle);
     let shift = tall ? 0 : Math.min(.32,this.aspect*.16);
     if (this.showing && role==='jordi') shift = -shift;
     const drop = tall ? (this.showing ? .21 : .32) : .08;
@@ -110,22 +111,34 @@ export class LivePitch {
   }
 
   hush() {
+    clearTimeout(this.silentEnd);
+    this.cheer = 0;
+    if (this.source) this.source.onended = null;
     this.source?.stop();
     this.applause?.stop();
     this.applause = this.source = null;
     for (const actor of Object.values(this.actors)) actor.hush();
   }
 
-  async speak(card,role,id) {
+  applaud() {
+    this.cheer = 2.4;
+    this.applause = this.audience?.applaud();
+  }
+
+  async speak(card,role,id,after) {
     const buffer = await this.clip(id);
     if (this.closed || this.f.ask.now!==card || this.card!==card) return;
     const seconds = buffer?.duration ?? card.text.split(' ').length/2.7;
+    const finish = () => {
+      if (!this.closed && this.card===card && this.f.ask.now===card) after?.();
+    };
     if (buffer && this.sound.m) {
       const src = this.source = this.sound.c.createBufferSource();
       src.buffer = buffer;
       src.connect(this.sound.m.ui);
+      src.onended = finish;
       src.start();
-    }
+    } else if (after) this.silentEnd = setTimeout(finish,seconds*1000);
     this.perform(role,card.text,seconds);
   }
 
@@ -141,6 +154,7 @@ export class LivePitch {
   async tuneIn() {
     this.sound.start();
     if (this.broadcast) return;
+    this.hush();
     this.played = true;
     const show = this.broadcast = {};
     const buffer = await this.clip('tertulia');
@@ -169,10 +183,7 @@ export class LivePitch {
     track.update(dt,seated ? 1 : gain);
     if (track.time>=track.duration) {
       this.stopListening();
-      if (seated) {
-        this.cheer = 2.4;
-        this.applause = this.audience?.applaud();
-      }
+      if (seated) this.applaud();
       return;
     }
     const {cue} = track;
@@ -184,7 +195,7 @@ export class LivePitch {
       for (const [name,actor] of Object.entries(this.actors)) {
         actor.hush();
         const other = name===role ? listener : panel[role];
-        actor.look = this.point(other.x,1.5,other.z);
+        actor.look = name==='berta' && cue%3!==1 ? this.point(mark[0]-5,1.36,mark[1]) : this.point(other.x,1.5,other.z);
       }
       this.perform(role,text,end-track.time,track.loud);
     }
@@ -213,13 +224,13 @@ export class LivePitch {
     this.showing = null;
   }
 
-  show(role,id,title,text,small,options) {
+  show(role,id,title,text,small,options,after) {
     this.hush();
     this.cut(role);
     const who = `● LIVE   /   itnig   ·   ${speakers[role]}`;
     this.card = {chat:true,who,title,text,small,options:[...options,quit]};
     this.f.ask.show(this.card);
-    this.speak(this.card,role,id);
+    this.speak(this.card,role,id,after);
   }
 
   question(i) {
@@ -233,9 +244,11 @@ export class LivePitch {
     const {host,answers} = rounds[i], [,points,text,translation] = answers[j];
     this.score += points;
     const more = i+1<rounds.length;
-    this.show(host,`reply-${i}-${j}`,'',text,translation,[{text:more?'Next question':'Hear the verdict',go:()=>more?this.question(i+1):this.verdict()}]);
-    for (const actor of Object.values(this.actors)) actor.react(reactions[points]);
-    this.cheer = points*.45;
+    const next = {text:more?'Next question':'Hear the verdict',go:()=>more?this.question(i+1):this.verdict()};
+    this.show(host,`reply-${i}-${j}`,'',text,translation,[next],()=>{
+      for (const actor of Object.values(this.actors)) actor.react(reactions[points]);
+      this.cheer = points*.45;
+    });
   }
 
   verdict() {
@@ -245,10 +258,10 @@ export class LivePitch {
     this.show(role,`closing-${n}`,['Try another pitch','A second meeting','Two introductions'][n]+`  ·  ${this.score}/8`,text,translation,[
       {text:'Pitch again',go:()=>{ this.score=0; this.question(0); }},
       {text:'Back to '+label,go:()=>back==='street'?this.visit.leave(exit):this.visit.go(back,'flex')},
-    ]);
-    this.cut('audience');
-    this.cheer = 2.4;
-    this.applause = this.audience?.applaud();
+    ],()=>{
+      this.cut('audience');
+      this.applaud();
+    });
   }
 
   stop() {

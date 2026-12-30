@@ -100,7 +100,7 @@ export class World {
     const high = above('landmarks', rise, 88), moved = !this.last || Math.hypot(this.last[0] - x, this.last[1] - z) > 5 || Math.abs(this.last[2] - rise) > 5; if (moved) this.last = [x, z, rise];
     for (const f of this.fleets) { if (f.o.live) continue; if (moved || f.dirty) { f.dirty = false; f.place(x, z, rise); f.draw(t); } else f.tick(t); }
     let want = null, wd = 1e9; for (const m of this.marks) {
-      const d = m.d = Math.max(0, Math.hypot(m.cx - x, m.cz - z) - m.r), near = d < m.reach && (!high || m.near || m.lazy); if (near && !m.near && d < wd) { wd = d; want = m; } const use = !!m.near && near, s = S[m.id]; if (m.near) m.near.visible = use; this.show(m, !use && d < m.sight * (1 + rise / 8));
+      const d = m.d = Math.max(0, Math.hypot(m.cx - x, m.cz - z) - m.r), near = d < m.reach && (!high || m.near || m.lazy); if (near && !m.near && d < wd) { wd = d; want = m; } const use = !!m.near && near, s = S[m.id] ?? m.state?.(); if (m.near) m.near.visible = use; this.show(m, !use && d < m.sight * (1 + rise / 8));
       if (use) m.near.tick(t, s); else if (m.on && m.far) m.far.tick(t, s);
       if (m.near && d > m.reach * 2 + 120) { this.scene.remove(m.near); for (const q of m.near.meshes) { q.geometry.dispose(); } cache.delete(m.id + 0 + false); if (this.lean) scans.clear(); m.near = null; }
     }

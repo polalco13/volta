@@ -42,7 +42,7 @@ export class Air {
 
   /** After the picture: draws all this over it. */
   after(dt, camera) {
-    if (!this.on) return; const G = this.G, up = camera.position.y, want = G.mode === 'ride' || G.mode === 'aloft' || this.always ? clamp((up - LOW) / (HIGH - LOW), 0, 1) : 0; this.k += clamp(want - this.k, -dt * 2, dt * 1.2); const k = this.k; if (k <= .002) { if (!this.c.hidden) { this.c.hidden = true; this.pick(null); } return; } this.c.hidden = false;
+    if (!this.on) return; const G = this.G, up = camera.position.y, want = !G.foot.nearest /* she is up a tower or under a canopy, which the map would lie over */ && (G.mode === 'ride' || G.mode === 'aloft') || this.always ? clamp((up - LOW) / (HIGH - LOW), 0, 1) : 0; this.k += clamp(want - this.k, -dt * 2, dt * 1.2); const k = this.k; if (k <= .002) { if (!this.c.hidden) { this.c.hidden = true; this.pick(null); } return; } this.c.hidden = false;
     const night = U.uNight.value > .5, r = G.renderer, clock = now(), held = lift(camera), eye = camera.position, L = [], B = []; let n = 0; camera.updateMatrixWorld();
     this.pale.material.uniforms.c.value.setRGB(...(night ? [.055, .075, .12] : [.955, .945, .915])); this.pale.material.uniforms.a.value = k * (night ? .34 : .3); const px = 2 * Math.tan(camera.fov * Math.PI / 360) / innerHeight / camera.zoom, W = this.whole;
     for (const m of this.ribbons) { const mine = !W || !W.bus && m.userData.q.id === W.id; m.material.uniforms.px.value = px; m.material.uniforms.a.value = k * (mine ? .8 : .1); }

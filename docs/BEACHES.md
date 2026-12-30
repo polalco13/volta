@@ -6,7 +6,7 @@ Start at Sant Sebastià and follow the promenade north to Llevant. Choose **Midd
 
 ## At the water’s edge
 
-Look back after walking or cycling on the sand. Waves wash away the marks they reach. Watch a bather stand still and let the foam run over their feet, or follow a swimmer’s wake beyond the breakers. Only the beach crowd swims. The Fòrum bathing area is not a sand beach.
+Look back after walking or cycling on the sand. Waves wash away the marks they reach. Watch a bather stand still and let the foam run over their feet, or follow a swimmer’s wake beyond the breakers. The rider can [swim and dive](SWIMMING.md) too. The Fòrum bathing area is not a sand beach.
 
 ![Breakers, wet sand, wading, swimming, footprints and a bicycle track](beach-shore.webp)
 
@@ -20,7 +20,7 @@ Vendors walk up and down the sand all day, from the waterline to the back rows, 
 
 ![A sandwich seller waving and calling out, and the beer seller, sandwich seller and masseuse close up](beach-calls.webp)
 
-Press **Z** to walk. Approach a vendor and press **E**. They wait seven seconds for you, then move on. Choose **1** to buy or **2** to decline. Beer costs €2, a sandwich €5 and a shoulder massage €12. Declining costs nothing. The rider gets €25 of beach money per Barcelona service day, which starts at 04:00. This money is separate from bike hire and races.
+Press **Z** to walk. Approach a vendor and press **E**. They wait seven seconds for you, then move on. Choose **1** to buy or **2** to decline. Beer costs €2, a sandwich €5 and a shoulder massage €12. Declining costs nothing. The rider gets €25 of pocket money per Barcelona service day, which starts at 04:00, and shares it between the beach and the [shops](SUPERMARKETS.md). This money is separate from bike hire and races.
 
 ![The three offers and the rider drinking a beer, eating a sandwich and getting a seated shoulder massage](beach-vendors.webp)
 

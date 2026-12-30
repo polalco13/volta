@@ -30,8 +30,14 @@ export class Below {
   }
   /** True while only this world is drawn: the street may rest. */
   get on() { return this.mode === 'below'; }
+  /** Is the living city in the picture while she stands in a building? */
+  get overlook() { return this.norrsken?.open || this.penthouse?.on; }
   get plan2d() {
+    if (this.penthouse?.on) return this.penthouse.plan2d;
     if (this.poblenou?.on) return this.poblenou.plan2d;
+    if (this.nightclub?.on) return this.nightclub.plan2d;
+    if (this.shops?.on) return this.shops.plan2d;
+    if (this.bank?.on) return this.bank.plan2d;
     const { floor, car } = this.foot;
     if (!floor || car) { this.plan = null; return null; }
     if (this.plan?.floor === floor && this.plan.zone === floor.now) return this.plan;
@@ -45,7 +51,13 @@ export class Below {
     if (this.G.vila?.place) return this.G.vila.place; // a room of Vilafranca
     if (this.norrsken?.on) return this.norrsken.place;
     if (this.poblenou?.on) return this.poblenou.place;
+    if (this.penthouse?.on) return this.penthouse.place;
+    if (this.pharmacies?.on) return this.pharmacies.place;
+    if (this.nightclub?.on) return this.nightclub.place;
+    if (this.shops?.on) return this.shops.place;
+    if (this.bank?.on) return this.bank.place;
     if (this.temple?.on) return this.temple.place;
+    if (this.cablecar?.aboard) return this.cablecar.place;
     if (this.tunnelWalk?.place) return this.tunnelWalk.place;
     const F = this.foot, r = F.car?.train?.run; if (r) { const n = r.next?.[0]?.stop; return { street: `${r.line.id} ${r.headsign || ''}`.trim(), hood: n?.name ? 'Next: ' + n.name : BCN ? 'Metro' : 'Last stop', cross: '', two: true }; }
     const S = F.floor && [...this.here].find(q => q.floors === F.floor);
@@ -94,8 +106,13 @@ export class Below {
     if (this.temple?.on) return this.temple.render(finish, camera, dt); this.temple?.outside();
     if (this.norrsken?.on) return this.norrsken.render(finish, camera, dt);
     if (this.poblenou?.on) return this.poblenou.render(finish, camera, dt);
+    if (this.penthouse?.on) return this.penthouse.render(finish, camera, ex, dt);
+    if (this.pharmacies?.on) return this.pharmacies.render(finish, camera, dt);
+    if (this.nightclub?.on) return this.nightclub.render(finish, camera, dt);
+    if (this.shops?.on) return this.shops.render(finish, camera, dt);
+    if (this.bank?.on) return this.bank.render(finish, camera, dt);
     const F = this.foot, eye = camera.position.y + (F.deep ? F.lift : H(camera.position.x, camera.position.z)), near = this.near = this.mouth(camera), deep = F.deep, on = deep && near && F.floor === near.S.floors && near.S.floors.now === near.zone; let mode = 'street';
-    if (deep) mode = on ? eye > near.top + .16 ? 'street' : seen(near, camera, eye) ? 'mouth' : 'below' : F.car?.outside ? 'street' : 'below';
+    if (deep) mode = on ? eye > near.top + .16 ? 'street' : seen(near, camera, eye) ? 'mouth' : 'below' : F.car?.outside || F.floor?.outside ? 'street' : 'below';
     if (mode !== 'mouth') this.third = 0; this.mode = mode; const top = near ? near.top : H(camera.position.x, camera.position.z); this.depth = mode === 'street' ? 0 : on ? soft(top - eye, 0, 3.2) : 1; this.rooms(mode); const home = mode === 'street' ? this.street : this.scene; if (this.hero.parent !== home) home.add(this.hero); if (camera.parent && camera.parent !== home) home.add(camera);
     for (const p of this.parts) p.frame?.(dt, camera); this.tubes(); COMMON.uTime.value = U.uTime.value; COMMON.uSky.value.copy(L.lSky.value).multiplyScalar(.75).addScaledVector(L.lSunC.value, .035); this.blobs(); if (this.quick) this.quick(mode);
     if (mode === 'street') { this.open(F.on ? near : null); finish.render(scene, camera, ex); for (const p of this.parts) p.after?.(dt, camera); return; } this.open(null); if (mode === 'below') this.above.tick();

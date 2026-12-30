@@ -2,7 +2,7 @@
 
 Races have a page of their own: [RACES](RACES.md). So have damage, theft and the police: [CHASE](CHASE.md).
 
-A fourth way to be in the city, beside bike, walk and pigeon: an electric car. `N`, the car button at the bottom right, or `E` beside a charging point. The car comes to the nearest street; whoever gets out leaves it standing there and can get in again.
+A fourth way to be in the city, beside bike, walk and pigeon: a petrol or electric car. `N`, the car button at the bottom right, or `E` beside a charging point. The car comes to the nearest street; whoever gets out leaves it standing there and can get in again.
 
 While one drives, `bike.pos` is where the car is, as it is where she is on foot. So maps, cells, light and traffic follow it without knowing of cars. The bike and the person are sunk 80 m below the street, not hidden: the lamp of the bike is one of the scene's lights, and it is lent to the car as its headlamps.
 
@@ -14,7 +14,7 @@ While one drives, `bike.pos` is where the car is, as it is where she is on foot.
 | `touch.js` | Where the outline of a car touches a wall, a post, another vehicle. No three.js |
 | `obstacles.js` | The player's car breaks lamps, bollards, parked bikes and other light street furniture. Each impact costs 4% of speed, with no dents or wear. Trees and buildings stay solid. A vehicle hit at more than 6 km/h, or a parked one at more than 3 km/h, leaves its place and slides (`traffic.loose`) until it stands; it is towed away when nobody looks. Riders on scooters and cargo bikes move aside |
 | `damage.js`, `dents.js`, `steal.js`, `boost.js`, `chase/` | See [CHASE](CHASE.md) |
-| `dash.js`, `engine.js` | The dial at the bottom right; gears and engine of a stolen petrol car |
+| `gearbox.js`, `engine.js`, `dash.js`, `exhaust.js` | Automatic gear selection and clutch, engine speed, instruments and petrol engine sound. They use the same gear, shift time and RPM for the player's car and for borrowed cars. |
 | `leap.js` | Nobody is run over: walkers in the way leap aside in time. If a wall stops them the car brakes |
 | `look.js` | The drawn car: kerbs, slopes, body roll, wheels, headlamps |
 | `view.js`, `room.js`, `spring.js`, `jolts.js` | `V` cycles through chase, seat, bonnet and wheel views. The game remembers the choice. With little room next to the wheel, the bonnet view takes over. |
@@ -26,9 +26,11 @@ While one drives, `bike.pos` is where the car is, as it is where she is on foot.
 | `hud.js` | The speed limit beside the speed, buttons for fingers |
 | `motor.js`, `gauge.js`, `synth.js`, `speaker.js`, `worklet.js` | `gauge.js` reads the wheels, springs and pedals. `speaker.js` runs the same `synth.js` on the audio thread or, on plain HTTP without AudioWorklet, in a worker. `motor.js` connects it to the mixer and holds `CHARACTER`: `calm`, `sport` or `race` |
 
-**The player's car.** The Drive chooser offers four 2024 US cars: Model 3 Performance, Model S Plaid, Model Y Performance (before the refresh) and Cybertruck Cyberbeast. The Model 3 is the default. The detailed bodies, wheels and cabins come from `tools/cars/own/`. The simpler `car_own` stands in while they load and for other players. Rebuild that version with `node tools/cars/bake.mjs car_own`.
+**The player's car.** Choose **Car** on the start screen. Use the arrows or open the model list to pick one of 17 cars. Three of them come from [Saló Motors](SHOWROOM.md), where one can also see them and drive them away. The Model 3 is the default. The game remembers the selected model, paint and Drift setting. The detailed bodies, wheels and cabins come from `tools/cars/own/`. The simpler `car_own` stands in while they load and for other players. Rebuild that version with `node tools/cars/bake.mjs car_own`.
 
-**Doors.** In the preview, use the four door buttons. In the city, stop your own car or stand beside it on foot. Select Doors or press U, then select a door or press 1–4 (front left, front right, rear left, rear right). A drive or reverse command closes the doors before the car moves. Borrowed cars and races do not have door controls.
+**Drift.** Turn this on beside the paint colours for a looser rear axle when accelerating through a bend. Ease off to regain grip. It is off by default. Gears always change automatically, including on cars with a manual gearbox in real life. The driver holds the gear in a slide unless the engine reaches its limit.
+
+**Doors.** The four Teslas have opening doors. The ten imported models and the three of Saló Motors have fixed doors. In the Tesla preview, use the four door buttons. In the city, stop your own car or stand beside it on foot. Select Doors or press U, then select a door or press 1–4 (front left, front right, rear left, rear right). A drive or reverse command closes the doors before the car moves. Borrowed cars and races do not have door controls.
 
 **Self-drive.** In your own car, open the map with M, choose a point or place and select **Self-drive**. **Drive there** keeps you in control. J opens the map without a goal. With a goal, J or the button below the small map starts Self-drive or gives you back control. Steering, accelerating, braking, using the handbrake or boosting also gives you back control. G clears the goal. The car stops on the nearest reachable street, not inside a building. If the car cannot find a route, face along a wider road and try again. If a street stays blocked, take over, drive past the obstruction and press J again. Races, chases and borrowed cars use manual driving.
 
@@ -42,15 +44,20 @@ While one drives, `bike.pos` is where the car is, as it is where she is on foot.
 | 91.3 | Ràdio Ciutat | Six Catalan reports on neighbourhoods, traffic and weather |
 | 93.8 | Palau Clàssic | Kimiko Ishizaka plays Bach’s Goldberg Variations 4–6 |
 | 96.2 | Nit Elèctrica | Late-night synth pop by HoliznaCC0 |
+| 98.4 | Itnig Podcast | La Tertulia in Spanish with Bernat Farrero and Jordi Romero |
 | 100.8 | Gol 90 | Barça–Madrid in Catalan, from kick-off to the final whistle |
 | 104.7 | Moll Vell | Jazz guitar and bossa with HoliznaCC0 and John Bartmann |
 | 107.1 | Garatge | Punk and grunge by HoliznaCC0 |
 
 The clock covers the whole programme, including presenters and adverts. Each station starts on first tune and keeps running while you tune away. Previous and Next track skip presenter links and adverts. Gol 90 takes one break at half-time. Palau Clàssic plays all three variations without a break.
 
+Itnig Podcast loops a five-minute edit of [the 12 March 2026 episode](https://itnig.net/podcast/c-mo-factorial-construye-sus-agentes-cloudflare-y-las--41fde51527/). The greeting leads into the discussion of Factorial’s funding and valuation. The edit removes the ad break and shortens pauses. `public/data/radio/itnig.mp3` is separate from the generated talk tracks and the shorter recording in the garage.
+
 [The running order](../src/drive/radio-catalog.js) uses local MP3s in `public/data/radio/`. The artists released the music recordings under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). [Music sources](../tools/drive/radio/music.json) lists the individual Free Music Archive pages, audio URLs and checksums. See also [Open Goldberg Variations](https://opengoldbergvariations.org/). Run `python3 tools/drive/radio/music.py` with curl and FFmpeg to verify, level and encode the tracks. See [talk radio](../tools/drive/radio/speech.md) for scripts, voices, crowd recordings and rebuild instructions.
 
-**Calibration.** `src/drive/teslas.js` supplies a different specification to `CarBody` for each model. See [TESLAS](TESLAS.md) for sources, performance checks and estimates. `OWN` is the older Long Range baseline, not the player’s specification. The force opposing travel is `½ × 1.225 kg/m³ × Cd × area × speed²`. `push` (m/s²) and `power` (W/kg at the wheels) fit the elapsed time from rest on a dry level road. The front/rear split, grip and lift-off regeneration are game tuning, not Tesla controller data.
+**Calibration.** [models.js](../src/drive/models.js) combines ten sports cars with [teslas.js](../src/drive/teslas.js). The models use dimensions in metres, mass in kilograms, torque in Nm and time in seconds. Engine curves, shift points, effective ratios, weight distribution, tyre grip and sound are estimates for play, not measured telemetry. `frontLoad` is the fraction of weight on the front axle at rest. The Teslas and Carmen have continuous electric drive. The [Taycan](https://newsroom.porsche.com/en/products/taycan/powertrain-18555.html) has a two-speed rear axle and coasts more freely. See [TESLAS](TESLAS.md) for sources, performance checks and estimates. `OWN` is the older Long Range baseline, not the player’s specification. The force opposing travel is `½ × 1.225 kg/m³ × Cd × area × speed²`. `push` (m/s²) and `power` (W/kg at the wheels) fit the elapsed time from rest on a dry level road. The front/rear split, grip and lift-off regeneration are game tuning, not Tesla controller data.
+
+**Rebuild the ten sports cars.** Run `node tools/cars/own/sport.mjs` from the repository root with Node 22.12 or newer. Add one or more folder names such as `ferrari_f40` to rebuild only those cars. For an offline build, point `OPEN_CITY_CARS` at `coches/listos` from the [pinned Open City revision](https://github.com/NicoRuedaA/open-city/tree/3e0fd90aedc0e51634fac0debcb42d4fcadb03a6/coches/listos). The converter checks each licence, maps materials to Volta finishes, sets up wheels, lights and steering, omits image decals and writes the three packs to `public/data/m/sport/<id>/`. The ten models are by Cdevida, [Vehículos 3D de España](https://github.com/Cdevida/vehiculos-3D-espa-a), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), adapted by Open City and Volta. See the in-game credits for the list.
 
 **Build the detailed Model 3** with Blender 5.3 from the repository root. The packer writes three files under `public/data/m/`. No external model or image is needed.
 

@@ -88,6 +88,11 @@ export class Kit {
     this.batches.get(shape).push([m, color]);
   }
 
+  rod([x,y,z], [u,v,w], diameter, colour) {
+    const yaw = Math.atan2(w-z,u-x), tilt = Math.atan2(v-y,Math.hypot(u-x,w-z));
+    this.box((x+u)/2,(y+v)/2,(z+w)/2,diameter,Math.hypot(u-x,v-y,w-z),diameter,colour,'drum',yaw,tilt-Math.PI/2);
+  }
+
   shade(x, z, w, d) { this.box(x, .009, z, w, 1, d, 0x251712, 'shade'); }
 
   /** The face looks towards local +z. Identical signs on this floor share a texture. */
@@ -102,18 +107,20 @@ export class Kit {
 
   finish() {
     for (const [kind, parts] of this.batches) {
-      const shape = shapes[kind] ?? shapes.box;
+      const custom = typeof kind === 'function' && kind();
       let material;
-      if (kind === 'glass') material = new T.MeshStandardMaterial({ transparent: true, opacity: .16, roughness: .18, depthWrite: false });
+      if (custom) material = custom.material;
+      else if (kind === 'glass') material = new T.MeshStandardMaterial({ transparent: true, opacity: .16, roughness: .18, depthWrite: false });
       else if (kind === 'light') material = new T.MeshBasicMaterial();
       else if (kind === 'shade') {
         material = new T.MeshBasicMaterial({ transparent: true, opacity: .45, depthWrite: false, alphaMap: contact() });
       } else material = new T.MeshStandardMaterial({ roughness: .78 });
-      const mesh = new T.InstancedMesh(shape(), aloof(material), parts.length);
-      mesh.name = 'Poblenou · ' + kind;
+      const geometry = custom ? custom.geometry : (shapes[kind] ?? shapes.box)();
+      const mesh = new T.InstancedMesh(geometry, aloof(material), parts.length);
+      mesh.name = 'Poblenou · ' + (custom ? kind.name : kind);
       parts.forEach(([matrix, color], i) => { mesh.setMatrixAt(i, matrix); mesh.setColorAt(i, new T.Color(color)); });
       mesh.receiveShadow = !material.transparent;
-      mesh.castShadow = ['pad','leaf','drum','furniture'].includes(kind);
+      mesh.castShadow = custom ? custom.shadow !== false : ['pad','leaf','drum','furniture'].includes(kind);
       this.root.add(mesh);
     }
     this.batches.clear();
@@ -131,6 +138,7 @@ export function dispose(root) {
   });
   for (const m of materials) {
     m.map?.dispose();
+    m.aoMap?.dispose();
     m.alphaMap?.dispose();
     m.dispose();
   }

@@ -2,7 +2,7 @@ import { PEOPLE, CLOTHES, HELMETS } from '../together/people.js';
 import { LONGEST, allowed, madeUp } from '../together/names.js';
 import { me, change, shuffle } from '../together/me.js';
 import { COLOURS, DEFAULT_PAINT } from '../drive/colours.js';
-import { TESLAS } from '../drive/teslas.js';
+import { MODELS } from '../drive/models.js';
 
 const line = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`, dot = (x, y) => `<circle cx="${x}" cy="${y}" r="1.100" fill="currentColor" stroke="none"/>`;
 const DICE = line(`<rect x="3.600" y="3.600" width="16.800" height="16.800" rx="4"/>${dot(8.4, 8.4)}${dot(15.6, 8.4)}${dot(12, 12)}${dot(8.4, 15.6)}${dot(15.6, 15.6)}`);
@@ -16,40 +16,56 @@ function round(name, list, now, pick) {
   box.onkeydown = e => { const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!step) return; e.preventDefault(); e.stopPropagation(); const i = (all.indexOf(document.activeElement) + step + all.length) % all.length; all[i].focus(); pick(list[i][0]); }; mark(); return { box, mark };
 }
 export function carChooser() {
-  const ids = Object.keys(TESLAS), label = id => id === 'cyberbeast' ? 'Cyberbeast' : 'Model ' + id.toUpperCase();
-  const row = make('div', 'paintwork'), paint = make('div', 'paints'), name = make('span');
-  let colour = DEFAULT_PAINT, model = '3';
+  const row = make('div', 'paintwork'), paint = make('div', 'paints');
+  const models = make('div', 'models'), menu = make('select'), drift = make('button', 'drift', 'Drift');
+  menu.setAttribute('aria-label', 'Car model');
+  for (const { id, name } of Object.values(MODELS)) menu.add(new Option(name, id));
+  drift.type = 'button';
+  drift.title = 'Drift mode: use the accelerator to slide through bends';
+  let colour = DEFAULT_PAINT, slide = false;
   if (!new URLSearchParams(location.search).has('film')) try {
     const id = localStorage.getItem('volta-car-model'), saved = localStorage.getItem('volta-car-colour');
-    if (ids.includes(id)) model = id;
+    if (Object.hasOwn(MODELS, id)) menu.value = id;
+    slide = localStorage.getItem('volta-car-drift') === 'on';
     const i = COLOURS.findIndex(c => c.name === saved);
-    if (i >= 0) colour = i;
+    colour = i >= 0 ? i : MODELS[menu.value].paint ?? DEFAULT_PAINT;
   } catch {}
-  const display = () => {
-    const steel = model === 'cyberbeast';
-    paint.classList.toggle('steel', steel);
-    name.textContent = steel ? 'Stainless steel' : COLOURS[colour].name;
-    row.dispatchEvent(new Event('change', { bubbles: true }));
-  };
-  const models = round('Tesla model', ids.map(id => [id, label(id), '']), () => model, id => {
-    if (model === id) return;
-    model = id;
-    models.mark();
-    try { localStorage.setItem('volta-car-model', id); } catch {}
-    display();
-  });
-  models.box.classList.add('models');
-  ids.forEach((id, i) => { models.box.children[i].textContent = label(id); });
-  const swatches = round('Tesla colour', COLOURS.map((c, i) => [i, c.name, '--c:' + c.swatch]), () => colour, i => {
+  const swatches = round('Car colour', COLOURS.map((c, i) => [i, c.name, '--c:' + c.swatch]), () => colour, i => {
     colour = i;
     swatches.mark();
-    display();
-    try { localStorage.setItem('volta-car-colour', name.textContent); } catch {}
+    try { localStorage.setItem('volta-car-colour', COLOURS[i].name); } catch {}
+    row.dispatchEvent(new Event('change', { bubbles: true }));
   });
-  display();
-  paint.append(swatches.box, name);
-  row.append(models.box, paint);
-  return { row, get model() { return model; }, get colour() { return colour; } };
+  const arrow = (step, title, path) => {
+    const button = make('button', '', line(`<path d="${path}"/>`));
+    button.type = 'button';
+    button.setAttribute('aria-label', title);
+    button.onclick = () => {
+      menu.selectedIndex = (menu.selectedIndex + step + menu.length) % menu.length;
+      menu.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    return button;
+  };
+  menu.onchange = () => {
+    colour = MODELS[menu.value].paint ?? DEFAULT_PAINT;
+    paint.classList.toggle('steel', menu.value === 'cyberbeast');
+    swatches.mark();
+    try {
+      localStorage.setItem('volta-car-model', menu.value);
+      localStorage.setItem('volta-car-colour', COLOURS[colour].name);
+    } catch {}
+  };
+  drift.setAttribute('aria-pressed', slide);
+  drift.onclick = () => {
+    slide = !slide;
+    drift.setAttribute('aria-pressed', slide);
+    try { localStorage.setItem('volta-car-drift', slide ? 'on' : 'off'); } catch {}
+  };
+  models.append(arrow(-1, 'Previous car', 'M15 5l-7 7 7 7'), menu, arrow(1, 'Next car', 'M9 5l7 7-7 7'));
+  paint.classList.toggle('steel', menu.value === 'cyberbeast');
+  paint.append(swatches.box, drift);
+  row.append(models, paint);
+  return { row, get model() { return menu.value; }, get colour() { return colour; }, get drift() { return slide; } };
 }
 
 /** The name, to be typed over. What may not be shown gives way to a made-up one. */

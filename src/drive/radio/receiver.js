@@ -66,6 +66,10 @@ export class Receiver {
       station.start = performance.now() / 1000 - offset;
       source.start(0, offset);
       const track = station.tracks[(station.index + 1) % station.tracks.length];
+      if (track === station.track) {
+        this.queued = { track, buffer };
+        return;
+      }
       this.cue = setTimeout(async () => {
         const buffer = await this.decode(track, signal).catch(() => null);
         if (buffer && !signal.aborted) this.queued = { track, buffer };

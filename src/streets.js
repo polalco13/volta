@@ -30,7 +30,7 @@ export class Streets {
   post(x, z, r, prop) {
     const q = [x, z, r];
     if (prop) { q.prop = prop; (prop.posts ??= []).push(q); }
-    this.own?.posts.push(q); this.posts.add(q, x - r, z - r, x + r, z + r);
+    this.own?.posts.push(q); this.posts.add(q, x - r, z - r, x + r, z + r); return q;
   }
   removePost(q) { const [x, z, r] = q; this.posts.take(q, x - r, z - r, x + r, z + r); }
   /** Removes the whole object once, even when several of its shapes touch the car. Wall indices stay reserved until the cell leaves. */

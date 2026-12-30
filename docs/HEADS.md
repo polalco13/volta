@@ -21,7 +21,7 @@ h.dispose();
 
 **Parts** (`h.parts`): skin, mouth, body, hair (the cards), eyeLeft, eyeRight, lashes.
 
-**Who there is.** `src/people/head/looks.js`: sex, years, clothes, eyes, glasses, and from whom in the library. `likeness: true` reserves a portrait for one person. Automatic casting never picks it. `tools/open.mjs` lists the public portraits for Remotely, Melso, Didit and the [Itnig Podcast](POBLENOU.md#live-pitch-on-the-itnig-podcast). `tools/open-check.mjs` checks for the approved names and portraits and rejects private ones. The podcast uses `bernat.bin` and `jordi.bin`, fitted to supplied photos. The stock head builder does not reproduce those edits. The public Factorial interview still uses stand-ins.
+**Who there is.** `src/people/head/looks.js`: sex, years, clothes, eyes, glasses, and from whom in the library. `likeness: true` reserves a portrait for one person. Automatic casting never picks it. `tools/open.mjs` lists the public portraits for Remotely, Melso, Didit and the [Itnig Podcast](POBLENOU.md#live-pitch-on-the-itnig-podcast). `tools/open-check.mjs` checks for the approved names and portraits and rejects private ones. The podcast uses `madue.bin` (Berta Madueño), `bernat.bin` and `jordi.bin`, fitted to supplied photos. Berta’s curls move with the head and spine bones. The separate `berta.bin` is a stock character. The stock head builder does not reproduce those edits. The public Factorial interview still uses stand-ins.
 
 **Hair on the mouth's corner.** Some people have hair at the back of the head, or a necklace, on the same corner of the picture as the mouth. `sorted` in `mesh.js` gives it back to the skin when a file is read, and `without` in `looks.js` leaves a piece out, such as a hairpin.
 

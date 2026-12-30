@@ -4,6 +4,7 @@ export const DOORS = ['fl', 'fr', 'rl', 'rr'];
 export class Doors {
   constructor(joints) {
     this.joints = joints;
+    this.available = !!joints.door_fl;
     this.target = new Set();
     this.progress = { fl: 0, fr: 0, rl: 0, rr: 0 };
   }

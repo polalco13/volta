@@ -7,9 +7,10 @@ import { Bits, SPARK, FLAKE, LEAF } from './bits.js';
 import { Trail } from './trail.js';
 import { AIR, wetness } from './lit.js';
 import { SMOKES, SPARKS } from './damage.js';
+import { Showroom } from '../showroom/index.js';
 
 /** What a driven car leaves behind it: each has step(dt), called once for every step of the world, also while nobody drives, so that it can fade. drive: the Drive of index.js; o: what Drive was given. */
-export const extras = (drive, o) => [new Behind(drive, o)];
+export const extras = (drive, o) => [new Behind(drive, o), new Showroom(drive, o)];
 
 const NONE = new Float32Array(8), PUFFS = 1400, PIECES = 8000, PIECE = .3, BITS = 700, SEEN = 110, LEAVES = [[.42, .27, .08], [.33, .19, .06], [.36, .33, .10], [.47, .33, .11]];
 const spread = w => (Math.random() - .5) * w;

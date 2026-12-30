@@ -8,7 +8,7 @@ const START = 20, CSS = `
 export const euro = n => '€' + (Number.isInteger(n) ? n.toLocaleString('en-US') : n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 export class Purse {
   constructor(G) {
-    this.G = G; const S = this.saved = G.ui.saved.purse ||= { money: START, own: [], work: {} }; S.own ||= []; S.work ||= {}; const s = document.createElement('style'); s.textContent = CSS; document.head.append(s);
+    this.G = G; G.ui.purse = this; /* the shops of the engine take their money from here: src/play/purse.js */ const S = this.saved = G.ui.saved.purse ||= { money: START, own: [], work: {} }; S.own ||= []; S.work ||= {}; const s = document.createElement('style'); s.textContent = CSS; document.head.append(s);
     const e = this.el = document.createElement('div'); e.className = 'purse'; e.setAttribute('aria-live', 'polite'); e.innerHTML = '<span></span><small></small>'; G.ui.root.append(e); this.show();
   }
   get money() { return this.saved.money; }

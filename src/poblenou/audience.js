@@ -5,7 +5,9 @@ import { panel } from './studio.js';
 const guests = ['student_f','office_man','linen_woman','student_m','mum','dad','polo_man','office_woman','skater'];
 
 const spectatorCount = 40;
-const occupied = i => (i*37)%flex.study.seats.length < spectatorCount;
+const frontRows = flex.study.seats.map(([x],i)=>({i,priority:x+8*Math.sin(i*53.41)}));
+const spectators = new Set(frontRows.sort((a,b)=>b.priority-a.priority).slice(0,spectatorCount).map(({i})=>i));
+const seatOffset = .059;
 const guestAt = i => guests[(i*7+Math.floor(i/9))%guests.length];
 
 /** Seat the distant crowd visible through the shutter. Release their street rows before borrowing the crowd indoors. */
@@ -23,7 +25,7 @@ export function streetAudience(people,ground) {
     place({berta:'office_woman',bernat:'office_man',jordi:'polo_man'}[role],x,z,yaw,y ? .46 : 0,y);
   }
   flex.study.seats.forEach(([x,z],i)=>{
-    if (occupied(i)) place(guestAt(i),x,z,aisle.yaw,.46);
+    if (spectators.has(i)) place(guestAt(i),x+seatOffset*Math.sin(aisle.yaw),z-seatOffset*Math.cos(aisle.yaw),aisle.yaw,.46);
   });
   return {
     get gone() { return !cast.size || cast.values().next().value.gone; },
@@ -50,8 +52,8 @@ export function audience(visit) {
   crowd.visible = true;
   const show = room.id==='flex';
   if ((show || room.id==='p0') && people.free.length>8) {
-    const [x,z] = room.floors.out(...show?inGarage(10.03,3.55):[9.12,11.43]);
-    const yaw = room.floors.fa + (show ? Math.PI*1.25+.35 : -.12);
+    const [x,z] = room.floors.out(...show?inGarage(12.29,3.69):[9.12,11.43]);
+    const yaw = room.floors.fa + (show ? Math.PI*1.25+.14 : -.12);
     const host = people.make({ id:show?'waiter':'office_woman', x,z,y:room.floors.fy-H(x,z),yaw,mode:'stand',how:'inside',home:[x,z,yaw] });
     host.has = [];
     host.L = host.R = host.s0.L = host.s0.R = null;
@@ -62,10 +64,10 @@ export function audience(visit) {
     if (people.free.length<=8) break;
     const {spectator} = seat;
     if (show) {
-      if (seat.cafe ? customer++%3!==1 : !spectator || !occupied(i)) continue;
+      if (seat.cafe ? customer++%3!==1 : !spectator || !spectators.has(i)) continue;
     } else if ((i*13)%17>4) continue;
     const {high} = seat, yaw = room.floors.fa + seat.yaw;
-    const offset = seat.name==='sofa' ? .19 : 0;
+    const offset = seat.name==='sofa' ? .19 : spectator ? seatOffset : 0;
     const x = seat.x+offset*Math.sin(yaw), z = seat.z-offset*Math.cos(yaw);
     const id = guestAt(i);
     const guest = people.make({ id, x,z,y:room.floors.fy-H(x,z),yaw,mode:'sit',sit:high,how:'inside',home:[x,z,yaw] });

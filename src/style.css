@@ -102,7 +102,7 @@ body > .err { z-index: 100; position: fixed }
 .miniature canvas:active { cursor: grabbing }
 .miniature span { position: absolute; right: 10px; bottom: 7px; color: white; font: 600 12px var(--font-sans); text-shadow: 0 1px 3px #090f24; pointer-events: none }
 .loadout .paintwork, .loadout .schemes { margin: 6px 3px 0; padding: 3px 0 2px }
-.schemes button, .models button { flex: 1 0 auto; justify-content: center }
+.schemes button { flex: 1 0 auto; justify-content: center }
 .loadout .paints { justify-content: space-between }
 .foot { display: grid; grid-template-columns: 41% 1fr 31%; align-items: center; gap: 1.5vw; font-size: clamp(14px, 1.32vw, 22px); line-height: 1.25; text-shadow: 0 2px 6px #000a }
 .foot p { margin: 0 }
@@ -181,18 +181,23 @@ body > .err { z-index: 100; position: fixed }
 .graphics .copy { padding: 5px 14px; font-size: 14px }
 .graphics footer button:first-child, .graphics button:hover { color: var(--ink); background: var(--paper) }
 .paintwork { font-size: 15px; font-weight: 600 }
-.paintwork .models { gap: max(5px, .4em) }
-.models button { min-width: max(38px, 2.6em); height: max(36px, 2.2em); padding: 0 .75em; border-radius: 2em; background: #14161ac9 }
-.models button:hover { background: #14161a }
-.models button[aria-checked=true] { color: #14161a; background: #fff }
-.paints { display: flex; align-items: center; flex-wrap: wrap; margin: .25em 0 0 -.38em; gap: .65em; text-shadow: 0 1px 5px #0009 }
-.paints button { width: max(38px, 2.55em); height: max(42px, 2.7em); display: grid; place-items: center }
+.paintwork .models { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; gap: 5px }
+.models button, .models select, .paints .drift { background: #ffffff14; height: 40px; border-radius: 12px; display: grid; place-items: center }
+.models button:hover, .models select:hover, .paints .drift:hover { background: #ffffff28 }
+.models svg { width: 20px }
+.models select { color-scheme: dark; font: inherit; color: white; border: 0; cursor: pointer; padding: 0 .45em; text-align: center; text-overflow: ellipsis }
+.models option { background: #14161a }
+.paints { display: flex; align-items: center; margin: .25em 0 0 -.38em; gap: .55em }
+.paints .round { flex: 1; flex-wrap: nowrap; max-width: 20em }
+.paints .round button { flex: 1; height: 42px; display: grid; place-items: center }
+.paints .drift { padding: 0 .9em; height: 34px; border-radius: 2em; box-shadow: inset 0 0 0 1px #ffffff42; font-size: .92em }
+.paints .drift[aria-pressed=true] { color: #14161a; background: var(--accent) }
 .paints.steel .round { display: none }
 .paints.steel { min-height: max(42px, 2.7em) }
 .paints.steel:before { content: ''; margin-left: .38em; width: 1.65em; aspect-ratio: 1; background: linear-gradient(120deg, #777, #eee 40%, #888 69%, #ccc); border-radius: 50% }
-.paints button:before { content: ''; pointer-events: none; width: 65%; aspect-ratio: 1; border-radius: 50%; background: linear-gradient(160deg, #fff5, transparent 55%, #0002), var(--c); box-shadow: inset 0 0 0 1px #fff6, 0 1px 5px #0005 }
-.paints button:hover:before { transform: scale(1.08) }
-.paints button[aria-checked=true]:before { box-shadow: 0 0 0 2px #141b2e, 0 0 0 5px #fff }
+.paints .round button:before { content: ''; pointer-events: none; width: min(65%, 26px); aspect-ratio: 1; border-radius: 50%; background: linear-gradient(160deg, #fff5, transparent 55%, #0002), var(--c); box-shadow: inset 0 0 0 1px #fff6, 0 1px 5px #0005 }
+.paints .round button:hover:before { transform: scale(1.08) }
+.paints .round button[aria-checked=true]:before { box-shadow: 0 0 0 2px #141b2e, 0 0 0 5px #fff }
 .paintwork button:focus-visible { outline: 2px solid #fff; outline-offset: 1px }
 @media (prefers-reduced-motion: reduce) { #ui > * , .load { transition: none } }
 /* who one is: on the cover over the menu, and as a page of the menu in the game (src/cover/chooser.js) */

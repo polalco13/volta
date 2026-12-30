@@ -3,7 +3,9 @@ import { fare, hours, left } from './fare.js'; import { mine } from '../hire/bra
 const SHORTCUTS = {
   ride: [['W', 'Pedal'], ['S', 'Brake'], ['Space', 'Hop'], ['M', 'Map']],
   foot: [['WASD', 'Walk'], ['Shift', 'Run'], ['V', 'View'], ['M', 'Map']],
+  swim: [['WAD', 'Swim'], ['Shift', 'Faster'], ['C', 'Dive'], ['Space', 'Up'], ['V', 'View']],
   drive: [['W', 'Gas'], ['S', 'Brake'], ['Shift', 'Boost'], ['M', 'Map']],
+  boat: [['W', 'Throttle'], ['S', 'Brake, astern'], ['Shift', 'Faster'], ['V', 'View'], ['R', 'Back to the mooring']],
   pigeon: [['W', 'Climb'], ['S', 'Land'], ['Shift', 'Dive'], ['Tab', 'Return']],
 };
 const CSS = `

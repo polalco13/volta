@@ -38,7 +38,7 @@ const STREET = {
 const OLD_TOWN = new Set(['gotic', 'raval', 'born', 'barceloneta']), oldTown = o => OLD_TOWN.has(district(o.x, o.z)), split = (L, f, a, b) => [[a, L.filter(f)], [b, L.filter(o => !f(o))]];
 const DRAWN = { traffic_light: 'semafor', bus_stop: 'parada_bus', tube_entrance: 'metro_entrada', litter_bin: 'paperera', bollard: 'pilona' };
 const EARS = ['tube_entrance', 'park_bench', 'terrassa', 'terrassa_petita'], modelsOf = id => id === 'street_lamp' ? ['fanal_antic', 'fanal_eixample'] : id === 'park_bench' ? ['cadira', 'banc_fusta'] : [DRAWN[id] || id];
-const drawn = (id, L) => id === 'street_lamp' ? split(L, oldTown, 'fanal_antic', 'fanal_eixample') : id === 'park_bench' ? split(L, o => hash(o.x * 10 | 0, o.z * 10 | 0) < .16, 'cadira', 'banc_fusta') : [[DRAWN[id] || id, L]];
+const drawn = (id, L) => id === 'street_lamp' ? split(L, o => oldTown(o) || CAT.placa_francesc_macia.onIsland(o.x, o.z), 'fanal_antic', 'fanal_eixample') : id === 'park_bench' ? split(L, o => hash(o.x * 10 | 0, o.z * 10 | 0) < .16, 'cadira', 'banc_fusta') : [[DRAWN[id] || id, L]];
 // nothing that has stood in a pavement for twenty years is quite upright: radians, and how many are far worse
 const LEAN = { street_lamp: [.009, .04], park_bench: [.008], bollard: [.03, .1], litter_bin: [.018, .06], traffic_light: [.01, .05], bus_stop: [.005] };
 const lean = (id, L) => { const [a, bad = 0] = LEAN[id] || []; if (a) L.forEach((o, i) => { const g = k => hash(i, k) + hash(i, k + 1) - 1, w = a * (hash(i, 77) < bad ? 3.2 : 1); o.pitch = g(70) * w * 1.6; o.roll = g(73) * w * 1.6; }); };

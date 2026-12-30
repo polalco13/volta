@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { TESLAS } from './teslas.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 /** Decodes the meshopt streams in a car pack. Positions are metres relative to each joint. */
@@ -32,7 +33,7 @@ async function open(url) {
 
 /** Loads only the selected vehicle. The stationary preview does not use the distant shell. */
 export function loadCar(id, preview = false) {
-  const folder = id === '3' ? './data/m' : `./data/m/tesla/${id}`;
+  const folder = id === '3' ? './data/m' : `./data/m/${Object.hasOwn(TESLAS, id) ? 'tesla' : 'sport'}/${id}`;
   return Promise.all((preview ? ['body', 'cabin'] : ['body', 'body_mid', 'cabin']).map(name => open(`${folder}/own_${name}.glb`)));
 }
 

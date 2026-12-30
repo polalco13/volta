@@ -113,6 +113,13 @@ export class Summon {
   }
   arrive({ body, look, model }) {
     const d = this.drive;
+    this.swap(body, look);
+    this.trip = null;
+    d.ui.toast(`${model.name} · ${Math.round(distance(body, d.bike.pos))} m`, 'Press E beside the car to get in.', '', 4500);
+  }
+  /** From now on this is the player's own car. The old one waits in the garage, or burns out where it is. */
+  swap(body, look) {
+    const d = this.drive;
     if (d.out && d.mine.damage?.dead) {
       this.clearWreck();
       this.wreck = { body: d.mine, look: d.tesla };
@@ -125,8 +132,7 @@ export class Summon {
     }
     body.player = true; body.place(body.x, body.z, body.yaw); look.park(body);
     d.tesla = d.looks = look; d.mine = d.body = d.obstacles.mine = body;
-    d.out = true; d.wrecked = false; this.trip = null;
-    d.ui.toast(`${model.name} · ${Math.round(distance(body, d.bike.pos))} m`, 'Press E beside the car to get in.', '', 4500);
+    d.out = true; d.wrecked = false;
   }
   clearWreck() {
     if (!this.wreck) return;

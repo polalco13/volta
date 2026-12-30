@@ -20,6 +20,8 @@ _Avoid_: damage, for this alone
 **Wear**: How much of a car's life is used up, from new to wrecked.
 _Avoid_: health
 
+**Drift**: An optional driving mode that lets the rear wheels slide more when the player accelerates through a bend.
+
 **Self-drive**: A mode in which the player's own car follows a road route to a map goal and stops there. The player can take over at any time.
 
 **Radio programme**: One full run of a car radio station, including the songs or reports, presenters and adverts.
@@ -60,6 +62,10 @@ _Avoid_: pursuit
 **Camp Nou penalties**: A round of five kicks from the penalty spot against the FC Barcelona goalkeeper.
 
 **Live pitch**: A four-question startup pitch on the Itnig Podcast in the open garage (Flexroom) connected to Itnig Café at Pujades 100, distinct from the recording studio at Itnig Spaces (Pujades 94).
+
+**Casa 2037**: A fictional future mansion in Pedralbes, reached through a street gate, where the player can meet the robot butler by the pool.
+
+**Bar tab**: The running total of cocktails the player orders at The Original Old Fashioned in Gràcia, separate from the Syra coffee tab and beach money.
 
 **Beach money**: The rider’s daily allowance for purchases from vendors on the sand.
 

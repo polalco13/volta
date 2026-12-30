@@ -49,22 +49,31 @@ function arches(k) {
 
 function shopfront(k) {
   const [a,,b] = cafe.study.glazing[3], span=b-a, mid=(a+b)/2;
-  const [l,,r] = cafe.study.entry[0], door = (l+r)/2;
-  k.box(mid,1.59,-.19,span,3.18,.023,0xa0c0c6,'glass');
+  const [[,,end],[start]] = cafe.study.entry;
+  k.box((end+start)/2,1.59,-.19,start-end,3.18,.023,0xa0c0c6,'glass');
   k.box(mid,3.55,-.2,span,.85,.39,steel);
   k.box((width+b)/2,1.8,-.18,width-b,4.35,.43,stone);
   for (const y of [.08,2.61,3.11]) k.box(mid,y,-.19,span,.09,.13,steel);
-  for (const x of [a,r,15.11,17.2,b]) k.box(x,1.57,-.19,.093,3.14,.16,steel);
-  for (const x of [l,door,r]) k.box(x,1.31,-.17,.081,2.62,.16,0xcac7b9);
-  for (const y of [.095,2.54]) k.box(door,y,-.168,r-l,.13,.162,0xcac7b9);
-  for (const side of [-1,1]) for (const z of [-.04,-.3]) k.box(door+.111*side,1.12,z,.045,.58,.047,steel,'drum');
+  for (const x of [a,15.11,b]) k.box(x,1.57,-.19,.093,3.14,.16,steel);
+  for (const [l,,r] of cafe.study.entry) {
+    const door = (l+r)/2;
+    for (const x of [l,r]) k.box(x,1.57,-.17,.081,3.14,.16,steel);
+    for (const s of [-1,1]) k.at(door+s*(r-l)/2,-.18,-s*1.35,()=>{
+      const cx = -s*(r-l)/4;
+      k.box(cx,1.31,0,(r-l)/2,2.52,.025,0xa0c0c6,'glass');
+      for (const y of [.113,2.54]) k.box(cx,y,0,(r-l)/2,.095,.082,steel);
+      k.box(2*cx,1.31,0,.056,2.52,.063,steel);
+      k.box(1.7*cx,1.12,.065,.044,.58,.044,steel,'drum');
+    });
+    k.box(door,2.88,-.17,r-l,.45,.08,steel);
+    k.sign('itnig',door,2.88,-.12,1.26,.352,'#ffffff','#202326');
+    k.at(door,-.22,Math.PI,()=>k.sign('Pujades   /   100',0,2.86,0,1.55,.29,'#fff','#282c2d'));
+    k.box(door,.017,-.048,r-l,.044,.316,joint);
+  }
   k.box(mid,-.134,-.16,span,.315,.38,joint);
-  k.box(door,2.88,-.108,1.27,.356,.052,steel);
-  k.sign('itnig',door,2.88,-.079,1.26,.352,'#ffffff','#202326');
-  k.at(door,-.275,Math.PI,()=>k.sign('Pujades   /   100',0,2.86,0,1.55,.29,'#fff','#282c2d'));
   k.at(mid,.72,Math.PI/2,()=>k.box(0,3.04,0,1.64,.077,span+.16,0x3e4142,'box',0,-.29));
   k.box(mid,2.67,1.509,span+.16,.32,.068,0x282c2d,'light');
-  k.sign('itnig',door,2.67,1.546,1.13,.31,'#fff','#282c2d');
+  for (const [l,,r] of cafe.study.entry) k.sign('itnig',(l+r)/2,2.67,1.546,1.13,.31,'#fff','#282c2d');
   k.sign('S Y R A   C O F F E E',15.17,2.67,1.546,3.17,.313,'#fff','#282c2d');
   for (const x of [a+.1, mid, b-.1]) k.at(x,.68,Math.PI/2,()=>k.box(0,2.871,0,1.63,.045,.05,steel,'box',0,-.14));
   k.sign('100',10.46,2.05,.057,.516,.354,'#192534','#f4f3e8');

@@ -147,7 +147,7 @@ export const sink = e => { e[13] -= H(e[12], e[14]); return e; };
 const soft = (v, a, b) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** The height the eye is lifted by. The game keeps its camera over the flat town; only while something is drawn does it go up. From the saddle it is the height of the bike, on foot that of the ground below, from the air that of the country round about. */
 export function under(cam) {
-  if (FLAT) return 0; if (cam.userData.hold !== undefined) return cam.userData.hold; /* the pigeon says itself how high the land under it is */ const { x, y, z } = cam.position, r = cam.userData.rider; let h = H(x, z); const up = soft(y, 25, 140); if (up > 0) { let s = 0; for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) s += H(x + i * 150, z + j * 150); h += (s / 25 - h) * up; }
+  if (FLAT) return 0; if (cam.userData.seat !== undefined) return cam.userData.seat; /* a seat high over a slope: src/tibidabo/rides.js */ if (cam.userData.hold !== undefined) return cam.userData.hold; /* the pigeon says itself how high the land under it is */ const { x, y, z } = cam.position, r = cam.userData.rider; let h = H(x, z); const up = soft(y, 25, 140); if (up > 0) { let s = 0; for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) s += H(x + i * 150, z + j * 150); h += (s / 25 - h) * up; }
   if (r) h += (r.h - h) * (1 - soft(Math.hypot(x - r.x, y - 1.6, z - r.z), 7, 30)); return h;
 }
 /** Lifts the camera; returns what to give to lower() afterwards. */

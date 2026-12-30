@@ -10,7 +10,7 @@ One table for the whole game. The menu (Esc, Keys) shows `PAGES` of `src/play/ke
 | A D, left right | steer; in the air spin | turn; while the mouse is held by a click into the picture, walk sideways | slider, sides | arrows move the map |
 | Shift | full speed, up to 40 km/h | run | | |
 | Space | hop, hold for higher | jump; tackle when the ring is green | say it, go on | |
-| E | shove a blocker in a phone chase; in thief mode, riding past a phone in somebody’s hand: snatch it; else dock within reach, else get off when standing | shove a blocker in a phone chase; otherwise the nearest of: open question's first answer, police desk, company door, own bike, a bike at a dock, a bench or a chair of a terrace; at a bus stop wave, on board tap the card and sit | say it, go on | |
+| E | shove a blocker in a phone chase; in thief mode, riding past a phone in somebody’s hand: snatch it; else dock within reach, else get off when standing | shove a blocker in a phone chase; otherwise the nearest of: open question's first answer, police desk, company door, [pharmacy](PHARMACIES.md) door, the door of a supermarket or corner shop, own bike, the door of [Banc Barcelona](BANK.md), a bike at a dock, a bench or a chair of a terrace, the gate of a ride on the Tibidabo (on it: get off, Shift faster, V from outside), a car in Saló Motors; at a bus stop wave, on board tap the card and sit; at a red portal of the cable car the lift, up and down | say it, go on | |
 | 1 to 6 | tricks J K L I O U | 1 to 4: answers | 1 to 9: answers | |
 | J K L I O U | bar spin, wheelie, grind, no hands, no feet, special | | | |
 | F | the finger | | | |
@@ -24,13 +24,19 @@ One table for the whole game. The menu (Esc, Keys) shows `PAGES` of `src/play/ke
 | M | big map | big map | | close |
 | G | forget the goal | forget the goal | | forget the goal |
 | / + - | | | | search, closer, farther |
-| T | time of day | the same; on a platform the next train sooner | | |
+| T | time of day | the same; on a platform the next train sooner, on a landing of the cable car the next cabin, on board the next tower | | |
 | P H | camera, hide the display | the same | | |
 | Esc | menu | menu | leave | close |
 
 Enter skips the current lesson in all four modes. The Skip button does the same. A small row at the bottom shows the main keys for the current mode.
 
+In the sea, off a beach (`src/beach/swim/index.js`, docs/SWIMMING.md): W A S D wade and swim, Shift faster, hold C to dive, hold Space to come up, V her own eyes, R back to the beach. Z, Tab and N wait until she is ashore. Gamepad: L3 dives, A comes up.
+
 In the car (`src/drive/index.js`, docs/DRIVE.md): W go, S brake and at a stop backwards, A D steer, Space handbrake, Shift boost, C slow motion, V cycle through chase, driver’s seat, bonnet and wheel views, Q look behind, B horn, F flash the headlamps, J self-drive to the map goal or take over, Y open or close the radio, [ and ] tune the previous and next stations, U show the doors while stopped in or standing beside your own car (1–4 toggle front left, front right, rear left and rear right), E stop and get out, R back to the street, Enter at a golden ring or beside a rival at a red light: race, X gives the race up, N out again, Z on foot, Tab the pigeon. M, T, P, H, G and Esc as always. N on the bike or on foot calls the car; as the pigeon it is a dare.
+
+In a hire boat (`src/boats/`, docs/BOATS.md): W throttle, S brake and at a stop astern, A D steer, Shift faster, V helm or chase view, E step ashore at a quay, R back to the mooring at once.
+
+On the lifts and platforms of the four towers, and in the air (`src/jump/jump.js`, docs/PARACHUTE.md): E up, down again and off a roof, Space jump and open the parachute, A D steer, W faster, S brake.
 
 On foot beside a car that is not one's own, E steals it (`src/drive/steal.js`). With a gamepad X boosts and Y is slow motion.
 
@@ -50,7 +56,7 @@ The game remembers your time, weather and graphics choices. Auto starts at Mediu
 
 In the metro, only the menu and settings button stays at the top right. The map, camera, menu, a docked bike, interviews and the edge of the map hide what they do not need.
 
-Who listens: `src/main.js` (CODE, TAP), `src/play/keys.js` (HOLDS, TAPS, gamepad), `src/play/ask.js` (digits, only while a question is open; it stops them there), `src/play/bigmap.js` (G always, the rest while open), `src/play/interview/ui.js` (first in line while an interview runs; `door.js` stops everything it does not use). `src/play/walk.js` (Z, C, Tab and Enter on foot, the mouse, seats). What stations, trains and buses know of keys stands in `foot.more`. E on foot is dealt out by `key()` in `src/play/foot.js`, in the order of the table. E on the bike asks `src/play/snatch.js` first, then foot.js.
+Who listens: `src/main.js` (CODE, TAP), `src/play/keys.js` (HOLDS, TAPS, gamepad), `src/play/ask.js` (digits, only while a question is open; it stops them there), `src/play/bigmap.js` (G always, the rest while open), `src/play/interview/ui.js` (first in line while an interview runs; `door.js` stops everything it does not use). `src/play/walk.js` (Z, C, Tab and Enter on foot, the mouse, seats). What stations, trains and buses know of keys stands in `foot.more`; so does the nightclub, where E on the floor dances and E on the beat goes to the next move ([NIGHTCLUB.md](NIGHTCLUB.md)). E on foot is dealt out by `key()` in `src/play/foot.js`, in the order of the table. E on the bike asks `src/play/snatch.js` first, then foot.js.
 
 Gamepad in the car: RT go, LT brake, left stick steer, A handbrake, right view, up horn, left flash, down look behind, R3 get out.
 

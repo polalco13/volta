@@ -8,7 +8,7 @@ import { cabinMaterial } from './cabin.js';
 import { shared, finishes } from './paint.js';
 import { Surroundings } from './reflect.js';
 import { writeDents } from './dents.js';
-import { TESLAS } from './teslas.js';
+import { MODELS } from './models.js';
 
 const CORNERS = ['fl', 'fr', 'rl', 'rr'];
 
@@ -38,7 +38,7 @@ function contact(m, { data, nx, nz, x, z }) {
   };
 }
 
-function assemble(body, mid, cabin, materials, dents) {
+export function assemble(body, mid, cabin, materials, dents) {
   const m = new THREE.Group(), J = joints(m, { ...cabin.parts, ...body.parts }), near = [], far = [], rims = [], mirrors = {};
   { const was = plates(kit), own = materials.plate = was.clone(); own.name = 'own plate'; own.userData = { noShadow: true }; own.onBeforeCompile = (s, r) => { writeDents(s, { own: true, share: .35 }); Object.assign(s.uniforms, dents.u); was.onBeforeCompile(s, r); }; own.customProgramCacheKey = () => 'own plate'; }
   const shade = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }); shade.shadowSide = THREE.DoubleSide;
@@ -66,7 +66,7 @@ function assemble(body, mid, cabin, materials, dents) {
 
 /** Called once, after the stand-in is on the road. Nothing is replaced until all three files and their shaders are ready. */
 export async function equip(look, G, prepare) {
-  const { drive } = G, files = await loadCar(look.id), S = shared(TESLAS[look.id].spec), materials = finishes(S);
+  const { drive } = G, files = await loadCar(look.id), S = shared(MODELS[look.id].spec), materials = finishes(S);
   const { m, mirrors, floor, lod, rims } = assemble(...files, materials, S.dents); materials.wear(look.colour);
   await prepare(m);
   const around = drive.tesla.own?.around ?? new Surroundings(G);

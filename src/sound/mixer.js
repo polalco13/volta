@@ -10,7 +10,7 @@ export async function pour(bank, rest) { for (const k of Object.keys(bank)) { bu
 export class Mixer {
   constructor(c, bank, vol = .8, only = null) {
     this.c = c; this.only = only; /* a pattern: hear some sounds alone, for tools/sound.mjs */ this.bank = bank; this.beds = {}; this.live = 0; const G = (v, to) => { const g = c.createGain(); g.gain.value = v; if (to) g.connect(to); return g; };
-    this.out = G(vol, c.destination); const lim = c.createDynamicsCompressor(); lim.threshold.value = -9; lim.knee.value = 4; lim.ratio.value = 20; lim.attack.value = .002; lim.release.value = .12; const trim = G(.62, this.out); lim.connect(trim); this.lim = lim; // the limiter adds its own make-up gain; trim takes it off again
+    this.out = G(vol, c.destination); const lim = c.createDynamicsCompressor(); lim.threshold.value = -9; lim.knee.value = 4; lim.ratio.value = 20; lim.attack.value = .002; lim.release.value = .12; const trim = G(.62, this.out); lim.connect(trim); this.lim = lim; this.trim = trim; // the limiter adds its own make-up gain; trim takes it off again
     this.town = G(0, lim); this.ui = G(1, lim); this.dry = G(1, this.town); this.bike = G(1, this.town);
     // echo: two slaps from the walls either side, then the tail of whichever room fits: a street, a square, a railway arch
     const send = this.verb = G(1), low = c.createBiquadFilter(); low.type = 'highpass'; low.frequency.value = 140; send.connect(low); this.rooms = {}; for (const k of ['street', 'square', 'arch']) { const v = c.createConvolver(), b = buffer(bank, k, c.sampleRate); if (!b) continue; v.buffer = b; const g = this.rooms[k] = G(0, this.town); low.connect(v).connect(g); }

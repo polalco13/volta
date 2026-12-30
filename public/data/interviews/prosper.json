@@ -1,0 +1,356 @@
+{
+ "id": "prosper",
+ "name": "Prosper",
+ "seen": "2026-12-29",
+ "site": "https://www.getprosper.ai/",
+ "room": "glass",
+ "color": "#db3514",
+ "gift": "mug",
+ "people": {
+  "a": {
+   "name": "Txell Roca",
+   "title": "Leads the AI product managers",
+   "voice": {
+    "gender": "f",
+    "age": 35,
+    "accent": "Catalan",
+    "mood": "direct, cheerful, always one question ahead"
+   }
+  },
+  "b": {
+   "name": "Ignasi Puig",
+   "title": "AI Product Manager",
+   "voice": {
+    "gender": "m",
+    "age": 28,
+    "accent": "Catalan",
+    "mood": "calm, precise, fond of short lists"
+   }
+  }
+ },
+ "facts": [
+  "Prosper builds AI agents that make and answer phone calls for healthcare organizations in the United States: scheduling, benefits, prior authorization and patient billing.",
+  "Site: https://www.getprosper.ai/",
+  "Both jobs are in the Barcelona office. The clinics, patients, cases and people in the interviews are fictional."
+ ],
+ "slots": {
+  "product": "the phone agent",
+  "customer": "a clinic",
+  "customers": "clinics",
+  "mishap": "a patient is sent to the wrong door"
+ },
+ "posters": [
+  "Nine clinics, four ways to say closed",
+  "Who still needs a call?",
+  "Listen first"
+ ],
+ "board": "Snow day",
+ "hints": [
+  {
+   "id": "nurse",
+   "where": "desk",
+   "text": "A printed list: 64 bookings for tomorrow. Twelve have a note, “ask the nurse before moving”."
+  },
+  {
+   "id": "bus",
+   "where": "demo",
+   "text": "Three of the patients nobody has reached only have a landline, and a long bus ride to the clinic."
+  },
+  {
+   "id": "hours",
+   "where": "poster",
+   "text": "Under “Nine clinics, four ways to say closed” somebody has drawn four different front doors."
+  }
+ ],
+ "hello": {
+  "goal": {
+   "flag": "triage",
+   "text": "Sort out who cannot wait"
+  },
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "Tomorrow a snowstorm shuts a clinic in Ohio. 64 patients are booked. Their manager is on line two and she’s not calm. What do you tell her?",
+    "do": "stand shake",
+    "shot": "wide",
+    "options": [
+     {
+      "text": "Mark the patients who can’t wait. Your nurse decides on those, our agent calls the rest.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 5
+      },
+      "sets": "triage",
+      "then": "answer"
+     },
+     {
+      "text": "Don’t worry, all 64 will be sorted within the hour. I promise.",
+      "tone": "bluff",
+      "add": {
+       "fit": -4,
+       "nerve": -5
+      },
+      "then": "answer"
+     },
+     {
+      "text": "Twelve need the nurse first. We can start on the other 52 now, if you say yes.",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "craft": 5
+      },
+      "secret": "nurse",
+      "sets": "triage",
+      "then": "answer"
+     },
+     {
+      "text": "Has she tried asking the snow to come on Thursday?",
+      "tone": "funny",
+      "add": {
+       "fit": 3,
+       "craft": -6
+      },
+      "then": "answer"
+     }
+    ]
+   },
+   "answer": {
+    "who": "b",
+    "say": "I’ve asked the nurse. Twelve can’t wait, 52 can. Let’s give her the twelve and ring the rest. The snow isn’t slowing down.",
+    "do": "nod",
+    "shot": "two",
+    "says": [
+     {
+      "needs": "triage",
+      "say": "So: 52 calls for the agent, 12 names on the nurse’s desk. The manager has sat down again."
+     }
+    ]
+   }
+  }
+ },
+ "case": {
+  "goal": {
+   "flag": "open",
+   "text": "Leave nobody standing in the snow"
+  },
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "By five, 40 of the 52 have a new day. Twelve never picked up. The clinic locks up in an hour. What do you do with it?",
+    "do": "lean",
+    "shot": "over",
+    "options": [
+     {
+      "text": "Try them once more, then give the manager a short list of who still doesn’t know.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 5
+      },
+      "sets": "open",
+      "then": "answer"
+     },
+     {
+      "text": "Report 40 out of 52. That’s a good number for a slide.",
+      "tone": "safe",
+      "add": {
+       "fit": -6,
+       "craft": -4
+      },
+      "then": "answer"
+     },
+     {
+      "text": "Start with the three on landlines. They’ll be at the bus stop before anybody is awake here.",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "fit": 5
+      },
+      "secret": "bus",
+      "sets": "open",
+      "then": "answer"
+     }
+    ]
+   },
+   "answer": {
+    "who": "a",
+    "say": "Twelve people are still planning to come. I’ve rung them. Eleven stayed in bed. One wanted to talk about soup.",
+    "do": "laugh",
+    "shot": "two",
+    "says": [
+     {
+      "needs": "open",
+      "say": "In the end one was left. The manager rang her at home. They talked about soup."
+     }
+    ]
+   }
+  }
+ },
+ "doubt": {
+  "goal": {
+   "flag": "steps",
+   "text": "Say yes without saying Monday"
+  },
+  "nodes": {
+   "q": {
+    "who": "a",
+    "say": "The chief executive heard about it. She owns nine clinics and wants the agent in all of them by Monday. She’s waiting for your answer.",
+    "do": "lean",
+    "shot": "over",
+    "options": [
+     {
+      "text": "Two on Monday, the ones that work most alike. Then a date for each of the others.",
+      "tone": "honest",
+      "add": {
+       "craft": 5,
+       "nerve": 6
+      },
+      "sets": "steps",
+      "then": "answer"
+     },
+     {
+      "text": "All nine, of course. We’ll work out the details on Sunday night.",
+      "tone": "bluff",
+      "add": {
+       "craft": -6,
+       "nerve": -4
+      },
+      "then": "answer"
+     },
+     {
+      "text": "Her nine clinics have four ways of closing for a day. I’d show her that, and start with two.",
+      "tone": "bold",
+      "add": {
+       "nerve": 7,
+       "craft": 6
+      },
+      "secret": "hours",
+      "sets": "steps",
+      "then": "answer"
+     },
+     {
+      "text": "I’d ask you to answer her. She sounds important.",
+      "tone": "safe",
+      "add": {
+       "nerve": -7,
+       "fit": -2
+      },
+      "then": "answer"
+     }
+    ]
+   },
+   "answer": {
+    "who": "b",
+    "say": "Nine front desks, all meeting us on the same morning. I’ve offered her two. Two is a conversation.",
+    "do": "think",
+    "shot": "them",
+    "says": [
+     {
+      "needs": "steps",
+      "say": "She said yes to two. Then she asked who you were, and whether you like snow."
+     }
+    ]
+   }
+  }
+ },
+ "yours": {
+  "nodes": {
+   "q": {
+    "who": "b",
+    "say": "Next week you get me for one afternoon. What do we make of all this?",
+    "do": "lean",
+    "shot": "over",
+    "options": [
+     {
+      "text": "A snow day plan, so that the next clinic is ready in ten minutes.",
+      "tone": "honest",
+      "add": {
+       "craft": 6,
+       "fit": 4
+      },
+      "then": "answer"
+     },
+     {
+      "text": "A slide with a snowflake on it.",
+      "tone": "funny",
+      "add": {
+       "fit": 2,
+       "craft": -5
+      },
+      "then": "answer"
+     },
+     {
+      "text": "We listen to ten of tonight’s calls together and fix the worst one before we leave.",
+      "tone": "bold",
+      "add": {
+       "nerve": 5,
+       "craft": 6
+      },
+      "then": "answer"
+     },
+     {
+      "text": "Nothing. It went well, and it won’t snow in June.",
+      "tone": "safe",
+      "add": {
+       "craft": -4,
+       "nerve": -4
+      },
+      "then": "answer"
+     }
+    ]
+   },
+   "answer": {
+    "who": "a",
+    "say": "Good. In June it’s the air conditioning.",
+    "do": "nod",
+    "shot": "two"
+   }
+  }
+ },
+ "hired": [
+  {
+   "who": "a",
+   "say": "You kept a clinic going while it was closed. Come and look after a few for us."
+  },
+  {
+   "who": "b",
+   "say": "Bring a coat. Not for here. For the weather reports."
+  }
+ ],
+ "failed": {
+  "craft": {
+   "who": "b",
+   "say": "Next time, begin with the list. Who is on it, who can wait and who can’t.",
+   "why": "Sort the problem before you solve it."
+  },
+  "fit": {
+   "who": "a",
+   "say": "The numbers were fine. I missed the people in them.",
+   "why": "Behind every number somebody is waiting for a call."
+  },
+  "nerve": {
+   "who": "a",
+   "say": "A client asked for too much and you let her have it. Come back when you can say “two first”.",
+   "why": "Give a client a plan you can keep."
+  }
+ },
+ "jobs": [
+  {
+   "title": "AI Product Manager",
+   "url": "https://jobs.ashbyhq.com/prosper-ai/d1f79995-3883-4e3f-8a85-fde5db2dc09e",
+   "seen": "2026-12-29",
+   "team": "Product, Barcelona",
+   "family": "product",
+   "must": [
+    "structure for messy problems",
+    "enough technical depth to work with engineers",
+    "clear words for clients and their executives"
+   ],
+   "duties": [
+    "Own AI agents at several clients, from design to results",
+    "Work with clients to understand and fix their workflows"
+   ]
+  }
+ ]
+}

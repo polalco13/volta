@@ -5,5 +5,6 @@ export const COLOURS = [
   { name: 'Pine green', swatch: '#20604c', base: [.012, .052, .036], metal: .5, flake: .9, flop: .5 },
   { name: 'Ultra Red', swatch: '#cb1827', base: [.41, .009, .017], metal: .49, flake: .82, flop: .53 },
   { name: 'Silver', swatch: '#b5bcc6', base: [.47, .48, .49], metal: .8, flake: .8, flop: .4 },
+  { name: 'Tangerine', swatch: '#f0771b', base: [.78, .135, .009], metal: .29, flake: .72, flop: .34 },
 ];
 export const DEFAULT_PAINT = COLOURS.findIndex(c => c.name === 'Ultra Red');

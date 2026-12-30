@@ -24,7 +24,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
------ Microsoft Rocketbox avatar library (the people in the interviews)
+----- Microsoft Rocketbox avatar library (the people in the interviews, the dances in the nightclub)
 
 MIT License
 
@@ -284,3 +284,19 @@ https://blog.sagradafamilia.org/en/columns-sagrada-familia-geometry-mechanics-ma
 https://blog.sagradafamilia.org/en/stained-glass-light-colour-creation/
 https://sagradafamilia.org/en/history-of-the-temple
 https://sagradafamilia.org/en/web/guest/schedules-how-to-get
+
+----- The three cars of Salo Motors (public/data/m/sport/follet, llampec and garbi)
+
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+Follet V12: "Fictional supercar - V12 Goblin" by ollitei
+https://sketchfab.com/3d-models/fictional-supercar-v12-goblin-0a20e49ad5774d778567cb5c3f345786
+Llampec E: "Concept car" by LagzDesign
+https://sketchfab.com/3d-models/concept-car-a4a27b16a57240fa818da3c6750d9cca
+Garbi 70: "APX '70 - Low poly model" by Daniel Zhabotinsky
+https://sketchfab.com/3d-models/apx-70-low-poly-model-28ef95f2c0ef41a697b90c071fd4b25c
+
+Changed: renamed, resized, taken apart into body, glass and wheels, given the
+game's own paint, lamps and number plates, simplified and packed. The names and
+figures in the game are invented.

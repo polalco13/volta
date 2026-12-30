@@ -7,6 +7,7 @@ import { shell, partition, threshold } from './architecture.js';
 import { openHouse } from './coffice.js';
 import { workplace } from './workplace.js';
 export { LivePitch } from './live.js';
+export { CoffeeBar } from './coffee.js';
 import { chair, couch, plant, table, counter, espresso, games, podcast } from './furniture.js';
 
 const pi = Math.PI, gold = 0xffc333, pink = 0xe82c50, pine = 0x204940, timber = 0xd4a571, coal = 0x292f34;
@@ -165,13 +166,10 @@ function venue(k, plan) {
       plant(k,.99,1.22);
       break;
     case 'flex':
-      p.trees.forEach(([x,z,r])=>plant(k,x,z,r*2.55));
-      couch(k,22.3,10.37,0,2.43,0x764331,gold);
-      for (const poly of p.pods) {
+      for (const poly of p.pods.slice(1)) {
         const x = poly.reduce((sum,v)=>sum+v[0],0)/poly.length, z = poly.reduce((sum,v)=>sum+v[1],0)/poly.length;
         k.at(x,z,Math.atan2(poly[1][1]-poly[0][1],poly[1][0]-poly[0][0]),()=>meeting(k,[-1.42,-1.42,2.84,2.84],0,'Meet'));
       }
-      counter(k,22.26,11.42,3.6,.48,timber);
       break;
   }
 }
@@ -223,11 +221,14 @@ function factorial(k, plan) {
 }
 
 export function buildRoom(id, entrance, ground, from = 'street') {
-  const cafe = id==='cafe';
-  if (cafe) id = 'flex';
+  if (id==='cafe') id = 'flex';
   const plan = plans.find(p=>p.id===id);
   const back = {p0:'Reception', studio:'Recording studio', garden:'The Garden'};
-  const exits = cafe ? [...doors.flex].reverse() : [...doors[id]];
+  const exits = [...doors[id]];
+  if (id==='flex' && from==='street') {
+    const arrival = exits.findIndex(exit=>exit[6]===entrance);
+    if (arrival>0) exits.unshift(...exits.splice(arrival,1));
+  }
   const [ox,oz,degrees] = plan.frame ?? [entrance.x,entrance.z,0];
   const y = ground + Math.max(0,plan.level??0) * (plan.shell?3.35:3.75);
   const floors = new Floors({x:ox,z:oz,y,yaw:degrees*pi/180});

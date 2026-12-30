@@ -69,6 +69,7 @@ function pictures(video, name, list) {
   self.FLOOR = {
     get carModel() { return car.model; },
     get carColour() { return car.colour; },
+    get drift() { return car.drift; },
     async chosen() {
       self.FLOOR.progress(1);
       await started;

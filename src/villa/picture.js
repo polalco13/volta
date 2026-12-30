@@ -1,0 +1,26 @@
+// The one picture that marble, rugs, paintings and piano keys of Vil·la Lorda share, painted in code. Its regions: ART in src/villa/furniture.js.
+import { hash } from '../data.js';
+import { ART } from './furniture.js';
+
+export function picture(c, w) {
+  c.save(); c.scale(w / 1024, w / 1024);
+  const inside = (name, f) => { const [x, y, a, b] = ART[name]; c.save(); c.beginPath(); c.rect(x, y, a, b); c.clip(); c.translate(x, y); f(a, b); c.restore(); };
+  const fill = (hex, ...r) => { c.fillStyle = hex; c.fillRect(...r); };
+  /** A wandering line, thick and thin. */
+  const vein = (x, y, a, n, step, wide, hex, seed) => { c.strokeStyle = hex; c.lineCap = 'round'; for (let i = 0; i < n; i++) { a += (hash(i, seed) - 0.5) * 0.55; const X = x + Math.cos(a) * step, Y = y + Math.sin(a) * step; c.lineWidth = wide * (0.35 + 0.9 * hash(i, seed + 7)); c.beginPath(); c.moveTo(x, y); c.lineTo(X, Y); c.stroke(); x = X; y = Y; } };
+  const cloud = (a, b, n, hex, seed, r) => { for (let i = 0; i < n; i++) { const x = hash(i, seed) * a, y = hash(i, seed + 1) * b, q = r * (0.4 + hash(i, seed + 2)), g = c.createRadialGradient(x, y, 0, x, y, q); g.addColorStop(0, hex); g.addColorStop(1, hex.replace(/[\d.]+\)$/, '0)')); c.fillStyle = g; c.fillRect(x - q, y - q, q * 2, q * 2); } };
+
+  inside('white', (a, b) => { fill('#e9e6df', 0, 0, a, b); cloud(a, b, 26, 'rgba(150,150,152,.13)', 3, 90); for (let i = 0; i < 9; i++) { const x = hash(i, 1) * a, y = -10 + hash(i, 2) * b * 0.4; vein(x, y, 0.9 + hash(i, 4) * 0.5, 40, 13, 2.6, 'rgba(120,122,128,.33)', i * 9); vein(x + 5, y, 0.95 + hash(i, 4) * 0.5, 30, 13, 0.9, 'rgba(160,130,86,.4)', i * 9 + 3); } });
+  inside('black', (a, b) => { fill('#141519', 0, 0, a, b); cloud(a, b, 18, 'rgba(70,78,96,.16)', 13, 100); for (const [x, y, t, k] of [[40, -10, 1.1, 3], [210, -10, 1.35, 2.4], [150, 370, -0.7, 2], [380, -10, 1.7, 2.8], [470, 370, -2.1, 2]]) { vein(x, y, t, 44, 12, k, 'rgba(226,220,208,.75)', Math.round(x)); vein(x + 8, y, t + 0.3, 30, 12, 0.8, 'rgba(200,170,120,.5)', Math.round(x) + 1); } });
+  inside('rug', (a, b) => {
+    fill('#d9cfb8', 0, 0, a, b); for (let i = 0; i < 2600; i++) fill(hash(i, 3) > 0.5 ? 'rgba(120,96,70,.13)' : 'rgba(255,250,235,.16)', hash(i, 1) * a, hash(i, 2) * b, 2, 2); c.strokeStyle = '#6d3f2f'; c.lineWidth = 5; c.strokeRect(12, 12, a - 24, b - 24); c.lineWidth = 1.6; c.strokeRect(20, 20, a - 40, b - 40);
+    const hexes = ['#34595c', '#9a5a41', '#34595c', '#b08a6a']; for (let j = 0; j < 7; j++) for (let i = 0; i < 9; i++) { const x = 50 + i * 47.5, y = 46 + j * 44, q = (i * 2 + j * 3) % 4; c.save(); c.translate(x, y); c.rotate(Math.PI / 4); fill(hexes[q], -11, -11, 22, 22); fill('#d9cfb8', -5, -5, 10, 10); if (q % 2) fill(hexes[q], -2, -2, 4, 4); c.restore(); }
+  });
+  inside('soft', (a, b) => { fill('#cfc7b8', 0, 0, a, b); for (let i = 0; i < 3000; i++) fill(hash(i, 5) > 0.5 ? 'rgba(110,100,86,.12)' : 'rgba(255,252,244,.18)', hash(i, 1) * a, hash(i, 2) * b, 1.5, 4); c.strokeStyle = 'rgba(120,106,88,.5)'; c.lineWidth = 2; c.strokeRect(8, 8, a - 16, b - 16); });
+  inside('sea', (a, b) => { const g = c.createLinearGradient(0, 0, 0, b * 0.56); g.addColorStop(0, '#e9d2a8'); g.addColorStop(1, '#e58f5c'); c.fillStyle = g; c.fillRect(0, 0, a, b); c.fillStyle = '#d9492c'; c.beginPath(); c.arc(a * 0.66, b * 0.36, 19, 0, 7); c.fill(); fill('#2c5a78', 0, b * 0.56, a, b); for (let i = 0; i < 150; i++) { const t = hash(i, 2); fill(['#1f4560', '#3f7a92', '#7fa9ae', '#d98a5c'][Math.floor(hash(i, 3) * (Math.abs(hash(i, 1) - 0.66) < 0.12 ? 4 : 3))], hash(i, 1) * a - 10, b * (0.565 + 0.43 * t), 10 + 26 * t, 1.5 + 4 * t); } c.fillStyle = '#f3ead6'; c.beginPath(); c.moveTo(a * 0.3, b * 0.6); c.lineTo(a * 0.3, b * 0.4); c.lineTo(a * 0.36, b * 0.6); c.fill(); });
+  inside('sun', (a, b) => { fill('#d98849', 0, 0, a, b); c.fillStyle = '#f0dcae'; c.beginPath(); c.arc(a * 0.36, b * 0.26, 21, 0, 7); c.fill(); [['#b3502f', 0.42, 0.08, 1], ['#7a2f28', 0.56, 0.07, 2.2], ['#e3c08a', 0.68, 0.05, 3.6], ['#2f5653', 0.79, 0.06, 5]].forEach(([hex, y, h, f]) => { c.fillStyle = hex; c.beginPath(); c.moveTo(0, b); for (let i = 0; i <= 30; i++) c.lineTo(a * i / 30, b * (y + Math.sin(i / 30 * 5 + f) * h)); c.lineTo(a, b); c.fill(); }); });
+  inside('arches', (a, b) => { fill('#ece4d3', 0, 0, a, b); ['#2f5653', '#c98a4b', '#a34a31', '#e3c996', '#2f5653'].forEach((hex, i) => { const r = 52 - i * 10.5; c.fillStyle = hex; c.beginPath(); c.arc(a / 2, 82, r, Math.PI, 0); c.lineTo(a / 2 + r, b - 26); c.lineTo(a / 2 - r, b - 26); c.fill(); }); });
+  inside('ink', (a, b) => { fill('#efe9dc', 0, 0, a, b); c.strokeStyle = '#1d1c1f'; c.lineCap = 'round'; for (const [r, k, s, e] of [[34, 9, 0.6, 5.9], [22, 4, 2, 7.2]]) { c.lineWidth = k; c.beginPath(); c.arc(a / 2, b * 0.44, r, s, e); c.stroke(); } c.lineWidth = 3; c.beginPath(); c.moveTo(a * 0.2, b * 0.86); c.quadraticCurveTo(a * 0.5, b * 0.76, a * 0.82, b * 0.88); c.stroke(); fill('#a8412c', a * 0.74, b * 0.9, 9, 9); });
+  inside('keys', (a, b) => { fill('#f2eee4', 0, 0, a, b); const n = 52, k = a / n; for (let i = 0; i < n; i++) { fill('#8d877b', i * k, 0, 0.8, b); if (![1, 4].includes(i % 7)) fill('#141416', (i + 0.68) * k, 0, k * 0.62, b * 0.62); } });
+  c.restore();
+}

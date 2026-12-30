@@ -1,6 +1,8 @@
 import fs from 'node:fs'; import path from 'node:path'; import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions'; import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 import os from 'node:os'; import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads'; import * as THREE from 'three'; import { MeshBVH } from 'three-mesh-bvh'; import { FINISH_NAMES, PANES } from '../../../src/drive/finishes.js';
 
+import { fileURLToPath } from 'node:url';
+
 const [body, mid, cabin, out = 'public/data/m'] = process.argv.slice(2);
 const PARTS = /^(body|hub_[fr][lr]|spin_[fr][lr]|door_[fr][lr]|helm|charm|plate_front|plate_rear|cabin_far)$/, WHEELS = ['fl', 'fr', 'rl', 'rr'];
 const LAID = { x: 3.4, z: 6.4, nx: 68, nz: 128 };
@@ -97,7 +99,7 @@ function swept(list, part) {
 
 function shade(list, want = 7000, inward = .018) {
   let P = [], N = [], I = []; const v = new THREE.Vector3(); for (const q of list) { if (clearOf(q.name) > .2) continue; const b = P.length / 3, R = new THREE.Matrix3().getNormalMatrix(q.M); for (let i = 0; i < q.P.length; i += 3) { P.push(...v.fromArray(q.P, i).applyMatrix4(q.M)); N.push(...v.fromArray(q.N, i).applyMatrix3(R)); } for (const i of q.I) I.push(b + i); }
-  P = new Float32Array(P); N = new Float32Array(N); for (let i = 0; i < P.length; i++) P[i] -= N[i] * inward; const [J] = MeshoptSimplifier.simplifySloppy(new Uint32Array(I), P, 3, null, want * 3, .05); return { part: 'body', name: 'shade', P, N, U: null, I: J };
+  P = new Float32Array(P); N = new Float32Array(N); for (let i = 0; i < P.length; i++) P[i] -= N[i] * inward; const [J] = MeshoptSimplifier.simplifySloppy(new Uint32Array(I), P, 3, null, Math.min(want * 3, I.length), .05); return { part: 'body', name: 'shade', P, N, U: null, I: J };
 }
 
 const align = n => n + 3 & ~3;
@@ -160,21 +162,29 @@ function join(list, light) {
 /** Where each moving part sits: [parent, x, y, z, and its turn as a quaternion]. */
 function seats(home) { const up = n => n.startsWith('spin_') ? 'hub_' + n.slice(5) : /^(door_|helm|charm|plate_|cabin_far)/.test(n) ? 'body' : null, o = {}; for (const [n, { at }] of home) { const p = up(n), M = p && home.has(p) ? home.get(p).at.clone().invert().multiply(at) : at, t = new THREE.Vector3(), r = new THREE.Quaternion(), s = new THREE.Vector3(); M.decompose(t, r, s); o[n] = [p, ...t.toArray(), ...r.toArray()]; } return o; }
 
-function save(name, meshes, home, more) { const p = new Pack(); p.parts = seats(home); for (const q of meshes) p.mesh(q, /^(paint|glass_|mirror_glass)/.test(q.name)); const file = path.join(out, name + '.glb'), size = p.write(file, more?.(p)); console.log(`${file}  ${(size / 1e6).toFixed(2)} MB, ${Math.round(meshes.reduce((s, q) => s + q.I.length / 3, 0))} triangles, ${meshes.length} meshes: ${meshes.map(q => `${q.part}/${q.name} ${q.I.length / 3}`).join(', ')}`); }
+function save(out, name, meshes, home, more) { const p = new Pack(); p.parts = seats(home); for (const q of meshes) p.mesh(q, /^(paint|glass_|mirror_glass)/.test(q.name)); const file = path.join(out, name + '.glb'), size = p.write(file, more?.(p)); console.log(`${file}  ${(size / 1e6).toFixed(2)} MB, ${Math.round(meshes.reduce((s, q) => s + q.I.length / 3, 0))} triangles, ${meshes.length} meshes: ${meshes.map(q => `${q.part}/${q.name} ${q.I.length / 3}`).join(', ')}`); }
 
-if (!isMainThread) work(workerData); else {
-  if (!cabin) throw new Error('Usage: node tools/cars/own/pack.mjs body.glb body_mid.glb cabin.glb [folder]');
-  await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, MeshoptSimplifier.ready]); fs.mkdirSync(out, { recursive: true });
+/** Bakes lighting and writes all three car packs from joint-local meshes and their rest transforms. */
+export async function pack(out, A, M, C) {
+  await Promise.all([MeshoptEncoder.ready, MeshoptSimplifier.ready]); fs.mkdirSync(out, { recursive: true });
   const t0 = performance.now(), say = s => console.log(`${((performance.now() - t0) / 1000).toFixed(1)} s  ${s}`);
-  const A = await read(body), C = await read(cabin), M = await read(mid), near = [...A.list, ...C.list.filter(q => q.part !== 'cabin_far')];
-  for (const n of ['body', 'plate_front', 'plate_rear', ...WHEELS.flatMap(k => ['hub_' + k, 'spin_' + k])]) if (!A.home.has(n)) throw new Error(`${body}: missing ${n}`);
-  if (!C.home.has('helm')) throw new Error(`${cabin}: missing helm`);
+  const near = [...A.list, ...C.list.filter(q => q.part !== 'cabin_far')];
+  for (const n of ['body', ...WHEELS.flatMap(k => ['hub_' + k, 'spin_' + k])]) if (!A.home.has(n)) throw new Error(`${out}: missing ${n}`);
+  if (!C.home.has('helm')) throw new Error(`${out}: missing helm`);
   const rims = WHEELS.map(w => swept(A.list, 'spin_' + w)).filter(Boolean), B = new Blocks(near), floor = laid(B); say(`${near.length} pieces read, shade on the road done`); const light = await daylight(near, B, floor); for (const q of rims) light.set(q, new Float32Array(q.P.length / 3).fill(.8)); say('daylight');
-  save('own_body', [...join([...A.list, ...rims], light), shade(M.list)], A.home, p => ({ laid: { ...LAID, view: p.raw(Uint8Array.from(floor.A, v => Math.round(v * 255))) } }));
-  save('own_cabin', join(C.list.filter(q => q.part !== 'cabin_far'), light), C.home);
+  save(out, 'own_body', [...join([...A.list, ...rims], light), shade(M.list)], A.home, p => ({ laid: { ...LAID, view: p.raw(Uint8Array.from(floor.A, v => Math.round(v * 255))) } }));
+  save(out, 'own_cabin', join(C.list.filter(q => q.part !== 'cabin_far'), light), C.home);
   const L = [...M.list, ...C.list.filter(q => q.part === 'cabin_far').map(q => ({ ...q, part: 'body' }))], b = new Blocks(L);
-  save('own_body_mid', join(L, await daylight(L, b, laid(b))), M.home);
+  save(out, 'own_body_mid', join(L, await daylight(L, b, laid(b))), M.home);
   const size = ['body', 'body_mid', 'cabin'].reduce((sum, k) => sum + fs.statSync(path.join(out, `own_${k}.glb`)).size, 0);
   if (size > 4500000) throw new Error(`${size} bytes exceeds the 4.5 MB car budget`);
   say(`done: ${size} bytes`);
+}
+
+if (!isMainThread) work(workerData); else if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  if (!cabin) throw new Error('Usage: node tools/cars/own/pack.mjs body.glb body_mid.glb cabin.glb [folder]');
+  await MeshoptDecoder.ready;
+  const A = await read(body), C = await read(cabin), M = await read(mid);
+  for (const n of ['plate_front', 'plate_rear']) if (!A.home.has(n)) throw new Error(`${body}: missing ${n}`);
+  await pack(out, A, M, C);
 }

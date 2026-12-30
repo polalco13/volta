@@ -2,6 +2,7 @@ import { Frustum, Matrix4, Sphere } from 'three';
 import { H, under } from './land.js';
 import { approaching } from './together/give-way.js';
 import { crowdAt } from './people/tourists.js';
+import { onIsland } from './models/placa_francesc_macia.js';
 import { BUILT } from './transit/doors.js'; import { U, hash, clamp, damp, angleTo, project } from './data.js'; import { SIDE } from './city.js';
 import { KERB } from './ground.js'; import { L as LIGHT } from './light/chunks.js';
 import { Grid, greenGroup } from './streets.js';
@@ -77,7 +78,9 @@ export class People {
     p.pal = o.pal ?? this.look(id, p.x, p.z, 'pal', looks(id));
     this.crowd.colours(row, palette(id, p.pal, Math.floor(r() * 997))); p.fresh = 1; this.p.push(p); return p; }
   /** How wide the pavement is beside a street, from the kerb to the first wall. */
-  room(e, s, sd) { const S = this.s, o = S.at(e, s), h = S.w[e] / 2; let w = 0; for (const d of [-.4, 0]) if (S.resolve({ x: o.x - o.dz * (h + d) * sd, z: o.z + o.dx * (h + d) * sd }, .2)) return 0; /* a wall right on the kerb: no pavement here */ for (let d = .5; d < 7; d += .5) { const q = { x: o.x - o.dz * (h + d) * sd, z: o.z + o.dx * (h + d) * sd }; const out = S.surface(q.x, q.z) < 1; if (S.resolve(q, .28)) break; /* what lies behind a wall is a yard, and nobody gets out of it */ if (out) { if (w || d > 1.6) break; continue; } w = d; } return w; }
+  room(e, s, sd) { const S = this.s, o = S.at(e, s), h = S.w[e] / 2;
+    if (onIsland(o.x - o.dz * h * sd, o.z + o.dx * h * sd)) return 0;
+    let w = 0; for (const d of [-.4, 0]) if (S.resolve({ x: o.x - o.dz * (h + d) * sd, z: o.z + o.dx * (h + d) * sd }, .2)) return 0; /* a wall right on the kerb: no pavement here */ for (let d = .5; d < 7; d += .5) { const q = { x: o.x - o.dz * (h + d) * sd, z: o.z + o.dx * (h + d) * sd }; const out = S.surface(q.x, q.z) < 1; if (S.resolve(q, .28)) break; /* what lies behind a wall is a yard, and nobody gets out of it */ if (out) { if (w || d > 1.6) break; continue; } w = d; } return w; }
   spawn(x, z, near) {
     const S = this.s, a = this.rnd() * TAU, r = near + this.rnd() * (SEE - near), px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r; // sometimes somebody who is waiting or sitting
     if (this.rnd() < .5) { for (const s of this.spots.near(px, pz, 26)) if (!this.taken.has(s.id) && this.rnd() < .5) { this.taken.add(s.id); if (hash(s.id, 77) > s.p || Math.hypot(s.x - x, s.z - z) < Math.min(near, 5) || (s.how === 'sit' && U.uWet.value > .25) || (s.how !== 'sit' && (S.resolve({ x: s.x, z: s.z }, .2) || (s.how !== 'bus' && s.how !== 'work' && S.bumpPosts({ x: s.x, z: s.z }, .16)))) || S.surface(s.x, s.z) < 1) continue; const p = this.make({ ambient: true, id: s.who || this.who(s.x, s.z, 'still'), x: s.x, z: s.z, yaw: s.yaw + (this.rnd() - .5) * .3, mode: s.how === 'sit' ? 'sit' : 'stand', sit: s.seat || 0, spot: s.id, how: s.how, home: [s.x, s.z, s.yaw] }); if (p) { if (p.R === 'push' && s.how !== 'bus') { p.L = p.R = null; p.has = []; p.s0.L = p.s0.R = null; } if (s.how !== 'sit' && !p.has.length && this.rnd() < .5) { p.L = p.R = p.s0.L = p.s0.R = this.rnd() < .45 ? 'folded' : 'pocket'; } } return; } }

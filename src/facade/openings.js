@@ -19,10 +19,10 @@ export function complete(f, q) {
   const b = q.base = { mat: 'smooth', color: 0xa39882, plinth: .8, plinthColor: 0x77736b, ...q.base }; q.wall = b.mat; q.color = b.color; q.kind = 'open'; q.sills = false; q.trimW = 0;
   q.openings = q.openings.map(o => ({ head: 'flat', use: 'shop', recess: .25, ...o })).filter(o => o.w > .5 && o.x - o.w / 2 > -.02 && o.x + o.w / 2 < f.W + .02).sort((a, b) => a.x - b.x).slice(0, 14); for (const o of q.openings) { o.h = Math.min(o.h, q.h - .12); o.sill = o.sill ?? (o.use === 'window' ? 1.1 : 0); } q.n = q.openings.length; q.x0 = 0; q.bw = f.W / Math.max(1, q.n);
 }
-/** Four texels for each opening. o.fit: what chains.js decided: { frame, door, fan, sells, look, film, stall, down, style, lid, lidColor, late } */
+/** Four texels for each opening. o.fit: what chains.js decided: { frame, door, fan, sells, look, film, stall, down, style, lid, lidColor, late, open: also at night } */
 export function put4(put, o, surf) {
   const t = o.fit || {}, use = USE[o.use] ?? 0; put(o.x, o.w / 2, o.h, (HEAD[o.head] ?? 0) + use * 4); put(clamp(o.recess, .04, o.porch ? 3 : 1.2), o.sill || 0, t.frame ?? 0x8d9092, (t.door ?? 3) + (t.fan ?? 0) * 4 + (t.grille ? 32 : 0));
-  put(t.sells ?? 1, t.look ?? 0, t.film ?? -1, t.stall ?? 0); put(t.down ?? 0, (t.style ?? 0) + (t.late ? 16 : 0), Math.min(o.h, t.lid ?? o.h), t.lidColor ?? 0x6d7072);
+  put(t.sells ?? 1, t.look ?? 0, t.film ?? -1, t.stall ?? 0); put(t.down ?? 0, (t.style ?? 0) + (t.late ? 16 : 0) + (t.open ? 32 : 0), Math.min(o.h, t.lid ?? o.h), t.lidColor ?? 0x6d7072);
 }
 
 export const OPENINGS = /* glsl */`
@@ -73,7 +73,7 @@ void opening(vec4 a, vec4 b, vec4 c, vec4 d, float X, float y, vec3 rd, float iz
     float bar = late > .5 ? ln((fract(r.x / .5) - .5) * .5, .008, aa) : max(ln((fract(r.x / .115 + .5) - .5) * .115, .009, aa), max(ln(r.y - low - .22, .011, aa), ln(r.y - tr + .24, .011, aa))); if (late < .5 && !top1) { vec2 z = vec2((fract(r.x / .23) - .5) * .23, r.y - low - .11); bar = max(bar, ln(length(z) - .075, .008, aa) * step(abs(z.y), .11)); } if (top1 && late < .5) bar = max(bar, ln((fract(atan(r.x, r.y - tr + .01) / .4) - .5) * .4 * length(vec2(r.x, r.y - tr)), .01, aa));
     f = max(f, bar * .95); g = 1. - f; fCol = mix(vec3(.012), mix(wood, late > .5 ? fr0 : vec3(.02), bar * step(edge, 9.) * (1. - step(edge, .055))), f) * shade; fRough = mix(.05, .5, f); fN = vec3(0., 0., 1.); inside(vec2(r.x, r.y - 1.5), vec2(hw + .5, 1.6), id * 3.1, 7., 4., vec3((.1 * uDay + .7 * uNight) * (1. - f) * win)); aLook = 2009.; aOff = rec; glass(g * win, vec2(id, 7.), rd, y); }
   else {
-    float down = d.x, lid = d.z, sty = mod(d.y, 16.); if (uNight > .5 && down > -.005 && down < .5 && h1(id, 66.) < (use > .5 ? .25 : .55)) down = 1.; down = max(down, 0.); float low = down > .98 ? 0. : mix(lid, .02, down);
+    float down = d.x, lid = d.z, sty = mod(d.y, 16.); if (uNight > .5 && down > -.005 && down < .5 && d.y < 31.5 && h1(id, 66.) < (use > .5 ? .25 : .55)) down = 1.; down = max(down, 0.); float low = down > .98 ? 0. : mix(lid, .02, down);
     float fan = mod(floor(b.w / 4.), 8.), door = mod(b.w, 4.), dw = min(1.02, hw * 1.7), cx = door < .5 ? 99. : door < 1.5 ? -hw + dw * .5 : door < 2.5 ? 0. : hw - dw * .5;
     if (use > 2.5) { door = 0.; cx = 99.; }
     if (r.y > lid) { // what closes the top of the opening: glass, a panel, louvres with the machine that cools the shop

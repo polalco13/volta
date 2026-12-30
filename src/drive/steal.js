@@ -6,13 +6,15 @@ import { CarBody, OWN } from './body.js';
 import { Damage } from './damage.js';
 import { FLAKE, SPARK } from './bits.js';
 
-/** The vehicles of src/traffic.js that can be driven, and how each does it: see OWN in body.js. petrol: it has gears and an engine to be heard. */
+const city = { cylinders: 4, idle: 810, red: 6350, torque: 165, peak: 3650, shiftTime: .25, final: 4.1, ratios: [3.7, 2.13, 1.41, 1.03, .81, .67] };
+const van = { ...city, idle: 750, red: 4650, torque: 295, peak: 1800, turbo: true, lag: .33, shiftTime: .34, final: 3.65 };
+const saloon = { ...city, cylinders: 6, red: 6700, torque: 305, peak: 3200, shiftTime: .18, final: 3.45 };
 export const CARS = {
-  taxi_bcn: { name: 'taxi', mass: 1500, push: 4.4, power: 68, top: 50, grip: 1.02, cd: .28, petrol: true }, car_hatch: { name: 'hatchback', mass: 1250, push: 5, power: 92, top: 56, grip: 1.08, cd: .3, petrol: true },
-  car_saloon: { name: 'saloon', mass: 1600, push: 6, power: 128, top: 65, grip: 1.12, cd: .27, petrol: true }, car_suv: { name: 'SUV', mass: 1780, push: 5.2, power: 104, top: 58, grip: 1.02, cd: .34, petrol: true },
-  car_small: { name: 'city car', mass: 1020, push: 4.4, power: 70, top: 49, grip: 1.04, cd: .32, petrol: true }, car_electric: { name: 'electric car', mass: 1800, push: 6.6, power: 126, top: 51, grip: 1.1, cd: .24 },
-  white_van: { name: 'van', mass: 2150, push: 3.6, power: 56, top: 45, grip: .94, cd: .38, petrol: true }, van_white_bcn: { name: 'van', mass: 1520, push: 4, power: 60, top: 46, grip: .97, cd: .36, petrol: true },
-  guardia_urbana: { name: 'police car', mass: 1820, push: 6.4, power: 132, top: 63, grip: 1.14, cd: .32, petrol: true },
+  taxi_bcn: { name: 'taxi', mass: 1500, push: 4.4, power: 68, top: 50, grip: 1.02, cd: .28, petrol: { ...city, torque: 195, red: 5700 } }, car_hatch: { name: 'hatchback', mass: 1250, push: 5, power: 92, top: 56, grip: 1.08, cd: .3, petrol: city },
+  car_saloon: { name: 'saloon', mass: 1600, push: 6, power: 128, top: 65, grip: 1.12, cd: .27, petrol: saloon }, car_suv: { name: 'SUV', mass: 1780, push: 5.2, power: 104, top: 58, grip: 1.02, cd: .34, petrol: { ...city, turbo: true, lag: .24, torque: 285, peak: 2200 } },
+  car_small: { name: 'city car', mass: 1020, push: 4.4, power: 70, top: 49, grip: 1.04, cd: .32, petrol: { ...city, cylinders: 3, torque: 110 } }, car_electric: { name: 'electric car', mass: 1800, push: 6.6, power: 126, top: 51, grip: 1.1, cd: .24 },
+  white_van: { name: 'van', mass: 2150, push: 3.6, power: 56, top: 45, grip: .94, cd: .38, petrol: van }, van_white_bcn: { name: 'van', mass: 1520, push: 4, power: 60, top: 46, grip: .97, cd: .36, petrol: { ...van, torque: 242 } },
+  guardia_urbana: { name: 'police car', mass: 1820, push: 6.4, power: 132, top: 63, grip: 1.14, cd: .32, petrol: { ...saloon, torque: 345, turbo: true, lag: .18 } },
 };
 /** What a pickpocket takes. Whoever has lost a car does not shout about it. */
 const POCKETS = /phone|mòbil|cartera|bolso|\bbag\b|passport/i;

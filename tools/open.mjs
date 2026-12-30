@@ -8,6 +8,7 @@ export const publicPortraits = new Map([
   ['salgueda', { company: 'melso', name: 'Albert Salgueda' }],
   ['alberto', { company: 'didit', name: 'Alberto Rosas' }],
   ['alejandro', { company: 'didit', name: 'Alejandro Rosas' }],
+  ['madue', { company: 'itnig', name: 'Berta Madueño' }],
   ['bernat', { company: 'itnig', name: 'Bernat Farrero' }],
   ['jordi', { company: 'itnig', name: 'Jordi Romero' }],
 ]);

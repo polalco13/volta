@@ -38,7 +38,7 @@ export class Trains {
   update(dt) {
     if (!this.ready) return;
     const F = this.G.foot, W = this.below;
-    if (!this.keep && (!F.deep || W.temple?.on || W.norrsken?.on || W.poblenou?.on)) {
+    if (!this.keep && (!F.deep || W.temple?.on || W.norrsken?.on || W.poblenou?.on || W.penthouse?.on || W.pharmacies?.on || W.nightclub?.on || W.shops?.on || F.car?.outside || F.floor?.outside || W.bank?.on)) {
       if (this.clock) this.clear();
       return;
     }

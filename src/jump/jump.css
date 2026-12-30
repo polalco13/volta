@@ -1,0 +1,12 @@
+.jump-veil { position: fixed; inset: 0; display: grid; place-content: center; gap: 6px; text-align: center; background: #14171c; color: #f1efe8; opacity: 0; pointer-events: none; transition: opacity .28s; font-family: var(--font-sans) }
+.jump-veil.on { opacity: 1 }
+.jump-veil b { font-size: 44px; line-height: 1; font-variant-numeric: tabular-nums }
+.jump-veil span { font-size: 15px; opacity: .75 }
+.jump-hud { position: absolute; right: 22px; top: 50%; transform: translateY(-50%); width: 122px; box-sizing: border-box; padding: 14px 10px 12px; display: grid; justify-items: center; gap: 5px; background: #14161ad9; color: #fff; border-radius: 14px; text-align: center; transition: opacity .25s; pointer-events: none }
+.jump-hud.off { opacity: 0 }
+.jump-hud b { font-size: 27px; line-height: 1; font-variant-numeric: tabular-nums }
+.jump-hud.pull b { color: #ffd24a }
+.jump-hud small { font-size: 12px; line-height: 1.25 }
+.jump-hud svg { width: 34px; height: 34px }
+#ui:not(.jumping) .jump-keys, #ui.jumping .quick-keys:not(.jump-keys) { display: none }
+@media (max-width: 700px), (max-height: 460px) { .jump-hud { right: 10px; top: 34%; width: 100px; padding: 9px 6px } .jump-hud b { font-size: 21px } .jump-hud svg { width: 26px; height: 26px } }
