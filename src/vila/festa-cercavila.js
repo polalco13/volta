@@ -82,7 +82,7 @@ export const cercavila = G => new class extends Act {
       const a = at(OF.aliga, 0), t = Math.floor(b / 12) * 12; beasts.set('aliga', a.x, a.z, a.yaw + (b - t < 4 ? soft(0, 4, b - t) * TAU : .3 * sin(b * PI / 4)), .05 * sin(b * PI / 2), .03 * sin(b * PI / 2), .06 * step); }
     if (ring) { this.hop = .07 * step; beasts.set('drac', RING.x, RING.z, this.face, -.07 - .04 * sin(b * PI / 2), .03 * sin(b * PI), this.hop); } else if (!home) { const q = at(0, 0); beasts.set('drac', q.x, q.z, q.yaw + .1 * sin(b * PI / 4), .03 * sin(b * PI / 2), .025 * sin(b * PI / 2), .04 * step); }
     for (const p of this.line_) {
-      const q = p.at; p.beat = b; p.v = v; if (p.fixed) { p.v = 0; p.yaw = p.fixed.yaw + .12 * sin(b * PI / 4 + p.seed); } else if (ring && q.of) { const [x, z] = this.about(q.side, -q.ds); folk.put(p, x, z, this.face); p.v = .7; } else { const w = at(q.ds, q.side); folk.put(p, w.x, w.z, w.yaw); }
+      const q = p.at; p.beat = b; p.v = v; if (p.fixed) { p.v = 0; p.yaw = p.fixed.yaw + .12 * sin(b * PI / 4 + p.seed); } else if (ring && q.of) { const [x, z] = this.about(q.side, -q.ds); folk.put(p, x, z, this.face); p.v = .7; } else { const w = at(q.ds - (home && q.ds < SLOT ? 4 : 0), q.side); /* the dwarfs leave room for her and for the eye behind her */ folk.put(p, w.x, w.z, w.yaw); }
       if (q.stick) { const n = b % 4, h = Math.max(0, 1 - Math.abs(b - Math.round(b)) * 3.4); p.hit = h; p.cross = n > 1.5 && n < 2.5 ? (q.side < 0 ? 1 : -1) : 0; } if (q.as === 'diable') this.spark(p, dt); if (q.cap) beasts.cap('nan' + (q.i % 4), folk, p);
     }
   }
