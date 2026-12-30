@@ -1,7 +1,7 @@
 // Jobs with wages in Vilafranca. A job is a place, somebody one asks there, and a shift of about two minutes that says how well it went; here it is paid, counted and promoted.
 // Places and trades are real, employers and wages INVENTED. Volunteers (the castellers) are not a job.
 // A shift: shift(level 0..3) -> Promise of { score 0..1, tips: euros, note: one line }, or null if she walked out.
-import { project } from '../city.js'; import { emit } from '../play/bus.js'; import { MARKET, HARVEST, CELLAR, CLUB } from '../cities/vilafranca-missions.js'; import { SHOPS } from './shops-list.js'; import { euro } from './purse.js';
+import { project } from '../city.js'; import { emit } from '../play/bus.js'; import { MARKET, HARVEST, CELLAR, CLUB, CINEMA, GRILL } from '../cities/vilafranca-missions.js'; import { SHOPS } from './shops-list.js'; import { euro } from './purse.js';
 /** Inside a sentence: Usher -> usher, DJ stays as it is. */
 const low = t => /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t;
 const GOOD = .6, STEPS = [0, 2, 5, 9]; // good shifts needed for each step up
@@ -10,8 +10,8 @@ export const TRADES = [
   { id: 'cellar', name: 'In the cellar', where: 'Mastinell, among the vines', at: CELLAR.at, titles: ['Bottle turner', 'Cellar hand', 'Second in the cellar', 'Cellar master'], pay: [20, 28, 38, 52], room: 'cellar', who: 'The cellar master', ask: 'A rack to turn and a table of guests. An eighth of a turn each, and nobody loses an eye to a cork.' },
   { id: 'harvest', name: 'Grape harvest', where: 'The vines below Sant Pau', at: HARVEST.at, titles: ['Picker', 'Fast picker', 'Head of the row', 'Foreman'], pay: [18, 25, 34, 46], who: 'The foreman', ask: 'The dark ones in the box, the green ones on the vine. The sun does not wait and neither do I.' },
   { id: 'market', name: 'Market stall', where: 'Rambla de Sant Francesc', at: MARKET.to, metres: true, titles: ['Saturday help', 'Stallholder’s right hand', 'Seller', 'Stall of your own'], pay: [16, 23, 32, 44], who: 'At the stall', ask: 'I have to move the van. You sell, you give change, and you smile at my aunt whatever she says.' },
-  { id: 'grill', name: 'At the grill', where: 'El Grill, Rambla de Nostra Senyora', titles: ['Runner', 'Waiter', 'Grill cook', 'Head of the kitchen'], pay: [20, 28, 39, 54], room: 'grill', who: 'In the kitchen', ask: 'Full terrace and one cook short. Apron is on the hook.' },
-  { id: 'cinema', name: 'At the cinema', where: 'Kubrick, Carrer del General Prim', titles: ['Box office', 'Usher', 'Projectionist', 'Programmer'], pay: [18, 25, 35, 48], room: 'cinema', who: 'At the box office', ask: 'Tickets first, then the projector. The lights go down on the minute, not after it.' },
+  { id: 'grill', name: 'At the grill', where: 'El Grill, Rambla de Nostra Senyora', at: GRILL.at, titles: ['Runner', 'Waiter', 'Grill cook', 'Head of the kitchen'], pay: [20, 28, 39, 54], room: 'grill', who: 'In the kitchen', ask: 'Full terrace and one cook short. Apron is on the hook.' },
+  { id: 'cinema', name: 'At the cinema', where: 'Kubrick, Carrer del General Prim', at: CINEMA.at, titles: ['Box office', 'Usher', 'Projectionist', 'Programmer'], pay: [18, 25, 35, 48], room: 'cinema', who: 'At the box office', ask: 'Tickets first, then the projector. The lights go down on the minute, not after it.' },
 ];
 const COURIER = { id: 'courier', name: 'Bicycle courier', titles: ['Errand rider', 'Courier', 'Trusted courier', 'The fastest in the Penedès'] };
 

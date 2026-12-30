@@ -6,6 +6,10 @@ export const HARVEST = { at: [41.35669, 1.68617] };
 export const CELLAR = { at: [41.352804, 1.683967], yaw: 285 }; // yaw: the way one goes in
 /** The door of the Casino on the Rambla, on the right of its front (src/models/casino_vilafranca.js). */
 export const CLUB = { at: [41.345193, 1.698530], yaw: 49.45 };
+/** The foot of the steps of the Cinema Kubrick (src/models/cinema_kubrick.js). */
+export const CINEMA = { at: [41.345631, 1.697051], yaw: 244.73 };
+/** The front of El Grill Vilafranca, Rambla de Nostra Senyora 49 (src/models/el_grill_vilafranca.js). */
+export const GRILL = { at: [41.344767, 1.699612], yaw: 143.53 };
 /** Where the beasts of the Festa Major stand: [lat, lon] and the way they look, in degrees. That they stand there, and on every day of the year, is INVENTED; what is said of them is not (ca.wikipedia.org). */
 export const BEASTS = [
   { id: 'drac_vilafranca', name: "El Drac", at: [41.346717, 1.697259], yaw: 0, text: "Written about since 1600. 3.95 metres, 107 kilos, and six places for fire: three in the mouth, one on each wing, one on the tail." },
@@ -25,7 +29,9 @@ export const MISSIONS = {
     ['crypt', 'Go down to the crypt of the basilica', 'In through the front door of Santa Maria, up the nave, and down the stairs on the right before the altar.', { name: 'Basilica of Santa Maria', at: [41.34690, 1.69728] }],
     ['cellar', 'Riddle and serve in a cava cellar', 'Go down into the cellar at Mastinell. Give every bottle on the rack an eighth of a turn, then open one for the guests.', { name: 'Cava cellar', at: CELLAR.at }],
     ['club', 'Dance at the Casino', 'The door on the right of the Casino, on Rambla de Sant Francesc, leads up to the old theatre. Step on the lit floor and press E on the beat.', { name: 'Casino', at: CLUB.at }],
-    ['work', 'Earn your first wage', 'Ask for a shift with E: at the last market stall, in the booth of the Casino, in the cellar at Mastinell or among the vines. Menu, Work shows them all.', { name: 'Market stall', at: [41.34493, 1.69867] }],
+    ['cinema', 'See a film at the Kubrick', 'Up the steps of the cinema on Carrer del General Prim. Buy a ticket at the box office, find your row, sit down with E and stay until the lights come up.', { name: 'Cinema Kubrick', at: CINEMA.at }],
+    ['grill', 'Have something at El Grill', 'The red front on Rambla de Nostra Senyora, by the wooden pergola. Order at the bar or sit down outside, and finish what they bring you.', { name: 'El Grill Vilafranca', at: GRILL.at }],
+    ['work', 'Earn your first wage', 'Ask for a shift with E: at the last market stall, in the booth of the Casino, in the cellar at Mastinell, among the vines, at El Grill or at the Kubrick. Menu, Work shows them all.', { name: 'Market stall', at: [41.34493, 1.69867] }],
     ['shop', 'Spend your first wages', 'Seven shops of the town let you in. Try Cudié, on the corner of the Rambla: walk up to the counter and press E.', { name: 'Cudié', at: [41.345683, 1.697545] }],
     ['beasts', 'Find the beasts of the Festa Major', 'The dragon, the eagle, the giants and the big-heads stand about the old town. Look at each of them closely.', { name: 'The dragon', at: BEASTS[0].at }],
   ],
