@@ -2,6 +2,7 @@
 import { Color, Matrix4, Plane, Vector3, Vector4 } from 'three';
 import { U } from '../data.js';
 import { H } from '../land.js';
+import { BCN } from '../city.js';
 import { unitsOf } from '../facade/names.js';
 import { Stage } from '../inside/stage.js';
 import { on } from '../play/bus.js';
@@ -13,7 +14,7 @@ const REACH = 2.9, FALL = 600; // metres from the door; for so many seconds a fa
 /** The register writes "Farmàcia Surname Surname, Name": over a counter the first half is enough. */
 const called = name => name.split(/,| - /)[0].trim();
 /** The register counts opticians for feet and makers of soap as pharmacies too. */
-const real = name => /f[aàá]rm[aàá]ci/i.test(name);
+const real = name => !BCN || /f[aàá]rm[aàá]ci/i.test(name); // elsewhere the map says so, and its names are surnames alone
 
 const plane = new Plane(), cut = new Vector4(), q = new Vector4(), own = new Matrix4(), n = new Vector3(), at0 = new Vector3();
 /** Bends the camera's near plane onto the front of the house, so that the street can be drawn without the wall one stands behind (E. Lengyel, Oblique View Frustum). */
