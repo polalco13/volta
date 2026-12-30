@@ -1,4 +1,5 @@
 // Barcelona's wooden bench: long slats of oiled hardwood on two cast legs with a curled arm. 1.8 m long, the sitter faces -z.
+import { CITY } from '../city.js';
 export const meta = {
   id: 'banc_fusta', name: 'Wooden bench', kind: 'street',
   about: 'The city has thousands of benches of this kind. The ones in the shade are taken by eleven in the morning.',
@@ -32,6 +33,6 @@ export function build(k, detail) {
     if (!far) for (const [z, y, lean] of all) metal.push(put(k.cyl(.0085, .0085, .005, 0xa3a6a4, 8), { rot: [-lean, 0, 0], at: [s * .62, y + Math.cos(lean) * .0145, z - Math.sin(lean) * .0145] }));
   }
   if (!far) { metal.push(k.rod([-.6, .3, .02], [.6, .3, .02], .009, 0x55595a, .009, 6)); for (const g of paint) k.shade(g, (x, y, z, c) => { if (y < .25) c.lerp(new k.THREE.Color(0x5c5344), .5 * (1 - y / .25)); }); }
-  const cuts = far ? [] : [k.decal(k.merge([put(k.card(.5, .055), { rot: [Q - 1.3, Math.PI, 0], at: [-.2, .7765, .2665] }), put(k.card(.4, .05), { rot: [-Q, 0, 0], at: [.28, .4445, -.128] })]), 512, 64, (c, w, H) => { c.clearRect(0, 0, w, H); c.font = 'italic 700 34px serif'; c.fillStyle = 'rgba(48,30,18,.9)'; c.fillText('Laia + Pau', 26, 42); c.font = '700 26px sans-serif'; c.fillStyle = 'rgba(232,230,220,.9)'; c.fillText('POBLE SEC', 250, 40); c.fillStyle = 'rgba(48,30,18,.8)'; c.fillText('2019', 430, 41); }, { key: 'banc-fusta-cuts', clear: 1, rough: .7 })]; // initials cut with a key
+  const cuts = far ? [] : [k.decal(k.merge([put(k.card(.5, .055), { rot: [Q - 1.3, Math.PI, 0], at: [-.2, .7765, .2665] }), put(k.card(.4, .05), { rot: [-Q, 0, 0], at: [.28, .4445, -.128] })]), 512, 64, (c, w, H) => { c.clearRect(0, 0, w, H); c.font = 'italic 700 34px serif'; c.fillStyle = 'rgba(48,30,18,.9)'; c.fillText('Laia + Pau', 26, 42); c.font = '700 26px sans-serif'; c.fillStyle = 'rgba(232,230,220,.9)'; c.fillText(CITY === 'vilafranca' ? 'VILAFRANCA' : 'POBLE SEC', 250, 40); c.fillStyle = 'rgba(48,30,18,.8)'; c.fillText('2019', 430, 41); }, { key: 'banc-fusta-cuts', clear: 1, rough: .7 })]; // initials cut with a key
   return { parts: { timber, paint, ...(far ? {} : { metal }) }, extra: cuts };
 }
