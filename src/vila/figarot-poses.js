@@ -1,13 +1,13 @@
 // How the people of Cal Figarot hold themselves, for shape() in src/people/pose.js: metres of somebody 1.75 m tall who faces -z. Every pose fills one and the same sheet, which is read at once, so a full pinya makes no rubbish.
 const PI = Math.PI, sin = Math.sin, cos = Math.cos, lerp = (a, b, t) => a + (b - a) * t;
-const v3 = () => [0, 0, 0], Q = { hip: v3(), turn: v3(), bend: [v3(), v3(), v3(), v3(), v3()], foot: [0, 1].map(() => ({ at: v3(), knee: v3(), sole: v3(), toe: 0 })), hand: [0, 1].map(() => ({ at: v3(), elbow: v3(), palm: v3(), way: v3(), grip: [.12, .2], shrug: 0 })), eye: 0, eyeUp: 0 };
-const put = (a, x, y, z) => { a[0] = x; a[1] = y; a[2] = z; };
+const v3 = () => [0, 0, 0]; export const Q = { hip: v3(), turn: v3(), bend: [v3(), v3(), v3(), v3(), v3()], foot: [0, 1].map(() => ({ at: v3(), knee: v3(), sole: v3(), toe: 0 })), hand: [0, 1].map(() => ({ at: v3(), elbow: v3(), palm: v3(), way: v3(), grip: [.12, .2], shrug: 0 })), eye: 0, eyeUp: 0 };
+export const put = (a, x, y, z) => { a[0] = x; a[1] = y; a[2] = z; };
 /** Upright, hands at the sides. */
-function plain(p) {
+export function plain(p) {
   const y = p.b.J[16][1] / p.K, br = sin(p.t * 1.3 + p.seed) * .006; put(Q.hip, 0, .94, 0); put(Q.turn, 0, 0, 0); for (const b of Q.bend) put(b, 0, 0, 0); Q.bend[1][0] = br; Q.eye = Q.eyeUp = 0;
   for (let k = 0; k < 2; k++) { const s = k ? 1 : -1, f = Q.foot[k], h = Q.hand[k]; put(f.at, s * .115, y, .02); put(f.knee, s * .16, .1, -1); put(f.sole, 0, -s * .16, 0); f.toe = 0; hand(k, .27, .9, -.04, [.4, 0, .8], [-1, 0, 0], [0, -1, -.15], .12, .2); h.shrug = 0; } return Q;
 }
-const REST = [.25, 1.3, -.3], hand = (k, x, y, z, e, n, w, g0 = .1, g1 = .15) => { const s = k ? 1 : -1, h = Q.hand[k]; put(h.at, s * x, y, z); put(h.elbow, s * e[0], e[1], e[2]); put(h.palm, s * n[0], n[1], n[2]); put(h.way, s * w[0], w[1], w[2]); h.grip[0] = g0; h.grip[1] = g1; };
+const REST = [.25, 1.3, -.3]; export const hand = (k, x, y, z, e, n, w, g0 = .1, g1 = .15) => { const s = k ? 1 : -1, h = Q.hand[k]; put(h.at, s * x, y, z); put(h.elbow, s * e[0], e[1], e[2]); put(h.palm, s * n[0], n[1], n[2]); put(h.way, s * w[0], w[1], w[2]); h.grip[0] = g0; h.grip[1] = g1; };
 const foot = (k, x, y, z, pitch = 0, yaw = .16, knee) => { const s = k ? 1 : -1, f = Q.foot[k]; put(f.at, s * x, y, z); put(f.sole, pitch, -s * yaw, 0); if (knee) put(f.knee, s * knee[0], knee[1], knee[2]); };
 
 /** In the pinya: chest to back, arms up over the shoulders of whoever stands ahead, head bowed. p.up: height of the hands, p.far: how far ahead. p.push -1..1: which way they lean, all together. */

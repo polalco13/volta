@@ -1,7 +1,7 @@
 // The people of Cal Figarot: a crowd of its own that borrows the bodies of the street (src/people/crowd.js), in the green shirt, white trousers and black sash, with a red spotted scarf, and the children with a helmet.
 // They are nobody: faces, colours and places are drawn by lot. The sash is not a thing that is held but a band of the body itself, pushed out a finger's width and dyed, so it fits every waist.
 import * as THREE from 'three';
-import { Crowd } from '../people/crowd.js'; import { CAST, palette } from '../people/cast.js'; import { NB, shape, solve, stride } from '../people/pose.js'; import { H, aloof } from '../land.js'; import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { Crowd } from '../people/crowd.js'; import { CAST, palette } from '../people/cast.js'; import { NB, shape, solve, stride } from '../people/pose.js'; import { H, aloof, under } from '../land.js'; import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 const PI = Math.PI, W = NB * 3 + 14, PAL = NB * 3 + 2; // the row of a person, as in crowd.js
 export const rnd = (i, k = 0) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };
 export const GREEN = 0x1a6b5b; // the shirt, a green that leans to blue: photographs of the group
@@ -26,10 +26,17 @@ function sashed(m, colour) {
   }; const key = m.customProgramCacheKey(); m.customProgramCacheKey = () => key + '-colla';
 }
 
+/** Who number n is and what is worn: the body and its palette. dress: 'green', 'plain', 'staff', or the colour of the shirt of another colla. */
+export function dressed(B, o, n) {
+  const L = (o.young ? YOUNG : GROWN).filter(k => B[k]), id = o.who && B[o.who] ? o.who : L[Math.floor(rnd(n, 3) * L.length)], b = B[id], K = b.H / 1.75, sets = CAST[id].pal, own = sets[Math.floor(rnd(n, 4) * sets.length)];
+  const pal = palette(id, own, Math.floor(rnd(n, 5) * 997)), slot = (i, h, k = 1) => pal.splice(i * 4, 4, ...lin(h, k), 2.92), shade = .92 + .14 * rnd(n, 6), J = b.J; if (o.dress !== 'plain') { const S = o.dress === 'staff' ? 0x1b1c1f : typeof o.dress === 'number' ? o.dress : GREEN; slot(3, S, shade); slot(4, 'jacket' in own && 'top' in own ? S : 0x1a1b1e, shade); if ('jacket' in own && !('top' in own)) slot(4, S, shade); slot(5, o.dress === 'staff' ? 0x202227 : rnd(n, 7) < .86 ? 0xe9e6dd : 0x3c4656, shade); for (const i of [7, 8]) pal[i * 4 + 3] = -1; } if (o.dress !== 'plain' || o.sash) slot(6, rnd(n, 8) < .5 ? 0xd9d5ca : 0x2a2c30);
+  const y0 = J[0][1] + .055 * K; pal.splice(40, 4, o.sash === false || o.dress === 'staff' || o.dress === 'plain' && !o.sash ? 0 : 1, y0, (o.young ? .12 : .135) * K, 1); return { id, b, K, pal };
+}
+
 export class Colla {
   /** scene: where they stand; max: how many at most */
   constructor(G, scene, max = 130) {
-    const P = G.traffic.people; this.G = G; this.max = max; this.L = []; this.free = Array.from({ length: max }, (_, i) => max - 1 - i); this.B = P.B; const C = this.C = new Crowd(P.crowd, [], max); sashed(C.material, true); sashed(C.customDepthMaterial, false); scene.add(C, C.under); C.visible = false; this.turn = 0; this.t = 0;
+    const P = G.traffic.people; this.G = G; this.max = max; this.L = []; this.free = Array.from({ length: max }, (_, i) => max - 1 - i); this.B = P.B; const C = this.C = new Crowd(P.crowd, [], max); sashed(C.material, true); sashed(C.customDepthMaterial, false); scene.add(C, C.under); C.visible = false; this.turn = 0; this.t = 0; this.shade = 4.4; /* how far from her they throw a shadow */
     // what sits on the head: helmets of the children, and the scarf
     const mat = o => aloof(new THREE.MeshStandardMaterial(o)), many = (g, m, n) => { const o = new THREE.InstancedMesh(g, m, n); o.frustumCulled = false; o.count = 0; o.castShadow = false; scene.add(o); return o; };
     this.hats = { helmet: many(helmet(), mat({ color: 0xffffff, vertexColors: true, roughness: .5 }), 24), band: many(band(), mat({ map: spots(), roughness: .85, side: THREE.DoubleSide }), 70), gralla: many(gralla().rotateX(.72).translate(0, -.005, -.118), mat({ vertexColors: true, roughness: .4 }), 6), down: many(gralla().rotateX(-.5).translate(.0, .06, -.02), mat({ vertexColors: true, roughness: .4 }), 6), timbal: many(timbal(), mat({ vertexColors: true, roughness: .5 }), 4), stickR: many(stick(1), mat({ color: 0xc79a5c, roughness: .6 }), 4), stickL: many(stick(-1), mat({ color: 0xc79a5c, roughness: .6 }), 4) };
@@ -39,9 +46,7 @@ export class Colla {
    * Somebody. o: { who, tall (metres), x, y, z (true world place of the soles), yaw, dress: 'green' | 'plain' | 'staff', sash, hat: 'helmet' | 'band', young, pose(p) -> what shape() reads, in metres of a person of 1.75; or how(q, p): the same for solve(), for whoever stands or walks }
    */
   add(o) {
-    const row = this.free.pop(); if (row === undefined) return null; const n = o.n ?? this.L.length + 1, L = (o.young ? YOUNG : GROWN).filter(k => this.B[k]), id = o.who && this.B[o.who] ? o.who : L[Math.floor(rnd(n, 3) * L.length)], b = this.B[id], K = b.H / 1.75, sets = CAST[id].pal, own = sets[Math.floor(rnd(n, 4) * sets.length)];
-    const pal = palette(id, own, Math.floor(rnd(n, 5) * 997)), slot = (i, h, k = 1) => pal.splice(i * 4, 4, ...lin(h, k), 2.92), shade = .92 + .14 * rnd(n, 6), J = b.J; if (o.dress !== 'plain') { const S = o.dress === 'staff' ? 0x1b1c1f : GREEN; slot(3, S, shade); slot(4, 'jacket' in own && 'top' in own ? S : 0x1a1b1e, shade); if ('jacket' in own && !('top' in own)) slot(4, S, shade); slot(5, o.dress === 'staff' ? 0x202227 : rnd(n, 7) < .86 ? 0xe9e6dd : 0x3c4656, shade); for (const i of [7, 8]) pal[i * 4 + 3] = -1; } if (o.dress !== 'plain' || o.sash) slot(6, rnd(n, 8) < .5 ? 0xd9d5ca : 0x2a2c30);
-    const y0 = J[0][1] + .055 * K; pal.splice(40, 4, o.sash === false || o.dress === 'staff' || o.dress === 'plain' && !o.sash ? 0 : 1, y0, (o.young ? .12 : .135) * K, 1); this.C.colours(row, pal);
+    const row = this.free.pop(); if (row === undefined) return null; const n = o.n ?? this.L.length + 1, { id, b, K, pal } = dressed(this.B, o, n); this.C.colours(row, pal);
     const p = { seed: rnd(n, 9) * 10, t: rnd(n, 10) * 50, ph: rnd(n, 11), tick: n & 7, yaw: 0, y: 0, x: 0, z: 0, fresh: 1, ...o, n, row, b, id, K, tall: o.tall ?? 1.6 + .24 * rnd(n, 12) }; p.scale = p.tall / b.H; p.wide = o.wide ?? .97 + .07 * rnd(n, 13); p.u = p.tall / 1.75; p.s = { ph: p.ph, v: 0, go: 0, t: p.t, seed: p.seed, scale: p.scale, gait: 1, stoop: 0, sway: 1, L: null, R: null, lean: 0, look: 0, nod: 0, twist: 0, sip: 0, tilt: 0, run: 0, sit: 0, eye: 0, eyeUp: 0, up: 1, gest: 0, skew: 0 };
     this.L.push(p); return p;
   }
@@ -50,10 +55,10 @@ export class Colla {
   hide() { for (const o of this.parts) o.visible = false; }
   /** Once a frame. near: how many may be drawn in full. */
   draw(dt, near = 6) {
-    const C = this.C, cam = this.G.camera, e = cam.matrixWorld.elements, F = this.G.foot, ex = cam.position.x, ey = cam.position.y + F.lift, ez = cam.position.z, fx = -e[8], fy = -e[9], fz = -e[10], half = Math.atan(Math.tan(cam.fov * PI / 360) * Math.hypot(1, cam.aspect)) + .06, ch = Math.cos(half), sh = Math.sin(half); this.t += dt; this.turn++; C.renderer ??= this.G.renderer; C.begin(); for (const k in this.hats) this.hats[k].count = 0;
+    const C = this.C, cam = this.G.camera, e = cam.matrixWorld.elements, F = this.G.foot, ex = cam.position.x, ey = cam.position.y + under(cam), ez = cam.position.z, fx = -e[8], fy = -e[9], fz = -e[10], half = Math.atan(Math.tan(cam.fov * PI / 360) * Math.hypot(1, cam.aspect)) + .06, ch = Math.cos(half), sh = Math.sin(half); this.t += dt; this.turn++; C.renderer ??= this.G.renderer; C.begin(); for (const k in this.hats) this.hats[k].count = 0;
     for (const p of this.L) p.d = Math.hypot(p.x - ex, p.y + .9 * p.u - ey, p.z - ez); this.L.sort((a, b) => a.d - b.d); let fine = 0;
     for (const p of this.L) {
-      p.t += dt; if (p.gone || p.d < .45) continue; const dx = p.x - ex, dy = p.y + .9 * p.u - ey, dz = p.z - ez, f = dx * fx + dy * fy + dz * fz, side = Math.sqrt(Math.max(0, p.d * p.d - f * f)), seen = f * ch >= -1.1 && side * ch - f * sh < 1.15, sun = Math.hypot(p.x - F.pos.x, p.z - F.pos.z) < 4.4; if (!seen && !sun) { p.fresh ||= p.live; continue; }
+      p.t += dt; if (p.gone || p.d < .45) continue; const dx = p.x - ex, dy = p.y + .9 * p.u - ey, dz = p.z - ez, f = dx * fx + dy * fy + dz * fz, side = Math.sqrt(Math.max(0, p.d * p.d - f * f)), seen = f * ch >= -1.1 && side * ch - f * sh < 1.15, sun = Math.hypot(p.x - F.pos.x, p.z - F.pos.z) < this.shade; if (!seen && !sun) { p.fresh ||= p.live; continue; }
       const lod = p.d < 7.5 && fine < near ? 0 : p.d < 19 ? 1 : 2, every = p.live && p.d < 30 || p.mix < 1 ? 1 : p.d < 9 ? 1 : p.d < 18 ? 3 : 7; if (seen && !lod) fine++;
       if (p.fresh || (p.tick + this.turn) % every === 0) { const out = C.bonesOf(p.row); if (p.now !== (p.pose || 'how')) { if (p.now && !p.fresh) { (p.old ??= new Float32Array(NB * 12)).set(out); p.mix = 0; } p.now = p.pose || 'how'; } if (p.pose) shape(p.b, p.pose(p), out); else { const q = p.s; q.t = p.t; q.ph = p.ph; p.how?.(q, p, dt * every); solve(p.b, q, out); } if (p.young) this.bigHead(p, out); if (p.mix < 1) { p.mix = Math.min(1, p.mix + dt * every / .38); const k = p.mix * p.mix * (3 - 2 * p.mix); if (p.mix < 1) for (let i = 0; i < NB * 12; i++) out[i] = p.old[i] + (out[i] - p.old[i]) * k; } if (p.shear) { const [u, v] = p.shear; for (let i = 0; i < NB * 12; i += 12) for (let j = 0; j < 4; j++) { out[i + j] += u * out[i + 4 + j]; out[i + 8 + j] += v * out[i + 4 + j]; } } p.fresh = 0; }
       C.place(p.row, p.x, p.y - H(p.x, p.z), p.z, p.yaw, p.scale, p.wide, p.b.layer); if (seen) { C.add(C.main, p.b.lods[lod], p.row); if (p.low && p.d < 16) C.stand(p.row, p.b, Math.min(1, (16 - p.d) / 6)); } if (sun) C.add(C.dark, p.b.lods[2], p.row);
