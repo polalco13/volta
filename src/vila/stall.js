@@ -17,6 +17,7 @@ export class Stall {
   key(k) { if (k !== 'use' || !this.free()) return false; if (this.early()) { if (!this.G.vila.festa?.on) this.G.vila.hours.saturday(); return true; } if (!this.close()) return false; this.G.vila.work.ask('market'); return true; }
 
   shift(level) {
+    if (!this.at) { this.G.ui.toast('The market is over', 'It is packed at two. The next one is on Saturday.', '', 3600); return false; } /* 'One more' after the last hour */
     return new Promise(ok => {
       const F = this.F, S = this.G.streets, q = this.at, [x, z] = this.place(.15, .5), up = (a, b, h) => { const [u, v] = this.place(a, b); return [u, S.height(q.x, q.z) + h - F.lift, v]; }; this.job = { level, n: 0, all: 5 + level, right: 0, tips: 0, ok, seed: Math.floor(Math.random() * 1e4) }; F.pos.x = x; F.pos.z = z; F.yaw = this.G.bike.camYaw = q.yaw;
       F.shot = this.own2 = { from: up(1.75, 2.35, 2.25), at: up(-.25, -1.5, 1.15), fov: 58 }; F.start('stall', 1e9, { pose: () => handling(F.t, .12, [-.24, 1.0 + .015 * Math.sin(F.t * 2.1), -.42], [.24, 1.0 + .015 * Math.cos(F.t * 1.7), -.42]), end: () => {} }); F.act.private = true; this.G.ui.toast('Your stall', 'Give them what they ask for, then the right change. The strip says how long they wait.', '', 4600); setTimeout(() => this.job && this.next(), 900);

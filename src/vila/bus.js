@@ -15,7 +15,7 @@ export const FARE = 1.5;
 export async function townBus(G) {
   SPEC.vila_bus = spec; const B = await buses(G); B.ride.plastic = ticket(); on('tap', d => { if (d.op === 'urba') pay(G, B, d.line); });
   const reset = B.reset.bind(B); B.reset = (p, run) => { const R = B.ride; if (!run && R.blink && R.at) { const d = departures(R.at, now(), 1)[0]; run = d && runs(now(), { kind: ['bus'] }).find(r => r.id === d.run); } reset(p, run); }; /* she skipped the wait: the bus she waits for must be there, also at the first stop, where it already stands */
-  const R = B.ride, before = R.before.bind(R); R.before = dt => { before(dt); back(G, B, dt); };
+  const R = B.ride, before = R.before.bind(R); R.before = dt => { before(dt); back(G, B, dt); patient(R); if (R.v && !R.tapped && R.v.run && R.v.at === undefined && R.v.v > 1.5) { R.tapped = true; pay(G, B, R.v.run.line.id); } }; /* she walked past the driver: he asks for the money when he drives off */
   const S = B.stops, was = S.facts.bind(S); S.facts = p => { const f = was(p); f.plan ??= plan(G, p); return f; }; return B;
 }
 /** The first ride costs nothing if she has nothing. Later the driver takes her as far as the next stop, so that she is never stuck. */
@@ -29,6 +29,8 @@ function back(G, B, dt) {
   const R = B.ride, F = G.foot, v = R.coming; if (R.v || !R.at || !F.on || !v || v.at !== undefined || v.halt > 22 || F.v > .3) return; const p = B.stops.of(R.at); if (!p) return;
   const nx = -Math.sin(p.yaw), nz = Math.cos(p.yaw), d = (F.pos.x - p.x) * nx + (F.pos.z - p.z) * nz; if (d < .05 && d > -1.6) { F.pos.x += nx * .9 * dt; F.pos.z += nz * .9 * dt; }
 }
+/** Whoever has raised her hand is waited for: up to twenty seconds, while she stays at the stop. */
+function patient(R) { const v = R.coming; if (!v?.run || R.v) return; if (R.hand > 0) R.seen = v.run.id; if (R.at && v.at !== undefined && R.seen === v.run.id && v.dwell < 20) v.hold = true; }
 /** A strip of paper in place of Barcelona's card. */
 function ticket() {
   const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#f3efe2'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#6d1a30'; g.fillRect(0, 0, 256, 34); g.fillStyle = '#f3efe2'; g.font = "700 22px 'Cabin', sans-serif"; g.fillText('Autobús urbà', 12, 25); g.fillStyle = '#2b2d30'; g.font = "700 40px 'Cabin', sans-serif"; g.fillText('1,50 €', 12, 84); g.font = "500 17px 'Cabin', sans-serif"; g.fillText('Bitllet senzill', 12, 112); for (let i = 0; i < 22; i++) g.fillRect(150 + i * 4.4, 54, i % 3 ? 2 : 3.4, 56);

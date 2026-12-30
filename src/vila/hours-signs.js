@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { U } from '../data.js'; import { lies, H as land } from '../land.js'; import { now, weekday, dayAfter, text } from '../transit/clock.js'; import { MARKET } from '../cities/vilafranca-missions.js';
 const COLS = 4, ROWS = 4, CW = 256, CH = 192, W = .4, H = .3, DIES = ['diumenge', 'dilluns', 'dimarts', 'dimecres', 'dijous', 'divendres', 'dissabte'], SANS = "'Cabin', 'Helvetica Neue', Arial, sans-serif";
 /** Where a sign hangs: metres to the right of the middle of the door, out of the wall, height of its middle; foot: it stands on a post instead. light: how wide the light on the pavement is. */
-const HANG = { grill: { r: 1.62 }, figarot: { r: 1.5 }, celler: { r: 1.9, out: .6, y: 1.2, foot: true }, casino: { r: 1.75, out: .16 }, cinema: { r: -2.3, out: 1.1, y: 1.2, foot: true }, shop_hill: { r: 0, y: 1.42 } };
+const HANG = { grill: { r: 1.62 }, figarot: { r: 1.5 }, celler: { r: 2.7, out: .9, y: 1.2, foot: true }, casino: { r: 1.75, out: .16 }, cinema: { r: -2.3, out: 1.1, y: 1.2, foot: true }, shop_hill: { r: 0, y: 1.42 } };
 /** The board at the end of the Rambla that says when the market stands. */
 export const BOARD = { id: 'market', x: MARKET.to[0] - 3, z: MARKET.to[1] + 3.2 };
 

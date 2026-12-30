@@ -36,7 +36,7 @@ export class Work {
   async start(id) {
     if (this.busy) return; const t = TRADES.find(q => q.id === id), R = t.room ? this.V[t.room] : this.V[id], l = this.level(id); this.busy = id; let r = null;
     try { r = await R.shift(l); } catch (e) { console.error('shift ' + id, e); } finally { this.busy = null; }
-    if (!r) return void this.G.ui.toast('Off before the end', 'No shift, no wage. They will ask again tomorrow, and so can you.', '', 3600); this.paid(t, l, r);
+    if (r === false) return; /* there was no shift, and the place has said why */ if (!r) return void this.G.ui.toast('Off before the end', 'No shift, no wage. They will ask again tomorrow, and so can you.', '', 3600); this.paid(t, l, r);
   }
   /** The wage: half of it for being there, the rest for doing it well. Whoever only stands there gets nothing. */
   paid(t, l, { score, tips = 0, note = '' }) {
