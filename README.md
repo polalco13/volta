@@ -21,10 +21,11 @@ It is made for a computer with a keyboard. The game speaks English.
 | ![The courtyard of Cal Figarot at night: a rehearsal, with a tower standing in the middle.](docs/readme/vilafranca/rehearsal.webp) | ![The town hall on Plaça de la Vila, lit at night.](docs/readme/vilafranca/night.webp) |
 
 - **Raise a human tower.** At Cal Figarot, the house of the Castellers de Vilafranca, somebody winds your sash and you take a place in the *pinya*.
-- **Go in.** The basilica and its crypt, a cava cellar, the old theatre of the Casino as a discotheque, the Cinema Kubrick, El Grill, the station, and seven shops.
+- **Live the Festa Major.** Carry the dragon through the *cercavila*, call in the *pinya* on Sant Fèlix before a full square, run under the sparks of the *Ball de Foc*. The menu has a page for it.
+- **Go in.** The basilica and its crypt, a cava cellar, the old theatre of the Casino as a discotheque, the Cinema Kubrick, El Grill, the station, seven shops and two chemists. They keep opening hours, and the market comes on Saturdays.
 - **Work for a living.** Serve at the market, pick grapes, riddle cava, run the grill, the box office or the decks, deliver by bike. Then spend it.
 - **See the town.** The official route of 33 modernista buildings, 54 sights, the dragon, the eagle and the giants of the Festa Major.
-- **Or misbehave.** Races, tricks, errands against the clock, and the R4 train out to the next village.
+- **Or misbehave.** Races, tricks, errands against the clock, the town bus, and the R4 train out to the next village.
 
 Press `Esc` for the menu and the keys. The page **Work** shows where jobs and shops are.
 
