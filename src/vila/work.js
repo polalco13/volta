@@ -20,7 +20,7 @@ export class Work {
     Object.assign(this, { G, V, F: G.foot, purse: V.purse, busy: null, last: 0 });
     for (const t of TRADES) t.xz = t.metres ? t.at : t.at && project(...t.at);
     const D = G.game, fin = D.finish.bind(D); D.finish = () => { const J = D.job, r = fin(); return J && J.j.id !== 'race' ? this.delivered(J, r) : r; };
-    G.ui.town = { work: q => this.page(q) }; // the page Work of the menu
+    G.ui.town = Object.assign(G.ui.town || {}, { work: q => this.page(q) }); // the page Work of the menu
   }
   of(id) { return this.purse.saved.work[id] ||= { shifts: 0, good: 0, best: 0 }; }
   level(id) { const g = this.of(id).good; return STEPS.filter(n => g >= n).length - 1; }

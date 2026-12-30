@@ -36,6 +36,7 @@ export const MISSIONS = {
     ['work', 'Earn your first wage', 'Ask for a shift with E: at the last market stall, in the booth of the Casino, in the cellar at Mastinell, among the vines, at El Grill or at the Kubrick. Menu, Work shows them all.', { name: 'Market stall', at: [41.34493, 1.69867] }],
     ['shop', 'Spend your first wages', 'Seven shops of the town let you in. Try Cudié, on the corner of the Rambla: walk up to the counter and press E.', { name: 'Cudié', at: [41.345683, 1.697545] }],
     ['colla', 'Hold a tower at Cal Figarot', 'It is rehearsal night at Carrer del General Prim 11. Go through the house to the courtyard, have your sash wound, and take a place in the pinya.', { name: 'Cal Figarot', at: FIGAROT.at }],
+    ['festa', 'Live the Festa Major', 'Menu, Festa: every act of the feast of Sant Fèlix, one after another. The dragon will not wait.', { name: 'Plaça de la Vila', at: [41.34637, 1.69772] }],
     ['beasts', 'Find the beasts of the Festa Major', 'The dragon, the eagle, the giants and the big-heads stand about the old town. Look at each of them closely.', { name: 'The dragon', at: BEASTS[0].at }],
   ],
   drive: [
