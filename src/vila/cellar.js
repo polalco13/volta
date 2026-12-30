@@ -65,7 +65,7 @@ export class Cellar extends Room {
       for (const q of [-1, 1]) barrelAt(s, q * 2.25, -D, -11.95, wood, hoop, pale);
     });
     for (const q of [-1, 1]) { F.wall([q * (HALF - .1), G0], [q * (HALF - .1), G1], -9, 0); for (const [a, b] of RIMA) F.block(Math.min(q * HALF, q * (HALF - deep)), b, Math.max(q * HALF, q * (HALF - deep)), a, -D, -D + 1.6); F.block(q * 2.25 - .3, -12.3, q * 2.25 + .3, -11.6, -D, -D + 1); F.wall([q * w, G0], [q * HALF, G0], -9, 0); }
-    F.flat(-HALF, G1 - .2, HALF, G0, -D);
+    F.flat(-HALF, G1 - .5, HALF, G0, -D); /* a little into the hall: a gap of 20 cm in the floor kept everybody from the table */
     // the bottles on their lees: only their feet are seen
     const foots = new Shape(); turn(foots, [[0, .02], [.036, 0], [.0445, .012], [.0445, .09]], glass, { n: 8, pitch: PI / 2 }); const lie = []; for (const [a, b] of RIMA) for (const q of [-1, 1]) for (let r = 0; r < high; r++) for (let z = a - .1; z > b + .1; z -= dx) lie.push([q * (HALF - deep), -D + .145 + r * dy, z - (r % 2) * dx / 2, q]); const M = new THREE.Matrix4(), E = new THREE.Euler(), Q = new THREE.Quaternion(), one = V(1, 1, 1), many = new THREE.InstancedMesh(foots.geometry(), surface(T, hall), lie.length), h = i => (Math.sin(i * 91.7) * 4375.5) % 1; lie.forEach(([x, yy, z, q], i) => { E.set(0, q * PI / 2, 0); many.setMatrixAt(i, M.compose(V(x + q * .012 * h(i), yy, z), Q.setFromEuler(E), one)); }); many.frustumCulled = false; S.group.add(many);
     // --- the riddling racks: two boards leaning on one another, sixty holes each
