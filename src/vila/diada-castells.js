@@ -6,8 +6,8 @@ export const POINTS = { url: 'https://ca.wikipedia.org/wiki/Llista_de_taules_de_
 export const CASTELLS = [
   { id: '4de8', name: '4 de 8', n: 4, high: 8, load: 700, all: 845, hard: 1, music: 'terç', text: 'Four to a storey, square and steady. A good first tower.' },
   { id: '3de8', name: '3 de 8', n: 3, high: 8, load: 805, all: 970, hard: 1.12, music: 'terç', text: 'Three to a storey: slimmer, and it moves more. They call it the father of the castells.' },
-  { id: '4de9f', name: '4 de 9 amb folre', n: 4, high: 9, folre: true, load: 1510, all: 1820, hard: 1.34, music: 'quart', text: 'Nine storeys. A second pinya, the folre, climbs on the first.' },
-  { id: '3de9f', name: '3 de 9 amb folre', n: 3, high: 9, folre: true, load: 1585, all: 1910, hard: 1.5, music: 'quart', text: 'The one the square came for. Eleven metres on three pairs of shoulders.' },
+  { id: '4de9f', name: '4 de 9 amb folre', n: 4, high: 9, folre: true, load: 1510, all: 1820, hard: 1.26, music: 'quart', text: 'Nine storeys. A second pinya, the folre, climbs on the first.' },
+  { id: '3de9f', name: '3 de 9 amb folre', n: 3, high: 9, folre: true, load: 1585, all: 1910, hard: 1.4, music: 'quart', text: 'The one the square came for. Eleven metres on three pairs of shoulders.' },
 ];
 export const PILARS = [
   { id: 'pde6', name: 'Pilar de 6', n: 1, high: 6, load: 765, all: 920, hard: 1.18, music: 'terç', text: 'One on top of the other, six times.' },

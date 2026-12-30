@@ -42,10 +42,10 @@ export class Day {
   /** Ends it at once, at any moment, and gives the square back as it was. */
   stop() {
     if (!this.on) return; const { G, F } = this, K = this.kept; this.on = this.busy = false; this.id = null; this.soon.length = 0; this.phase = ''; this.release(); this.tower?.clear(); this.tower = null; this.throng.empty(); this.colla.clear(); this.band = this.head = null; G.vila.figarot?.sash(0); if (F.ask.open && this.asked === F.ask.now) F.ask.close(); this.asked = null; F.ask.chase('');
-    if (K) { if (K.m) { K.m.sight = K.sight; K.m.reach = K.reach; } G.traffic.people.hush = K.hush; if (G.game?.houses) G.game.houses.quiet = performance.now() + 4000; for (const [f, q] of K.tables) { q.gone = false; f.dirty = true; } this.kept = null; if (G.vila.place === this.plate) G.vila.place = null; } if (this.toc) { this.toc.part = null; this.toc.heard(0); } this.noise?.stop(); this.noise = this.toc = null; const v = this.veil; this.veiled = false; v.style.opacity = 0; const o = this.over; this.over = null; o?.(null);
+    if (K) { if (K.m) { K.m.sight = K.sight; K.m.reach = K.reach; } G.traffic.people.hush = K.hush; if (G.game?.houses) G.game.houses.quiet = performance.now() + 4000; for (const [f, q] of K.tables) { q.gone = false; f.dirty = true; } this.kept = null; if (G.vila.place === this.plate) G.vila.place = null; } if (this.toc) { this.toc.part = null; this.toc.heard(0); } this.noise?.stop(); this.noise = this.toc = null; if (/^Plaça de la Vila, full/.test(G.ui.toastEl.textContent)) G.ui.toastEl.classList.add('off'); const v = this.veil; this.veiled = false; v.style.opacity = 0; const o = this.over; this.over = null; o?.(null);
   }
   /** Her hands and the camera are her own again. */
-  release() { const F = this.F; this.game = null; this.throng.bare = .8; this.panel?.remove(); this.panel = null; if (F.act?.name === 'diada') F.act = null; if (F.shot === this.own) F.shot = null; this.own = null; }
+  release() { const F = this.F; if (this.own) F.view = this.eyes; this.game = null; this.throng.bare = .8; this.panel?.remove(); this.panel = null; if (F.act?.name === 'diada') F.act = null; if (F.shot === this.own) F.shot = null; this.own = null; }
   finish(r) { const o = this.over; this.over = null; o?.(r); }
 
   get veil() { return this.G.below.trains.ride.veil; }
@@ -84,7 +84,7 @@ export class Day {
 
   // ---------- the pinya: she calls them in, from the inside outwards
   begin(c) {
-    const F = this.F, g = this.game = { c, t: 0, a: 0, v: 0, push: 0, over: 0, h: 0, cut: -9, kick: rnd(this.clock) * 50, firm: 1, grip: .5, good: 0, all: 0, call: 0 }; this.phase = 'tower'; this.look = 0; this.raise(c); this.throng.wear('green'); this.stand(PLACE); this.panel = pane(this.G.ui.root, d => { g.hand = d; }, () => this.beat()); this.panel.gauge(null); this.panel.tell(c.name, c.text, this.where()); F.shot = this.own = { from: [0, 0, 0], at: [0, 0, 0], fov: 56 }; this.aim(0); this.G.camera.userData.cut = true;
+    const F = this.F, g = this.game = { c, t: 0, a: 0, v: 0, push: 0, over: 0, h: 0, cut: -9, kick: rnd(this.clock) * 50, firm: 1, grip: .5, good: 0, all: 0, call: 0 }; this.phase = 'tower'; this.look = 0; this.eyes = F.view; /* V turns that one too */ this.raise(c); this.throng.wear('green'); this.stand(PLACE); this.panel = pane(this.G.ui.root, d => { g.hand = d; }, () => this.beat()); this.panel.gauge(null); this.panel.tell(c.name, c.text, this.where()); F.shot = this.own = { from: [0, 0, 0], at: [0, 0, 0], fov: 56 }; this.aim(0); this.G.camera.userData.cut = true;
     F.start('diada', 1e9, { pose: () => pushing(this.clock, g.push, soft(.4, 1.6, g.t)), end: () => {} }); F.act.private = true; F.act.hurry = () => this.beat(); F.ask.chase(''); this.G.ui.toastEl.classList.add('off'); this.tower.gather(); this.after(.9, () => this.call());
   }
   where() { return `${this.round < 3 ? `Round ${this.round + 1} of 3` : 'Pilars'} · ${num(this.points)} points`; }
@@ -122,7 +122,7 @@ export class Day {
     if (live && Math.abs(g.a) > .74 && !(g.oh > g.t)) { g.oh = g.t + 3.2; this.noise?.shout('oh', .9); }
     if ((t.state === 'rise' || t.state === 'full' && !g.wing) && !g.back) { g.over = Math.abs(g.a) > .97 ? g.over + dt : 0; if (g.over > .45) { g.back = true; this.toc?.go('stop'); g.music = false; this.panel.tell(...this.word('back')); t.lower(); } }
     if (t.state === 'full' && !g.back) { const M = this.toc, run = M?.c.state === 'running'; if (!g.wing && g.t - g.top > .8 && (run && M.high && M.c.currentTime > M.high - .2 || g.t - g.top > (run ? 4.4 : 1.6))) { g.wing = g.t; this.panel.tell(...this.word('aleta')); this.joy = 1; this.noise?.shout('roar', .85); this.toc?.cheer(.9); } if (g.wing) { this.wing(g.t - g.wing); if (g.t - g.wing > 1.3 && !g.loaded) { g.loaded = 1; const w = this.word('carregat'); this.panel.tell(w[0], `${num(g.c.load)} points if it ended here, ${num(g.c.all)} once all are on the ground. Bring them down as they went up.`, w[2]); } if (g.t - g.wing > 2.7) t.lower(); } }
-    this.aim(dt); if (g.landed && g.t - g.landed > (g.back ? 2.6 : 5)) this.settle();
+    this.aim(dt); if (g.landed && g.t - g.landed > (g.back ? 2.2 : 4.2)) this.settle();
   }
   wing(t) { const e = this.tower.tier.at(-1).men[0]; if (e) e.wing = clamp(t / .5, 0, 1) * (1 - clamp((t - 2) / .5, 0, 1)); }
   /** She was taken out of it: by the map, by another ride. */
@@ -146,9 +146,9 @@ export class Day {
   }
   /** Another group has its turn: seen from the balcony at the moment that counts. E goes on. */
   others(k) {
-    const c = COLLES[1 + k], F = this.F; this.phase = 'others'; F.start('diada', 1e9, { pose: () => pushing(this.clock, 0, 0), end: () => {} }); F.act.private = true; F.act.hurry = () => this.beat(); F.shot = this.own = { from: [0, 0, 0], at: [0, 0, 0], fov: 60 }; const back = () => { this.skip = null; this.cut(() => { this.release(); this.scene = null; this.phase = 'rest'; this.throng.wear('green'); this.throng.jump(0); this.raise(CASTELLS[0]); this.stand(FREE); this.toc?.go('stop'); }, () => this.choose()); };
+    const c = COLLES[1 + k], F = this.F; this.phase = 'others'; this.eyes = F.view; F.start('diada', 1e9, { pose: () => pushing(this.clock, 0, 0), end: () => {} }); F.act.private = true; F.act.hurry = () => this.beat(); F.shot = this.own = { from: [0, 0, 0], at: [0, 0, 0], fov: 60 }; const back = () => { this.skip = null; this.cut(() => { this.release(); this.scene = null; this.phase = 'rest'; this.throng.wear('green'); this.throng.jump(0); this.raise(CASTELLS[0]); this.stand(FREE); this.toc?.go('stop'); }, () => this.choose()); };
     this.scene = { t: 0, h: 1 }; this.aim(0); this.cut(() => { this.raise(k === 1 ? CASTELLS[1] : CASTELLS[k ? 0 : 2], { dress: c.shirt, n0: 4000 * (k + 1), gap: 9 }).whole(); this.throng.wear(c.shirt); this.throng.jump(1); this.height = 1; this.panel = pane(this.G.ui.root); this.panel.gauge(null); this.panel.tell(c.name, ['They have the next turn, and the whole square holds its breath for them too.', 'Another shirt, the same silence.', 'The last ones of the round. Look at the hands of those below.'][k], 'E goes on'); this.toc?.go('start'); }, () => { this.skip = back; });
-    this.after(2.2, () => { this.toc?.go('wing'); }); const on = this.scene; this.after(3.2, () => { if (this.scene !== on) return; this.joy = 1; this.noise?.shout('roar', .8); this.toc?.cheer(.8); const t0 = this.clock, up = () => { if (this.scene !== on || this.clock - t0 > 2.6) return; this.wing(this.clock - t0); this.after(.001, up); }; up(); }); this.after(5.6, () => { if (this.scene === on) this.tower.lower(); }); this.after(8, () => { if (this.scene === on && this.skip) this.skip(); });
+    this.after(2.2, () => { this.toc?.go('wing'); }); const on = this.scene; this.after(3.2, () => { if (this.scene !== on) return; this.joy = 1; this.noise?.shout('roar', .8); this.toc?.cheer(.8); const t0 = this.clock, up = () => { if (this.scene !== on || this.clock - t0 > 2.6) return; this.wing(this.clock - t0); this.after(.001, up); }; up(); }); this.after(5.6, () => { if (this.scene === on) this.tower.lower(); }); this.after(7.4, () => { if (this.scene === on && this.skip) this.skip(); });
   }
   end() {
     const sum = this.points, good = this.rounds.filter(r => r.points), k = sum / BEST, time = this.rounds.length ? this.rounds.reduce((s, r) => s + r.time, 0) / this.rounds.length : 0; this.phase = 'end'; const rows = [...this.rounds.map(r => [r.name, r.points ? num(r.points) : 'taken down']), ['Points, table of 2026', num(sum)]];
