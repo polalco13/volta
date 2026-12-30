@@ -1,6 +1,6 @@
 // Where everybody stands on Plaça de la Vila on the day of Sant Fèlix. Metres of the game.
 // The four groups of the day and their colours are those of 30 August 2026 (Ara, "Sant Fèlix bestia", https://es.ara.cat/misc/sant-felix-bestia_1_5835821.html): Vella de Valls in pink, Jove de Tarragona in lilac, Vilafranca in green, Joves de Valls in red. Which corner each of them has, and that nearly two thousand people fit, is ESTIMATED.
-import { H } from '../land.js'; import { forOwner } from '../facade/names.js'; import { rnd } from './figarot-people.js';
+import { H } from '../land.js'; import { forOwner } from '../facade/names.js'; import { rnd } from './figarot-people.js'; import { LANE } from './diada.js';
 const PI = Math.PI, off = a => Math.atan2(Math.sin(a), Math.cos(a));
 export const T = [37.66, 22.21], R = 4.6; // the middle of the tower: where the tower of the album stands on other days; the ground its own people need
 /** colour of the shirt; at: the way from the tower they stand (radians, 0 south, a quarter turn east), wide: half the angle, from and to: metres */
@@ -10,8 +10,7 @@ export const COLLES = [
   { id: 'jove', name: 'Colla Jove Xiquets de Tarragona', shirt: 0x7d62a8, at: 1.12, wide: .26, from: 10.4, to: 21 },
   { id: 'joves', name: 'Colla Joves Xiquets de Valls', shirt: 0xb3262b, at: -.32, wide: .28, from: 7.5, to: 15 },
 ];
-/** The way in for her: from the corner of Plaça de Sant Joan to the green shirts. A lane that stays open. */
-export const LANE = [[51.6, 39.35], [40.95, 26.12]];
+export { LANE };
 /** The angle she stands at in the pinya, seen from the middle; the gralles and timbals beside the lane, whoever leads at its end. */
 export const HER = .7, BAND = [[42.5, 24.9, 'g'], [43, 24.2, 'g'], [43.4, 23.4, 'g'], [43.9, 25.2, 't'], [44.3, 24.3, 't']], LEAD = [40.3, 27.4];
 const BACK = LANE[0].map((v, i) => v + (v - LANE[1][i]) * .26), WAY = [BACK, LANE[1]]; // it begins behind her, or the eye would stand in the crowd

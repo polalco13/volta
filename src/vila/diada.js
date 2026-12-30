@@ -1,5 +1,6 @@
 // The day of Sant Fèlix, 30 August, as an act of the Festa Major: Plaça de la Vila full of people, and she in the pinya of the green shirts. All of it is in diada-day.js and is fetched when she goes there for the first time.
-import { LANE } from './diada-square.js';
+/** The way in for her: from the corner of Plaça de Sant Joan to the green shirts. A lane that stays open. */
+export const LANE = [[51.6, 39.35], [40.95, 26.12]];
 export const diada = G => {
   let day = null, built = null; const [a, b] = LANE;
   return {

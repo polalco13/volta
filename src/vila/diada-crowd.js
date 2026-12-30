@@ -6,7 +6,7 @@ const PI = Math.PI, clamp = (v, a, b) => v < a ? a : v > b ? b : v, SLOTS = 11, 
 /** Who comes to look: bodies of the street, how often. The two poses of each differ from the next one's. */
 export const LOOKERS = ['student_f', 'office_man', 'linen_woman', 'dad', 'dress_woman', 'polo_man', 'mum', 'chore_man', 'tourist_woman', 'old_man', 'shopper_woman', 'student_m', 'old_woman', 'teen'];
 const HANDS = ['office_man', 'linen_woman', 'chore_man', 'student_f', 'dad', 'polo_man'], PUSH = { up: 1.6, far: .4, bow: .6, side: .1, lean: .16 }; // those who press into the pinya, and how
-const FAR = [5.5, 12.5], LIVE = 4.6, ROOM = .82; // metres from the eye: where the finer figures end; within which they live; how far they step aside for her
+const FAR = [4.6, 11], LIVE = 4, ROOM = .82; // metres from the eye: where the finer figures end; within which they live; how far they step aside for her
 
 const HEAD = `
   #define MOVE_OWN
@@ -49,12 +49,12 @@ function shades(max) {
 
 export class Throng {
   /** colla: who lends the living ones. */
-  constructor(G, scene, colla, mid = [0, 0]) { Object.assign(this, { G, colla, mid, close: 0, shut: 0, bare: .8, /* metres squared round the eye that stay empty */ all: [], t: 0, joy: 0, gaze: 0, live: 24 }); this.group = new THREE.Group(); this.group.name = 'square-people'; this.group.visible = false; scene.add(this.group); }
+  constructor(G, scene, colla, mid = [0, 0]) { Object.assign(this, { G, colla, mid, close: 0, shut: 0, bare: .8, /* metres squared round the eye that stay empty */ all: [], t: 0, joy: 0, gaze: 0, live: 16 }); this.group = new THREE.Group(); this.group.name = 'square-people'; this.group.visible = false; scene.add(this.group); }
   /** Casts the figures: for each body and pose a fine, a middle and a far one. */
   async cast(max = 2600) {
     await MeshoptSimplifier.ready; const C = this.G.traffic.people.crowd, B = this.colla.B, src = C.geometry, X = src.index.array, P = src.attributes.position.array; this.pal = new THREE.DataTexture(new Float32Array(max * WIDE * 4), WIDE, max, THREE.RGBAFormat, THREE.FloatType); this.uni = { cPal: { value: this.pal }, cT: { value: 0 }, cCol: { value: C.tex[0] }, cAux: { value: C.tex[1] } }; const m = matter(this.uni); this.kinds = []; this.group.add(this.shade = shades(620));
     for (const [i, id] of [...LOOKERS, ...HANDS].entries()) { const press = i >= LOOKERS.length;
-      const b = B[id]; if (!b) continue; const part = l => X.slice(b.lods[l].start / 4, b.lods[l].start / 4 + b.lods[l].count), fine = part(1), far = part(2); let lo = Infinity, hi = 0; for (const v of fine) { if (v < lo) lo = v; if (v > hi) hi = v; } const mid = MeshoptSimplifier.simplify(fine.map(v => v - lo), P.slice(lo * 3, hi * 3 + 3), 3, 3 * 950, .04)[0].map(v => v + lo), sash = dressed(B, { who: id, dress: 'green' }, 1).pal.slice(41, 43);
+      const b = B[id]; if (!b) continue; const part = l => X.slice(b.lods[l].start / 4, b.lods[l].start / 4 + b.lods[l].count), fine = part(1), far = part(2); let lo = Infinity, hi = 0; for (const v of fine) { if (v < lo) lo = v; if (v > hi) hi = v; } const mid = MeshoptSimplifier.simplify(fine.map(v => v - lo), P.slice(lo * 3, hi * 3 + 3), 3, 3 * 760, .05)[0].map(v => v + lo), sash = dressed(B, { who: id, dress: 'green' }, 1).pal.slice(41, 43);
       for (let k = 0; k < (press ? 1 : 2); k++) { const A = new Float32Array(NB * 12), Z = new Float32Array(NB * 12), p = { b, K: b.H / 1.75, u: 1, t: i * 3.1 + k, seed: i + k * .5, kind: (i + k * 4) % REST.length }; shape(b, REST[p.kind](p), A); shape(b, press ? push({ ...p, ...PUSH }) : cheer({ ...p, joy: 1 }), Z); this.kinds.push({ id, b, press, pose: p.kind, lods: [fine, mid, far].map((I, l) => { const g = cast(src, I, A, Z, b, sash), o = new THREE.Mesh(g, m); o.frustumCulled = false; o.castShadow = false; o.receiveShadow = true; o.n = 0; o.cap = l === 2 ? 260 : 90; for (const q of ['iP', 'iA']) g.setAttribute(q, new THREE.InstancedBufferAttribute(new Float32Array(o.cap * 4), 4).setUsage(THREE.DynamicDrawUsage)); this.group.add(o); return o; }) }); }
       if (i % 3 === 2) await new Promise(r => setTimeout(r));
     }
