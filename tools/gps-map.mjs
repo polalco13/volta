@@ -1,7 +1,7 @@
 // The drawn map of the city for the mini map and the big map -> public/data/gpsmap.json. Lines and rings only, everything in one box of 16-bit steps.
 // usage: node tools/gps-map.mjs [folder with buildings.json, ground.json and streets.json as build_map.py writes them] [hz-map.json for the land round the city]
 import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib';
-import { surveyedHeights } from './surveyed-roofs.mjs'; import { DATA } from './serve.mjs';
+import { surveyedHeights } from './surveyed-roofs.mjs'; import { DATA } from './serve.mjs'; import { BCN } from '../src/city.js'; import { takeRoofs, heights } from '../src/roofs.js';
 const dir = process.argv[2] || DATA, hz = process.argv[3] || path.join(DATA, 'hz-map.json'), out = path.join(DATA, 'gpsmap.json');
 const T = { float32: Float32Array, uint32: Uint32Array, int32: Int32Array, uint8: Uint8Array, uint16: Uint16Array, int16: Int16Array };
 function pack(p) {
@@ -34,9 +34,11 @@ function rims(x, z, I, a, n) {
   const R = []; for (const [p0] of next) for (;;) { const L = next.get(p0); if (!L?.length) break; const r = []; let p = p0; do { r.push(X[p], Z[p]); p = next.get(p)?.pop(); } while (p !== undefined && p !== p0); if (r.length > 4) R.push(r); } return R;
 }
 
+/** Another town than Barcelona may have every roof measured (tools/town_scan.py). */
+function measured() { const f = path.join(DATA, 'roofs.json'); if (BCN || !fs.existsSync(f)) return null; takeRoofs(JSON.parse(fs.readFileSync(f))); const n = B.get('h').length; return heights({ ...B, get: k => k === 'gid' ? Array.from({ length: n }, (_, i) => i) : B.get(k) }); } // here a house's number is its place in the file
 const G = pack(path.join(dir, 'ground.json')), B = pack(path.join(dir, 'buildings.json')), S = pack(path.join(dir, 'streets.json')), TL = G.head.tile;
 { // houses: the outer ring first, its courtyards after it. c: 1 a courtyard; for a house 2 times its roof, 0 terracotta, 1 sand, 2 grey, by its age and size. h: metres above the street
-  const L = B.lines('ring'), rings = B.get('rings'), H = surveyedHeights(B), year = B.get('year'), tint = B.get('rcol'), P = [], c = [], h = []; for (let i = 0; i + 1 < rings.length; i++) for (let r = rings[i]; r < rings[i + 1]; r++) { const p = thin(L.of(r), .55, true); if (p.length < 6 || Math.abs(area(p)) < (r === rings[i] ? 14 : 30)) { if (r === rings[i]) break; continue; } P.push(p); h.push(Math.max(1, Math.min(255, Math.round(H[i])))); c.push(r > rings[i] ? 1 : 2 * (tint[i] === 0xb0694a ? 0 : year[i] >= 1980 || Math.abs(area(p)) > 1400 ? 2 : year[i] >= 1945 ? 1 : 0)); } lines('house', P, c); put('house.h', Uint8Array.from(h));
+  const L = B.lines('ring'), rings = B.get('rings'), H = measured() || surveyedHeights(B), year = B.get('year'), tint = B.get('rcol'), P = [], c = [], h = []; for (let i = 0; i + 1 < rings.length; i++) for (let r = rings[i]; r < rings[i + 1]; r++) { const p = thin(L.of(r), .55, true); if (p.length < 6 || Math.abs(area(p)) < (r === rings[i] ? 14 : 30)) { if (r === rings[i]) break; continue; } P.push(p); h.push(Math.max(1, Math.min(255, Math.round(H[i])))); c.push(r > rings[i] ? 1 : 2 * (tint[i] === 0xb0694a ? 0 : year[i] >= 1980 || Math.abs(area(p)) > 1400 ? 2 : year[i] >= 1945 ? 1 : 0)); } lines('house', P, c); put('house.h', Uint8Array.from(h));
 }
 { // planted ground, gravel and sand, tile by tile
   const V = G.get('v'), I = G.get('i'), P = [], c = [], O = {}, per = V.reduce((a, v) => Math.max(a, v), 0) > 2000 + 50 * TL * 1.5 ? 100 : 50; /* steps to a metre: the whole city came with finer ones */ for (const t of G.head.tiles) for (const [k, at] of [[1, 10], [2, 14], [3, 22]]) { const vo = t[at], n = t[at + 3]; if (!n) continue; for (const r of rims(i => (V[(vo + i) * 2] - 2000) / per + t[0] * TL, i => (V[(vo + i) * 2 + 1] - 2000) / per + t[1] * TL, I, t[at + 2], n)) { const p = thin(r, .6, true); if (p.length < 6 || Math.abs(area(p)) < 25) continue; P.push(p); c.push(k); O[k] = (O[k] || 0) + area(p); } }
