@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { H } from '../land.js'; import { cellOf } from '../pack.js'; import { emit } from '../play/bus.js';
 import { Colla, rnd } from './figarot-people.js'; import { Tower } from './figarot-tower.js'; import { Toc } from './figarot-music.js'; import { WORDS } from './figarot-words.js'; import { panel, pushing } from './figarot.js'; import { gralla, lead, timbal } from './figarot-poses.js';
-import { Throng } from './diada-crowd.js'; import { BAND, COLLES, HER, LANE, LEAD, T, homes, places } from './diada-square.js'; import { BEST, CALLS, CASTELLS, PILARS, POINTS, SAY } from './diada-castells.js'; import { SquareSound } from './diada-sound.js';
+import { Throng } from './diada-crowd.js'; import { BAND, balconies, COLLES, HER, LANE, LEAD, T, homes, places } from './diada-square.js'; import { BEST, CALLS, CASTELLS, PILARS, POINTS, SAY } from './diada-castells.js'; import { SquareSound } from './diada-sound.js';
 const PI = Math.PI, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, soft = (a, b, t) => { t = clamp((t - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, off = a => Math.atan2(Math.sin(a), Math.cos(a));
 const HERE = 1.6, BAR = 1.2, PLACE = [T[0] + Math.sin(HER) * HERE, T[1] + Math.cos(HER) * HERE], FREE = [T[0] + Math.sin(HER) * 4.95, T[1] + Math.cos(HER) * 4.95], PLAYS = [['gralla', 5]], RESTS = [['down', 13]]; // where she stands in the pinya, and between two rounds
 const TABLES = ['taula_terrassa', 'terrassa_petita'], num = n => String(n).replace(/\B(?=(\d{3})+$)/g, '.');
@@ -29,23 +29,23 @@ export class Day {
   async houses() { const C = this.G.cells, k = cellOf, t = performance.now(), all = () => [-30, 45].every(a => [-30, 45].every(b => { const c = C.live.get(`${k(T[0] + a)}_${k(T[1] + b)}`); return !c || c.state === 'ready'; })); await this.G.there(); while (!all() && performance.now() - t < 9000) await new Promise(r => setTimeout(r, 120)); }
   /** Takes away what does not stand there on this day: the tower of the album, the tables, whoever strolls about. */
   clear() {
-    const { G } = this, m = G.world.marks.find(q => q.id === 'castell_vilafranca'), P = G.traffic.people, K = this.kept = { m, sight: m?.sight, reach: m?.reach, hush: P.hush, tables: [] }; if (m) { m.sight = 0; m.reach = -1; if (m.near) m.near.visible = false; } P.hush = true;
+    const { G } = this, m = G.world.marks.find(q => q.id === 'castell_vilafranca'), P = G.traffic.people, K = this.kept = { m, sight: m?.sight, reach: m?.reach, hush: P.hush, tables: [] }; if (m) { m.sight = 0; m.reach = -1; if (m.near) m.near.visible = false; } P.hush = true; if (G.game?.houses) G.game.houses.quiet = Infinity; /* nobody reads out the fronts of the houses today */ G.vila.place = this.plate = { street: 'Plaça de la Vila', hood: 'Sant Fèlix, 30 August', cross: '', two: true };
     for (const id of TABLES) { const f = G.props.squares?.f.get(id); if (!f) continue; for (const q of f.grid.near(T[0], T[1], 62)) if (!q.gone && Math.hypot(q.x - T[0], q.z - T[1]) < 62) { q.gone = true; K.tables.push([f, q]); } f.dirty = true; }
   }
   people() {
-    const c = this.colla, { S } = this; this.throng.fill(places(this.G.streets)); this.homes = homes(); const put = (x, z, o) => { const w = S.world(x, this.y0, z, Math.atan2(T[0] - x, z - T[1])), p = c.add({ low: 1, live: 1, ...o }); if (p) Object.assign(p, w); return p; };
+    const c = this.colla, { S } = this; this.throng.fill([...balconies(this.G), ...places(this.G.streets)]); this.homes = homes(); const put = (x, z, o) => { const w = S.world(x, this.y0, z, Math.atan2(T[0] - x, z - T[1])), p = c.add({ low: 1, live: 1, ...o }); if (p) Object.assign(p, w); return p; };
     this.band = BAND.map(([x, z, k], i) => put(x, z, { n: 30 + i, hat: 'band', pose: k === 'g' ? gralla : timbal, wear: k === 'g' ? RESTS : [['timbal', 0], ['stickR', 13], ['stickL', 9]], hit: [0, 0], who: ['polo_man', 'linen_woman', 'office_man', 'chore_man', 'student_f'][i] })); this.head = put(...LEAD, { n: 40, who: 'old_man', pose: lead, hat: null }); this.colla.shade = 11; this.raise(CASTELLS[0]); this.G.vila.figarot?.sash(1);
     const m = this.G.sound?.m; if (m) { this.toc = new Toc(m.c, m.lim); this.noise = new SquareSound(m.c, m.lim); this.talk = .55; }
   }
   /** The people of a tower, waiting about its place. */
-  raise(c, o = {}) { this.tower?.clear(); const t = this.tower = new Tower(this.colla, this.S, [T[0], this.y0, T[1]], { n: c.n, high: c.high, folre: c.folre, pace: 2.15, called: 1, gap: HER, turn: c.n === 1 ? HER + PI : HER + PI / c.n, homes: this.homes, ...o }); t.lean = HER + PI / 2; t.on = (what, name, l) => this.told(what, name, l); return t; }
+  raise(c, o = {}) { this.tower?.clear(); const t = this.tower = new Tower(this.colla, this.S, [T[0], this.y0, T[1]], { n: c.n, high: c.high, folre: c.folre, pace: 2.5, called: 1, gap: HER, turn: c.n === 1 ? HER + PI : HER + PI / c.n, homes: this.homes, ...o }); for (const p of [...t.ring, ...t.fol]) p.rough = 7.5; /* so many, and half hidden: the plain figure does from here on */ t.lean = HER + PI / 2; t.on = (what, name, l) => this.told(what, name, l); return t; }
   /** Ends it at once, at any moment, and gives the square back as it was. */
   stop() {
     if (!this.on) return; const { G, F } = this, K = this.kept; this.on = this.busy = false; this.id = null; this.soon.length = 0; this.phase = ''; this.release(); this.tower?.clear(); this.tower = null; this.throng.empty(); this.colla.clear(); this.band = this.head = null; G.vila.figarot?.sash(0); if (F.ask.open && this.asked === F.ask.now) F.ask.close(); this.asked = null; F.ask.chase('');
-    if (K) { if (K.m) { K.m.sight = K.sight; K.m.reach = K.reach; } G.traffic.people.hush = K.hush; for (const [f, q] of K.tables) { q.gone = false; f.dirty = true; } this.kept = null; } if (this.toc) { this.toc.part = null; this.toc.heard(0); } this.noise?.stop(); this.noise = this.toc = null; const v = this.veil; this.veiled = false; v.style.opacity = 0; const o = this.over; this.over = null; o?.(null);
+    if (K) { if (K.m) { K.m.sight = K.sight; K.m.reach = K.reach; } G.traffic.people.hush = K.hush; if (G.game?.houses) G.game.houses.quiet = performance.now() + 4000; for (const [f, q] of K.tables) { q.gone = false; f.dirty = true; } this.kept = null; if (G.vila.place === this.plate) G.vila.place = null; } if (this.toc) { this.toc.part = null; this.toc.heard(0); } this.noise?.stop(); this.noise = this.toc = null; const v = this.veil; this.veiled = false; v.style.opacity = 0; const o = this.over; this.over = null; o?.(null);
   }
   /** Her hands and the camera are her own again. */
-  release() { const F = this.F; this.game = null; this.panel?.remove(); this.panel = null; if (F.act?.name === 'diada') F.act = null; if (F.shot === this.own) F.shot = null; this.own = null; }
+  release() { const F = this.F; this.game = null; this.throng.bare = .8; this.panel?.remove(); this.panel = null; if (F.act?.name === 'diada') F.act = null; if (F.shot === this.own) F.shot = null; this.own = null; }
   finish(r) { const o = this.over; this.over = null; o?.(r); }
 
   get veil() { return this.G.below.trains.ride.veil; }
@@ -85,7 +85,7 @@ export class Day {
   // ---------- the pinya: she calls them in, from the inside outwards
   begin(c) {
     const F = this.F, g = this.game = { c, t: 0, a: 0, v: 0, push: 0, over: 0, h: 0, cut: -9, kick: rnd(this.clock) * 50, firm: 1, grip: .5, good: 0, all: 0, call: 0 }; this.phase = 'tower'; this.look = 0; this.raise(c); this.throng.wear('green'); this.stand(PLACE); this.panel = pane(this.G.ui.root, d => { g.hand = d; }, () => this.beat()); this.panel.gauge(null); this.panel.tell(c.name, c.text, this.where()); F.shot = this.own = { from: [0, 0, 0], at: [0, 0, 0], fov: 56 }; this.aim(0); this.G.camera.userData.cut = true;
-    F.start('diada', 1e9, { pose: () => pushing(this.clock, g.push, soft(.4, 1.6, g.t)), end: () => {} }); F.act.private = true; F.act.hurry = () => this.beat(); this.tower.gather(); this.after(.9, () => this.call());
+    F.start('diada', 1e9, { pose: () => pushing(this.clock, g.push, soft(.4, 1.6, g.t)), end: () => {} }); F.act.private = true; F.act.hurry = () => this.beat(); F.ask.chase(''); this.G.ui.toastEl.classList.add('off'); this.tower.gather(); this.after(.9, () => this.call());
   }
   where() { return `${this.round < 3 ? `Round ${this.round + 1} of 3` : 'Pilars'} · ${num(this.points)} points`; }
   stand([x, z]) { const F = this.F; F.pos.set(x, 0, z); F.v = 0; F.y = this.G.streets.height(x, z); F.yaw = this.G.bike.camYaw = this.G.walk.head = Math.atan2(T[0] - x, z - T[1]); }
@@ -132,12 +132,12 @@ export class Day {
   view() { const g = this.game, t = this.tower; if (this.phase === 'others') return 'balcony'; if (this.look) return ['', 'inside', 'balcony', 'square'][this.look]; if (g.wing && g.t - g.wing < 2.3) return 'top'; const l = t.state === 'rise' ? t.tier.findIndex((q, i) => i && !q.done) : 0; if (l && l === t.tier.length - 2) return 'inside'; if (t.state === 'lower' && !g.back && g.h > .55) return 'balcony'; if (g.landed && !g.back && g.t - g.landed > 1.3) return 'square'; return 'behind'; }
   aim(dt) {
     const g = this.game || this.scene, t = this.tower, h = g.h ?? 1, V = this.view(), top = t.top, time = this.clock, at = (a, d) => [T[0] + Math.sin(a) * d, T[1] + Math.cos(a) * d]; let w; // x, height, z; x, height, z; fov
-    if (V === 'behind') { const q = HER - .16 + .08 * Math.sin(time * .11), k = soft(.1, .95, h), [x, z] = at(q, lerp(5.6, 9.8, k)); w = [x, lerp(2.7, 3.1, k), z, T[0], lerp(1.2, top * .37, soft(0, 1, h)), T[1], lerp(54, 66, k)]; }
-    if (V === 'inside') { const [x, z] = at(HER + .35, 1.02), [u, v] = at(HER + .35, .12); w = [x, 1.95, z, u, top * .8, v, 82]; }
-    if (V === 'balcony') { const q = HER + PI + .3 + .05 * Math.sin(time * .2), [x, z] = at(q, 10.2); w = [x, 6.9, z, T[0], lerp(1.6, top * .52, h), T[1], 62]; }
+    if (V === 'behind') { const q = HER - .16 + .08 * Math.sin(time * .11), k = soft(.1, .95, h), [x, z] = at(q, lerp(5.6, 10.4, k)); w = [x, lerp(2.7, 2.9, k), z, T[0], lerp(1.2, top * .43, soft(.05, .8, h)), T[1], lerp(54, 68, k)]; }
+    if (V === 'inside') { const y = (this.game?.c.folre ? 3.15 : 1.82), [x, z] = at(HER + .35, y > 2 ? 1.4 : 1.12), [u, v] = at(HER + .35, 0); w = [x, y, z, u, y + (top - y) * .36, v, 88]; }
+    if (V === 'balcony') { const q = HER + PI + .3 + .05 * Math.sin(time * .2), [x, z] = at(q, 8.7); w = [x, 6.6, z, T[0], lerp(1.6, top * .52, h), T[1], 62]; }
     if (V === 'square') { const [x, z] = at(HER - 1.15 + .02 * time % .3, 8.6); w = [x, 2.15, z, T[0], lerp(1.4, top * .5, h), T[1], 68]; }
     if (V === 'top') { const [x, z] = at(HER - 1.0 + .12 * (g.t - g.wing), 5.2); w = [x, top - .2 + .14 * (g.t - g.wing), z, T[0], top - .55, T[1], 46]; }
-    const e = g.eye ??= w.slice(), k = g.seen === V ? 1 - Math.exp(-dt * 2.2) : 1; if (g.seen !== V && g.seen) this.G.camera.userData.cut = true; g.seen = V; for (let i = 0; i < 7; i++) e[i] += (w[i] - e[i]) * k; const low = H(e[0], e[2]), o = this.own; if (!o) return; o.from = [e[0], this.y0 + e[1] - low, e[2]]; o.at = [e[3] + t.tilt * .4 * Math.cos(t.lean) * h, this.y0 + e[4] - low, e[5] + t.tilt * .4 * Math.sin(t.lean) * h]; o.fov = e[6]; if (k === 1) this.G.camera.fov = e[6];
+    this.throng.bare = V === 'balcony' ? 6 : .8; const e = g.eye ??= w.slice(), k = g.seen === V ? 1 - Math.exp(-dt * 2.2) : 1; if (g.seen !== V && g.seen) this.G.camera.userData.cut = true; g.seen = V; for (let i = 0; i < 7; i++) e[i] += (w[i] - e[i]) * k; const low = H(e[0], e[2]), o = this.own; if (!o) return; o.from = [e[0], this.y0 + e[1] - low, e[2]]; o.at = [e[3] + t.tilt * .4 * Math.cos(t.lean) * h, this.y0 + e[4] - low, e[5] + t.tilt * .4 * Math.sin(t.lean) * h]; o.fov = e[6]; if (k === 1) this.G.camera.fov = e[6];
   }
 
   // ---------- after a round
