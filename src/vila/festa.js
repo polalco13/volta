@@ -3,8 +3,10 @@
 import { project } from '../city.js'; import { emit } from '../play/bus.js';
 const el = (t, c, h, p) => { const e = document.createElement(t); if (c) e.className = c; if (h) e.innerHTML = h; p.append(e); return e; };
 
+/** While an act is played its own words have the picture to themselves. */
+const CSS = '#ui.acting .missions { visibility: hidden } @media (max-width: 1180px) { #ui.acting :is(.gps-box, .purse) { visibility: hidden } }';
 export class Festa {
-  constructor(G) { Object.assign(this, { G, on: false, act: null, acts: [], dress: [] }); const S = this.saved = G.ui.saved.festa ||= { done: {} }; S.done ||= {}; }
+  constructor(G) { Object.assign(this, { G, on: false, act: null, acts: [], dress: [] }); const S = this.saved = G.ui.saved.festa ||= { done: {} }; S.done ||= {}; document.head.append(Object.assign(document.createElement('style'), { textContent: CSS })); }
   /** An act: { id, order, name, when (the day and hour it has, in words), text, at: [lat, lon] or metres: [x, z], yaw in degrees, clock: 'morning' | 'noon' | 'golden' | 'night',
    *  need?() -> Promise: what it has to load, before the veil lifts; play(F) -> Promise<{ score 0..1, note, rows? } | null>: resolves when it is over, null if she walked away; stop(): ends it at once and clears everything away, may be called at any time, also twice }. */
   use(a) { const G = this.G; G.ui.town = Object.assign(G.ui.town || {}, { festa: q => this.page(q) }); /* no page before there is an act */ this.acts.push(a); this.acts.sort((p, q) => p.order - q.order); return a; }
@@ -13,13 +15,14 @@ export class Festa {
   async begin() { if (this.on) return; this.on = true; this.was = this.G.ui.saved.clock; await Promise.all(this.dress.map(d => Promise.resolve(d.up()).catch(e => console.error('festa', e)))); emit('festa', { on: true }); }
   end() { if (!this.on) return; this.halt(); this.on = false; for (const d of this.dress) d.down(); if (this.was !== undefined) this.clock(this.was); emit('festa', { on: false }); }
   clock(k) { const A = this.G.play.A; if (this.G.ui.saved.clock !== k) A.when(k); }
-  halt() { const a = this.act; if (!a) return; this.act = null; a.stop(); }
+  halt() { const a = this.act; if (!a) return; this.set(null); a.stop(); }
+  set(a) { this.act = a; this.G.ui.root.classList.toggle('acting', !!a); }
   /** Goes to an act and plays it: she is set down where it starts, at its hour. */
   async go(id) {
     const G = this.G, a = this.acts.find(q => q.id === id); if (!a || this.busy) return; this.busy = true; this.halt(); G.play.A.resume();
     try { await this.begin(); await a.need?.(); this.clock(a.clock); const [x, z] = a.metres || project(...a.at); await G.walk.land(x, z, (a.yaw || 0) * Math.PI / 180); } catch (e) { console.error('festa ' + id, e); this.busy = false; return G.ui.toast('Not today', 'This act could not be set up. Try again from the menu.', '', 4000); }
-    this.busy = false; this.act = a; let r = null; G.ui.toast(a.name, a.when, '', 4200);
-    try { r = await a.play(this); } catch (e) { console.error('festa ' + id, e); } if (this.act !== a) return; this.act = null; a.stop();
+    this.busy = false; this.set(a); let r = null; G.ui.toast(a.name, a.when, '', 4200);
+    try { r = await a.play(this); } catch (e) { console.error('festa ' + id, e); } if (this.act !== a) return; this.set(null); a.stop();
     if (!r) return G.ui.toast(a.name, 'It goes on without you. The menu, Festa, brings you back.', '', 3600); this.over(a, r);
   }
   over(a, { score = 1, note = '', rows = [] }) {

@@ -7,7 +7,7 @@ import { Colla, rnd } from './figarot-people.js'; import { Tower } from './figar
 import { Throng } from './diada-crowd.js'; import { BAND, balconies, COLLES, HER, LANE, LEAD, T, homes, places } from './diada-square.js'; import { BEST, CALLS, CASTELLS, PILARS, POINTS, SAY } from './diada-castells.js'; import { SquareSound } from './diada-sound.js';
 const PI = Math.PI, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, soft = (a, b, t) => { t = clamp((t - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, off = a => Math.atan2(Math.sin(a), Math.cos(a));
 const HERE = 1.6, BAR = 1.2, PLACE = [T[0] + Math.sin(HER) * HERE, T[1] + Math.cos(HER) * HERE], FREE = [T[0] + Math.sin(HER) * 4.95, T[1] + Math.cos(HER) * 4.95], PLAYS = [['gralla', 5]], RESTS = [['down', 13]]; // where she stands in the pinya, and between two rounds
-const TABLES = ['taula_terrassa', 'terrassa_petita'], num = n => String(n).replace(/\B(?=(\d{3})+$)/g, '.');
+const TABLES = ['taula_terrassa', 'terrassa_petita'], num = n => String(n).replace(/\B(?=(\d{3})+$)/g, ',');
 
 export class Day {
   constructor(G) {
@@ -142,7 +142,7 @@ export class Day {
 
   // ---------- after a round
   settle() {
-    const g = this.game, k = this.round++, r = { id: g.c.id, name: g.c.name, points: g.back ? 0 : g.c.all, time: g.all ? g.good / g.all : 0 }; this.rounds.push(r); if (!g.back) emit('vila', { id: 'colla' }); if (k >= 3) return this.end(); this.release(); this.others(k);
+    const g = this.game; if (g.settled) return; g.settled = true; const k = this.round++, r = { id: g.c.id, name: g.c.name, points: g.back ? 0 : g.c.all, time: g.all ? g.good / g.all : 0 }; this.rounds.push(r); if (!g.back) emit('vila', { id: 'colla' }); if (k >= 3) return this.end(); this.release(); this.others(k);
   }
   /** Another group has its turn: seen from the balcony at the moment that counts. E goes on. */
   others(k) {
