@@ -12,7 +12,7 @@ import { ENTRY, INSIDE, PHARMACIST, within } from './plan.js';
 
 const REACH = 2.9, FALL = 600; // metres from the door; for so many seconds a fall is worth telling
 /** The register writes "Farmàcia Surname Surname, Name": over a counter the first half is enough. */
-const called = name => name.split(/,| - /)[0].trim();
+const called = name => { const n = name.split(/,| - /)[0].trim(); return BCN || /f[aàá]rm[aàá]ci/i.test(n) ? n : 'Farmàcia ' + n; };
 /** The register counts opticians for feet and makers of soap as pharmacies too. */
 const real = name => !BCN || /f[aàá]rm[aàá]ci/i.test(name); // elsewhere the map says so, and its names are surnames alone
 
