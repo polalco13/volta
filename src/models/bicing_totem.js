@@ -1,13 +1,14 @@
 // The tall black post at the end of a Bicing station: a small screen, how it works, and a map of the quarter on the back.
 // Front (-z): screen, card reader, how it works. Back (+z): the map, drawn from the plan of the Eixample itself, 113.3 m blocks and 20 m streets.
+import { BCN, HIRE } from '../city.js';
 export const meta = {
   id: 'bicing_totem', name: 'Bicing station post',
   about: 'Bicing opened in March 2007. Its map shows Cerdà\'s grid of 1859: square blocks of 113 metres with their corners cut off.',
   kind: 'street',
 };
-const RED = 0xc2140a, BLK = 0x121315, W = .46, D = .15, H = 2.32;
+const RED = HIRE, BLK = 0x121315, W = .46, D = .15, H = 2.32;
 const SHEET = [1024, 2048], R = { map: [0, 0, 512, 1240], front: [512, 0, 512, 700], screen: [512, 700, 512, 400], steps: [512, 1100, 512, 560], side: [0, 1240, 160, 700], reader: [180, 1260, 300, 300] };
-const PAPER = '#efece4', INK = '#17181a', RD = '#c8140c';
+const PAPER = '#efece4', INK = '#17181a', RD = BCN ? '#c8140c' : '#35595f';
 
 function art(k) {
   return c => {
@@ -23,7 +24,8 @@ function art(k) {
       c.restore(); return [X, Y, P];
     };
     c.clearRect(0, 0, ...SHEET);
-    at('map', (w, h) => {
+    if (!BCN) at('map', (w, h) => { c.fillStyle = PAPER; c.fillRect(0, 0, w, h); c.fillStyle = RD; c.fillRect(0, 0, w, 120); T('Bicicletes', 28, 78, 48); bike(w / 2, 520, 270, RD); T('Agafa-la aquí,', w / 2, 800, 50, INK, 700, 'center'); T('torna-la a qualsevol estació.', w / 2, 852, 32, INK, 600, 'center', w - 40); T('Circula per la calçada o pel carril.', 28, 1084, 25, INK, 700, 'left', w - 56); T('Les voreres són per als vianants.', 28, 1120, 25, INK, 700, 'left', w - 56); }); // no plan of the Eixample in another town
+    else at('map', (w, h) => {
       c.fillStyle = PAPER; c.fillRect(0, 0, w, h); c.fillStyle = RD; c.fillRect(0, 0, w, 120); T('Estacions a prop', 28, 76, 42); bike(450, 84, 50, PAPER);
       const [X, Y, P] = plan(16, 136, w - 32, 760, .62); for (const [i, j, n] of [[2, 1, 96], [-1, 2, 61], [3, -2, 220], [-3, -1, 74], [1, -4, 318], [-2, 4, 53], [4, 3, 402], [-4, 2, 12], [0, 3, 88]]) { const u = i * P + 9, v = j * P + 24, x = X(u, v), y = Y(u, v); disc(x, y, 14, PAPER); disc(x, y, 11.5, RD); T(n, x + 17, y + 6, 17, INK, 700); }
       { const x = X(0, 0), y = Y(0, 0); disc(x, y, 30, PAPER); disc(x, y, 26, INK); bike(x, y + 6, 27, PAPER); pill(x - 58, y - 72, 116, 32, 8, INK); T('Sou aquí', x, y - 49, 23, PAPER, 700, 'center'); c.strokeStyle = 'rgba(20,20,22,.35)'; c.setLineDash([7, 7]); c.lineWidth = 2.5; c.beginPath(); c.arc(x, y, 300 * .62, 0, 7); c.stroke(); c.setLineDash([]); T('5 min a peu', x, y + 300 * .62 - 9, 18, INK, 600, 'center'); }
@@ -32,7 +34,7 @@ function art(k) {
       disc(40, 1000, 11.5, RD); T('Estació', 64, 1008, 24, INK, 600); pill(250, 986, 40, 27, 4, '#b7d2a1'); T('Jardí', 304, 1008, 24, INK, 600); T('Circula per la calçada o pel carril.', 28, 1084, 25, INK, 700, 'left', w - 56); T('Les voreres són per als vianants.', 28, 1120, 25, INK, 700, 'left', w - 56); c.fillStyle = RD; c.fillRect(0, h - 70, w, 70); T('010  Informació', 28, h - 24, 32);
     });
     at('front', w => { T('Estació', 36, 150, 116, PAPER, 700, 'left', w - 72); T('de bicicletes', 38, 226, 62, '#c9c6bd', 600, 'left', w - 72); c.fillStyle = RD; c.fillRect(36, 284, w - 72, 10); bike(256, 575, 215, PAPER); });
-    at('screen', (w, h) => { plan(0, 74, w, h - 74, .42, true); c.fillStyle = '#0e1012'; c.fillRect(0, 0, w, 74); T('Bon dia!', 22, 50, 38); T('18°', w - 22, 50, 34, '#c9c6bd', 600, 'right'); disc(w / 2, 226, 28, PAPER); disc(w / 2, 226, 24, RD); bike(w / 2, 232, 25, PAPER); pill(18, 300, 232, 82, 12, '#1f7f41'); T('14', 36, 360, 56); T('bicicletes', 108, 353, 27); pill(262, 300, 232, 82, 12, '#2f4a78'); T('9', 280, 360, 56); T('llocs lliures', 322, 353, 27); });
+    at('screen', (w, h) => { if (BCN) plan(0, 74, w, h - 74, .42, true); else { c.fillStyle = '#23272b'; c.fillRect(0, 74, w, h - 74); } c.fillStyle = '#0e1012'; c.fillRect(0, 0, w, 74); T('Bon dia!', 22, 50, 38); T('18°', w - 22, 50, 34, '#c9c6bd', 600, 'right'); disc(w / 2, 226, 28, PAPER); disc(w / 2, 226, 24, RD); bike(w / 2, 232, 25, PAPER); pill(18, 300, 232, 82, 12, '#1f7f41'); T('14', 36, 360, 56); T('bicicletes', 108, 353, 27); pill(262, 300, 232, 82, 12, '#2f4a78'); T('9', 280, 360, 56); T('llocs lliures', 322, 353, 27); });
     at('steps', w => { T('Com funciona', 36, 60, 46); [['Acosta la targeta', 'o el mòbil a l’ancoratge'], ['Espera la llum verda', 'i estira la bicicleta'], ['Per tornar-la, encaixa-la', 'i comprova la llum verda']].forEach(([a, b], i) => { const y = 142 + i * 142; disc(72, y, 38, RD); T(i + 1, 72, y + 18, 50, PAPER, 700, 'center'); T(a, 130, y - 4, 33, PAPER, 700, 'left', w - 150); T(b, 130, y + 34, 29, '#c9c6bd', 500, 'left', w - 150); }); });
     at('side', (w, h) => { c.save(); c.translate(w / 2, h); c.rotate(-Math.PI / 2); T('BICICLETES', 24, 24, 70); c.restore(); });
     at('reader', (w, h) => { c.strokeStyle = PAPER; c.lineWidth = 12; c.lineCap = 'round'; c.beginPath(); c.roundRect(30, 40, w - 60, 150, 70); c.stroke(); for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(80, 115, 34 + i * 28, -.7, .7); c.stroke(); } T('Targeta aquí', w / 2, h - 44, 40, PAPER, 700, 'center'); });

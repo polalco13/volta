@@ -1,11 +1,12 @@
 // One docking post of a Bicing station: a red steel arch that the front wheel runs through; its head grips the plate on the fork.
 // Bikes come in from +z heading -z; docked, the front axle is at z .27, y .335 and the lock plate at z .37, y .74.
+import { BCN, HIRE } from '../city.js';
 export const meta = {
   id: 'bicing_dock', name: 'Bicing dock',
   about: 'The front wheel rolls right through the post. A green lamp means the bike is locked and your half hour stops counting.',
   kind: 'street', demo: { light: 3 },
 };
-const RED = 0xc2140a, BLK = 0x101113, GREY = 0x85888a;
+const RED = HIRE, SKIN = BCN ? '#c2140a' : '#35595f', BLK = 0x101113, GREY = 0x85888a;
 const LIGHTS = [['red', -.021, 0xff0c02, 0x4a1512], ['amber', 0, 0xff7a00, 0x4d3510], ['green', .021, 0x00c81e, 0x12401f]];
 // the rider's side of the head leans: from its foot P0 to its top P1 [z, y]
 const P0 = [.338, .690], P1 = [.300, .838], LEAN = Math.atan2(P0[0] - P1[0], P1[1] - P0[1]), LEN = Math.hypot(P0[0] - P1[0], P1[1] - P0[1]);
@@ -13,15 +14,15 @@ const on = (x, v, out = 0) => ({ at: [x, P0[1] + (P1[1] - P0[1]) * v + Math.sin(
 
 function art(c) { // 512 x 512: buttons left, card reader right, label for the outside
   const F = "Cabin, 'Gill Sans', 'Gill Sans MT', sans-serif", T = (t, x, y, s, col = '#f3efe8', w = 700) => { c.font = `${w} ${s}px ${F}`; c.fillStyle = col; c.fillText(t, x, y); }; c.textAlign = 'center'; c.textBaseline = 'middle';
-  c.fillStyle = '#c2140a'; c.fillRect(0, 0, 512, 512); const h = (i, j) => { const v = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453; return v - Math.floor(v); };
+  c.fillStyle = SKIN; c.fillRect(0, 0, 512, 512); const h = (i, j) => { const v = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453; return v - Math.floor(v); };
   // left panel, 256 x 384: a darker mosaic creeping in from the side, three signs over the lamps, three buttons
-  for (let j = 0; j < 40; j++) for (let i = 0; i < 20; i++) if (h(i, j) > .12 + i * .075) { c.fillStyle = '#8d0d07'; const x = i * 11 + h(i, j + 50) * 4, y = j * 10 + h(i + 50, j) * 4; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 8, y + 1); c.lineTo(x + 7, y + 8); c.lineTo(x - 1, y + 6); c.fill(); }
+  for (let j = 0; j < 40; j++) for (let i = 0; i < 20; i++) if (h(i, j) > .12 + i * .075) { c.fillStyle = BCN ? '#8d0d07' : '#284549'; const x = i * 11 + h(i, j + 50) * 4, y = j * 10 + h(i + 50, j) * 4; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 8, y + 1); c.lineTo(x + 7, y + 8); c.lineTo(x - 1, y + 6); c.fill(); }
   c.strokeStyle = '#f3efe8'; c.lineWidth = 4; c.lineCap = 'round'; [74, 128, 182].forEach((x, i) => { c.beginPath(); c.arc(x, 62, 19, 0, 7); c.stroke(); c.beginPath(); if (!i) { c.moveTo(x - 7, 55); c.lineTo(x + 7, 69); c.moveTo(x + 7, 55); c.lineTo(x - 7, 69); } else if (i === 1) { c.moveTo(x, 51); c.lineTo(x, 62); c.lineTo(x + 7, 67); } else { c.moveTo(x - 8, 62); c.lineTo(x - 2, 69); c.lineTo(x + 9, 55); } c.stroke(); });
   [1, 2, 3].forEach((n, i) => { c.fillStyle = '#eceae3'; c.beginPath(); c.arc(128, 176 + i * 76, 29, 0, 7); c.fill(); T(n, 128, 178 + i * 76, 42, '#17181a'); });
   // right panel, 256 x 384
   c.save(); c.translate(256, 0); c.lineWidth = 9; c.beginPath(); c.roundRect(48, 40, 160, 108, 50); c.stroke(); for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(80, 94, 24 + i * 20, -.7, .7); c.stroke(); } T('ACOSTA', 128, 190, 34); T('LA TARGETA', 128, 226, 34); T('o escriu el codi', 128, 274, 23, '#f3efe8', 500); T('i estira la bicicleta', 128, 302, 23, '#f3efe8', 500); c.restore();
   // outside, 512 x 128
-  c.fillStyle = '#c2140a'; c.fillRect(0, 384, 512, 128); T('ESPERA LA LLUM VERDA', 256, 448, 33);
+  c.fillStyle = SKIN; c.fillRect(0, 384, 512, 128); T('ESPERA LA LLUM VERDA', 256, 448, 33);
 }
 
 export function build(k, detail) {
