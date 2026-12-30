@@ -19,7 +19,7 @@ const CSS = `
 .walkask.bell .opts button:active { transform: translateY(2px) } .walkask.bell .opts button:active u { background: #7fffd0 }
 .walkask.chat { bottom: 84px; border: 0; border-radius: 16px; background: #191c21f5; max-height: calc(100dvh - 100px); overflow: auto; overscroll-behavior: contain; touch-action: pan-y; overflow-wrap: anywhere }
 .walkask.chat h2 { font-size: 23px; margin-bottom: 10px } .walkask.chat p { line-height: 1.35 } .walkask.chat .who { color: #ffce83; font-size: 15px }
-.walkask.chat .opts button { border-radius: 14px; padding: 10px 14px 10px 12px; min-height: 46px; font-size: clamp(16px,1.45vw,19px); line-height: 1.25; font-weight: 500; background: #101216d9; color: #fff; transition: background .1s; transform: none; border: 0 } .walkask.chat .opts small { max-width: 38% }
+.walkask.chat .opts button { border-radius: 14px; padding: 10px 14px 10px 12px; min-height: 46px; font-size: clamp(16px,1.45vw,19px); line-height: 1.25; font-weight: 500; background: #101216d9; color: #fff; transition: background .1s; transform: none; border: 0 } .walkask.chat .opts small { max-width: 38%; overflow-wrap: break-word }
 .walkask.chat .opts kbd { display: grid; place-items: center; padding: 0; width: 26px; height: 26px; flex: none; font: 700 15px/1 var(--font-sans); background: #ffffff1f; color: white }
 .walkask.chat .small { font-size: 13px; color: #e4d7b8 }
 @media (min-width:900px) and (min-height:500px) { .walkask.chat { left:auto; right:24px; width:min(36vw,410px); transform:none; max-height:calc(100dvh - 214px) } }
