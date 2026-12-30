@@ -4,6 +4,7 @@
   "text": "The first of September. The devils light up, and there is one paper too many in the folder.",
   "clock": "night",
   "feast": true,
+  "after": "ending",
   "reward": 150,
   "start": { "at": [41.346992, 1.698382], "yaw": 307 },
   "places": { "fire": { "name": "The last fire", "at": [41.346933, 1.696788] } },

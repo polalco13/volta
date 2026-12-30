@@ -1,0 +1,18 @@
+{
+  "id": "ending",
+  "shots": [
+    { "set": "open", "stand": [-44, -38], "clock": "morning", "sec": 7.6, "music": "dawn", "lens": [38, 34],
+      "eye": [[8, 46, 112], [34, 52, 100], [58, 60, 80]], "look": [[-54, 18, -40], [-56, 17, -42], [-58, 15, -44]],
+      "card": [0.8, 4.6, "The second of September", "Five past eight"],
+      "say": [[3.4, 7.2, "This time nobody asked me whose I was."]] },
+    { "set": "train", "to": "La Granada", "clock": "morning", "sec": 7.6, "music": "train", "lens": [44, 37], "before": 5.2,
+      "eye": [[-6, 1.2, 1.25], [-5, 1.1, 1.35], [-4, 1, 1.5]], "look": [[40, -0.5, 1.1], [30, -0.5, 1.1], [16, 0, 1.0]],
+      "say": [[0.5, 3.6, "There’s a train back every half hour."], [4.2, 7.2, "I’ve let a few go by."]] },
+    { "set": "vines", "stand": [-1186.6, -735.2], "yaw": 142, "with": { "who": "neus", "at": [-1185.5, -736.1], "yaw": 150 }, "clock": "morning", "sec": 8.2, "music": "home", "lens": [34, 30],
+      "eye": [[-1182.4, 1.35, -731.6], [-1182.9, 1.5, -731], [-1183.8, 1.65, -730.4]], "look": [[-1186.2, 1.35, -735.7], [-1186.1, 1.4, -735.7], [-1186.1, 1.42, -735.7]],
+      "say": [[0.8, 3.9, "My grandfather had his vines out here."], [4.4, 7.8, "Now I’m the one who turns up late."]] },
+    { "set": "vines", "stand": [-1186.6, -735.2], "yaw": 142, "with": { "who": "neus", "at": [-1185.5, -736.1], "yaw": 150 }, "sec": 10.4, "music": "end", "lens": [36, 44],
+      "eye": [[-1189.6, 1.7, -739.4], [-1191.5, 4.2, -742], [-1195, 11, -747]], "look": [[-1170, 1.6, -714], [-1120, 3, -650], [-1000, 6, -540]],
+      "card": [2.4, 9.6, "Volta Vilafranca", "The End"] }
+  ]
+}

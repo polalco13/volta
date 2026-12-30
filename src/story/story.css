@@ -50,5 +50,7 @@
 .story-end button { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 18px 8px 10px; border-radius: 10px; background: #ffffff1f; color: #fff; font-size: 17px; font-weight: 600; pointer-events: auto }
 .story-end button:is(:hover, :focus-visible) { background: var(--paper); color: var(--ink) } .story-end button:is(:hover, :focus-visible) kbd { background: var(--ink); color: var(--paper) }
 
+.play-list button:disabled { opacity: .55; cursor: default } .play-list button:disabled:hover { background: #ebe7db }
+
 @media (max-width: 760px), (max-height: 560px) { .story-goal p { font-size: 16px } .story-name { font-size: 28px; bottom: 130px } .story-line p, .story-under { font-size: 18px } .story-end p { font-size: 18px } }
 @media (prefers-reduced-motion: reduce) { .story-bars i, .story-sms { transition: opacity .3s, visibility .3s } .story-end.won h2 { animation: none } }

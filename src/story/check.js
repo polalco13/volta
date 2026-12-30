@@ -7,7 +7,7 @@ const ANY = ['do', 'text', 'hint', 'message', 'checkpoint'], place = p => Array.
 /** A list of complaints; empty if the mission can be played. */
 export function complaints(story, M) {
   const L = [], say = (where, what) => L.push(`${M?.id ?? '?'}, ${where}: ${what}`), known = id => id === 'you' || !!story.actors[M?.cast?.[id]?.is ?? id];
-  if (!M?.id || !M.title) say('head', 'needs an id and a title'); if (!story.missions.includes(M?.id)) say('head', 'is not in the list of story.json'); if (M.film && !story.films?.includes(M.film)) say('head', `no such film: ${M.film}`);
+  if (!M?.id || !M.title) say('head', 'needs an id and a title'); if (!story.missions.includes(M?.id)) say('head', 'is not in the list of story.json'); for (const f of [M.film, M.after]) if (f && !story.films?.includes(f)) say('head', `no such film: ${f}`);
   for (const [id, c] of Object.entries(M.cast || {})) { if (!story.actors[c.is ?? id]) say(`cast ${id}`, 'nobody of that name in story.json'); if (!place(c.at)) say(`cast ${id}`, 'needs at: [lat, lon]'); }
   for (const [id, c] of Object.entries(M.places || {})) if (!c.name || !place(c.at)) say(`place ${id}`, 'needs a name and at: [lat, lon]');
   if (!M.start?.station && !place(M.start?.at)) say('start', 'needs a station or at: [lat, lon]');
@@ -25,13 +25,13 @@ export function complaints(story, M) {
   return L;
 }
 
-const PLACES = ['open', 'fire', 'train', 'platform'], points = P => Array.isArray(P) && P.length > 1 && P.every(p => p.length === 3 && p.every(Number.isFinite));
+const PLACES = ['open', 'fire', 'train', 'platform', 'vines'], points = P => Array.isArray(P) && P.length > 1 && P.every(p => p.length === 3 && p.every(Number.isFinite));
 /** The same for a film (src/story/film.js). */
 export function filmComplaints(M) {
   const L = [], say = (i, what) => L.push(`${M?.id ?? '?'}, shot ${i + 1}: ${what}`); if (!M?.shots?.length) return ['a film without shots'];
   M.shots.forEach((s, i) => {
     if (!PLACES.includes(s.set)) say(i, `no such set: ${s.set}`); if (!(s.sec > 1)) say(i, 'needs sec'); if (!points(s.eye) || !points(s.look)) say(i, 'eye and look need two places or more'); if (s.lens?.length !== 2) say(i, 'needs lens: [from, to]');
-    if (['open', 'fire'].includes(s.set) && !place(s.stand)) say(i, 'needs stand: [x, z]'); if (s.set === 'train' && !s.to) say(i, 'needs to: where the train goes on to'); if (s.set === 'platform' && M.shots[i - 1]?.set !== 'train') say(i, 'comes right after the train');
+    if (s.set === 'vines' && !place(s.with?.at)) say(i, 'needs with: { who, at: [x, z], yaw }'); if (['open', 'fire', 'vines'].includes(s.set) && !place(s.stand)) say(i, 'needs stand: [x, z]'); if (s.set === 'train' && !s.to) say(i, 'needs to: where the train goes on to'); if (s.set === 'platform' && M.shots[i - 1]?.set !== 'train') say(i, 'comes right after the train');
     let last = 0; for (const [a, b, t] of s.say || []) { if (!t || a < last || b <= a || b > s.sec) say(i, `words at a wrong time: ${t}`); else if (t.length / (b - a) > 20) say(i, `too quick to read: ${t}`); last = b; }
   });
   return L;

@@ -7,5 +7,5 @@
     "friend": { "name": "A friend of his", "look": "office_man", "style": 0, "colours": 0, "seed": 7 }
   },
   "missions": ["not-my-van", "eighth-of-a-turn", "nobody-looks", "like-a-notary", "last-fire"],
-  "films": ["opening"]
+  "films": ["opening", "ending"]
 }
