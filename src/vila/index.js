@@ -1,5 +1,5 @@
 // What only Vilafranca has and its missions need: the market, the basilica from inside, the cellar, the harvest and the beasts of the Festa Major. src/main.js starts it once the railway stands.
-import { Purse } from './purse.js'; import { Pulse } from './pulse.js'; import { Work } from './work.js'; import { Stall } from './stall.js'; import { Market } from './market.js'; import { Basilica } from './basilica.js'; import { Beasts } from './beasts.js'; import { Cellar } from './cellar.js'; import { Casino } from './casino.js'; import { Cinema } from './cinema.js'; import { Grill } from './grill.js'; import { Figarot } from './figarot.js'; import { Harvest } from './harvest.js'; import { Festa } from './festa.js'; import { Platforms } from './platforms.js'; import { Shops } from './shops.js'; import { Hours } from './hours.js';
+import { Purse } from './purse.js'; import { Pulse } from './pulse.js'; import { Work } from './work.js'; import { Stall } from './stall.js'; import { Market } from './market.js'; import { Basilica } from './basilica.js'; import { Beasts } from './beasts.js'; import { Cellar } from './cellar.js'; import { Casino } from './casino.js'; import { Cinema } from './cinema.js'; import { Grill } from './grill.js'; import { Figarot } from './figarot.js'; import { Harvest } from './harvest.js'; import { Festa } from './festa.js'; import { Platforms } from './platforms.js'; import { Shops } from './shops.js'; import { Hours } from './hours.js'; import { diada } from './diada.js';
 export async function start(G) {
   const V = G.vila = { G, parts: [] }, use = p => { V.parts.push(p); return p; };
   V.purse = new Purse(G); V.hours = new Hours(G);
@@ -22,5 +22,6 @@ export async function start(G) {
   V.pulse = new Pulse(G);
   V.festa = new Festa(G); // its acts and its dress are hung on it here
   import('./festa-acts.js').then(m => m.hang(V.festa, G)).catch(e => console.error('festa', e));
+  V.festa.use(diada(G));
   return V;
 }
