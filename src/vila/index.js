@@ -21,5 +21,6 @@ export async function start(G) {
   V.hours.start();
   V.pulse = new Pulse(G);
   V.festa = new Festa(G); // its acts and its dress are hung on it here
+  import('./festa-acts.js').then(m => m.hang(V.festa, G)).catch(e => console.error('festa', e));
   return V;
 }
