@@ -51,8 +51,9 @@ Downloads go to `raw/`, results between the steps to `work/v/`; neither is in th
 | The 33 stops of the modernista route: numbers, names, addresses, years, architects | the [guide of the tourist office, edition of 2025](https://www.turismevilafranca.com/sites/default/files/2026-05/4_Revista%20Ruta%20Modernista%20cat-eng_2025.pdf%20%281%29.pdf). The order in which one rides them is ours, the shortest found; the lines are ours too |
 | 155 plaques on old houses | names, authors and years from the records of the heritage map |
 | Direction of the rows of vines | **estimated**: along the longer side of each field. The distance between rows is 2.8 m everywhere |
-| Pitched roofs of tiles in the old town | **estimated** by rule; the Cadastre does not draw roofs |
-| Most street trees, benches, lamps, and the trees in the woods | **estimated** by rule; 723 trees and 11 benches are on the map |
+| Shape, height and colour of the roofs, and height of the walls | **measured** for 5,878 of 6,994 buildings in the [LiDAR Territorial 2021 to 2023](https://datacloud.icgc.cat/datacloud/lidar-territorial/vigent/laz_unzip/) of the Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0, by `tools/town_scan.py`; the other 1,116 **estimated** by rule |
+| Trees: place, height and crown | **measured** in the same scan for 15,948; 2,959 outside it are **estimated** by rule unless OpenStreetMap has them. A trunk may stand up to 2.6 m aside to clear kerbs, walls and doors. Species: OpenStreetMap where it says so, else **estimated** |
+| Most benches and lamps outside the squares, and the trees in the woods | **estimated** by rule; 11 benches are on the map |
 | Fronts of 1,196 houses: all but five within 250 m of Plaça de la Vila and 614 more up to 400 m | read by eye from the Cadastre's photographs, floor by floor: `cities/vilafranca/fronts`. A few had no photograph of their own and were read from the edge of the one next door. The photographs are some ten years old; 34 houses of the outer ring were partly hidden and are marked `doubt`. The side of a corner house that is not on the photograph is **estimated**, and so are the colours of doors and garages, plants, and which terraces have their canvas out |
 | Attic floors, and bare walls above one-floor fronts, where the map is taller than the photograph | height from the Cadastre, windows **estimated** |
 | The other five | **estimated**: three have an empty photograph, one was being rebuilt, one was still a plot |
@@ -104,6 +105,10 @@ A landmark is one file, `src/models/<id>.js`. `src/models/_vila.js` holds what t
 The 33 stops are `HOUSES` in `src/cities/vilafranca-places.js`. 27 of them stand in a model of their own; the other six (Rigual, Figueres, Florit, Bertran, Raurell, Batlle) are houses of the map with the front read from their photograph. The tour leads through pedestrian streets here (`RIDE` in `src/modernista.js`).
 
 Sources do not agree on some years: Casa Estadella is Santiago Güell 1905 in the guide and Eugeni Campllonch 1908 in the heritage map, Casa Mestre 1903 or 1904. The game follows the guide.
+
+## Roofs and trees from the laser scan
+
+`tools/town_scan.py` reads the tiles of the ICGC in four steps: `cut work/scan <folders of tiles>`, `fit work/scan`, `roofs work/scan`, `trees work/scan work/v/osm.pkl`. It writes `roofs.json` and `trees.json`, which `src/roofs.js` and `src/green/measured.js` read. Tiles stay out of the repository. After a new door, terrace or bench run `trees` again; after a change of outlines, all four. The night map, the far shadows and the map of the small screen still have the heights by rule.
 
 ## Real fronts, street by street
 
