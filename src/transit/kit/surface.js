@@ -54,7 +54,7 @@ void main() {
   if (kind == 1 || kind == 2 || kind == 3 || kind == 5 || kind == 10 || kind == 23) { // laid in pieces, with joints
     vec2 s = C.xy, q = vU / s; float row = floor(q.y); if (C.w > .5 && C.w < 1.5) q.x += mod(row, 2.) * .5; vec2 id = floor(q), e = fract(q), m = min(e, 1. - e) * s; vec2 jw = smoothstep(vec2(C.z) - w * .7, vec2(C.z) + w * .7, m); float fade = 1. - smoothstep(.25, .8, max(w.x / s.x, w.y / s.y)), j = min(jw.x, jw.y), h = h1(id + uSeed), h2 = h1(id * 1.7 + 9.3); float amp = kind == 3 ? .5 : kind == 5 ? .3 : kind == 2 ? .05 : .13;
     float mean = clamp((s.x - 2. * C.z) * (s.y - 2. * C.z) / (s.x * s.y), 0., 1.); j = mix(mean, j, fade); if (C.w > 1.5) c *= .56 + .16 * floor(h1(id * 3.1 + 5.) * 3.99); c *= 1. + (h - .5) * amp * fade; if (kind == 23) c *= .9 + .5 * step(.8, h1(floor(vU * 260.))) * (1. - smoothstep(.2, .9, w.x * 260.)); if (kind == 10) c *= .84 + .32 * fb(vU * 7. + h * 40.); if (kind == 23) c = mix(B.rgb, c, j); else { // after Urquinaona (tubelight/light.js): glaze is dirtier here than there, joints go black in patches, boards darken towards their seams
-      float d = fb(vU * vec2(.55, .42) + uSeed), worn = kind == 2 ? 0. : smoothstep(.6, .74, fb(vU * vec2(.9, .7) + 31.) + .1 * (h - .5)); c *= .87 + .24 * d; c = mix(c, c * vec3(.74, .70, .64), worn * (.25 + .5 * h2)); gloss *= 1. - .22 * worn; vec3 J = mix(B.rgb, B.rgb * vec3(.30, .27, .24), clamp(smoothstep(.42, .8, d) * .7 + worn * .4 + .2 * ns(vU * 5.), 0., 1.)); if (kind == 2) c *= mix(.84, 1., smoothstep(0., .03, min(m.x, m.y))); c = mix(J, c, j); } gloss *= mix(1., j, .9 * fade);
+      float d = mix(.55, fb(vU * vec2(.55, .42) + uSeed), DIRT), worn = kind == 2 ? 0. : DIRT * smoothstep(.6, .74, fb(vU * vec2(.9, .7) + 31.) + .1 * (h - .5)); c *= .87 + .24 * d; c = mix(c, c * vec3(.74, .70, .64), worn * (.25 + .5 * h2)); gloss *= 1. - .22 * worn; vec3 J = mix(B.rgb, B.rgb * vec3(.30, .27, .24), clamp(smoothstep(.42, .8, d) * .7 + worn * .4 + .2 * ns(vU * 5.), 0., 1.)); if (kind == 2) c *= mix(.84, 1., smoothstep(0., .03, min(m.x, m.y))); c = mix(J, c, j); } gloss *= mix(1., j, .9 * fade);
     float tilt = (n.y > .7 ? .12 : 1.) * (kind == 2 ? .004 : kind == 3 ? .05 : .014) * step(.02, gloss) * fade; n = normalize(n + tx * (h - .5) * tilt + ty * (h2 - .5) * tilt); // no two tiles hang quite straight: that is what breaks the mirrored lamps
     if (kind != 2 && kind != 23 && n.y < .7) { vec2 bev = (1. - smoothstep(vec2(C.z), vec2(C.z + .004), m)) * sign(e - .5) * fade * .35 * j; n = normalize(n + tx * bev.x + ty * bev.y); } }
   else if (kind == 4) { float a = fb(vU * vec2(.8, .5) + uSeed), b = fb(vU * 9.); c *= .72 + .36 * a + .16 * b; vec2 e = abs(fract(vU / C.xy + .5) - .5) * C.xy; if (C.x > 0.) c *= mix(1., .78, 1. - smoothstep(.004, .012 + w.x, min(e.x, e.y))); c *= 1. - .28 * smoothstep(.58, .8, fb(vec2(vU.x * 2.2, vU.y * .22) + 11.)); gloss *= .3; }
@@ -84,9 +84,9 @@ void main() {
   // hands, shoes and dust
   float low = vP.y - uBox[0].y, side = min(min(vP.x - uBox[0].x, uBox[1].x - vP.x), min(vP.z - uBox[0].z, uBox[1].z - vP.z)); float grime = 0., nook = 1.;
   if (abs(n.y) < .5) { grime = .42 * exp(-max(low, 0.) * 7.) * (.6 + .8 * fb(vU * 5.)) + .1 * smoothstep(.35, .7, fb(vU * vec2(1.7, 1.1) + 4.)) * smoothstep(2.1, 1., low); nook = 1. - .42 * exp(-max(low, 0.) * 6.) - .3 * exp(-max(uBox[1].y - vP.y, 0.) * 5.); }
-  else if (n.y > .5) { float a = fb(vU * .7 + 2.), b = fb(vU * 3.1 + 8.); grime = .16 * smoothstep(.35, .75, a) + .08 * b + .3 * exp(-max(side, 0.) * 6.); nook = 1. - .4 * exp(-max(side, 0.) * 5.); float spot = smoothstep(.93, .95, ns(vU * 9.)) * step(.6, a); c *= 1. - .35 * spot; gloss *= 1. - .6 * grime;
-    if (kind != 23) { vec2 q = vU / .9, i = floor(q); vec3 r = vec3(h1(i + uSeed), h1(i + 7.7), h1(i + 50.)); float gum = length((q - i - .15 - .7 * r.xy) * .9); c = mix(c, vec3(.05, .045, .04), step(.72, r.z) * (1. - smoothstep(.011, .017 + w.x, gum + .004 * ns(vU * 160.))) * .7); } }
-  if (metal < .5 && glow < .5) c = mix(c, c * vec3(.5, .46, .41), clamp(grime, 0., .8)); 
+  else if (n.y > .5) { float a = fb(vU * .7 + 2.), b = fb(vU * 3.1 + 8.); grime = .16 * smoothstep(.35, .75, a) + .08 * b + .3 * exp(-max(side, 0.) * 6.); nook = 1. - .4 * exp(-max(side, 0.) * 5.); float spot = smoothstep(.93, .95, ns(vU * 9.)) * step(.6, a); c *= 1. - .35 * spot * DIRT; gloss *= 1. - .6 * grime;
+    if (kind != 23) { vec2 q = vU / .9, i = floor(q); vec3 r = vec3(h1(i + uSeed), h1(i + 7.7), h1(i + 50.)); float gum = length((q - i - .15 - .7 * r.xy) * .9); c = mix(c, vec3(.05, .045, .04), step(.72, r.z) * (1. - smoothstep(.011, .017 + w.x, gum + .004 * ns(vU * 160.))) * .7 * DIRT); } }
+  grime *= DIRT; if (metal < .5 && glow < .5) c = mix(c, c * vec3(.5, .46, .41), clamp(grime, 0., .8)); 
 #ifndef MAPPED
   nook *= vK;
 #endif
@@ -120,7 +120,7 @@ void main() {
 #endif
   gl_FragColor = vec4(o, glow > .01 ? 0. : 1.);
 #ifdef CLEAR
-  if (B.w > .95) { vec3 two = min(vec3(1.), spec * 1.9); /* front and back mirror */ o = c * (.02 + .05 * E) + two * (S * .8 + env); gl_FragColor = vec4(o, clamp(.09 + F * .6 + dot(two * S, vec3(.33)), 0., 1.)); } else gl_FragColor.a = 1.; // the pane itself, or its frame
+  if (B.w > .95) { vec3 two = min(vec3(1.), spec * 1.9); /* front and back mirror */ o = c * (.02 + .05 * E) * DIRT + two * (S * .8 + env * PANE); gl_FragColor = vec4(o, clamp(.09 * PANE + F * .6 * PANE + dot(two * S, vec3(.33)), 0., 1.)); } else gl_FragColor.a = 1.; // the pane itself, or its frame
 #endif
 }`;
 
@@ -137,9 +137,9 @@ export class Finishes {
   }
 }
 let bare, mapped;
-/** The material of one room. box: [x0, y0, z0, x1, y1, z1], tubes: [[ax, ay, az, bx, by, bz, power, warm]], amb: light that comes from everywhere, room: what ceiling, walls and floor look like in a mirror. */
-export function surface(finishes, { box, tubes = [], amb = [.12, .12, .115], room = [[.25, .25, .25], [.4, .4, .38], [.18, .18, .17]], day, map, glow = 2.4, clear } = {}) {
+/** The material of one room. box: [x0, y0, z0, x1, y1, z1], tubes: [[ax, ay, az, bx, by, bz, power, warm]], amb: light that comes from everywhere, clean: a shop that is swept every day, not a station (its glass is wiped too), room: what ceiling, walls and floor look like in a mirror. */
+export function surface(finishes, { box, tubes = [], amb = [.12, .12, .115], room = [[.25, .25, .25], [.4, .4, .38], [.18, .18, .17]], day, map, glow = 2.4, clear, clean } = {}) {
   const u = { ...COMMON, uF: finishes.u, uA: v(four(TUBES)), uB: v(four(TUBES)), uBox: v(four(2)), uDay: v(four(2)), uAmb: v(new THREE.Vector3(...amb)), uRoom: v(room.map(q => new THREE.Vector3(...q))), uSeed: v(Math.abs(box[0] * 7 + box[2] * 3) % 97) }; if (map) { u.map = v(map); u.uGlow = v(glow); }
   tubes.slice(0, TUBES).forEach((t, i) => { u.uA.value[i].set(t[0], t[1], t[2], t[7] || 0); u.uB.value[i].set(t[3], t[4], t[5], t[6] ?? 1); }); u.uBox.value[0].set(box[0], box[1], box[2], 0); u.uBox.value[1].set(box[3], box[4], box[5], 0); if (day) { u.uDay.value[0].set(day.x, day.y, day.z, 0); u.uDay.value[1].set(day.w / 2, day.l / 2, 0, 1); }
-  const m = new THREE.ShaderMaterial({ uniforms: u, vertexShader: VERT, fragmentShader: FRAG, defines: { ...(map && { MAPPED: '' }), ...(clear && { CLEAR: '' }) }, side: clear ? THREE.DoubleSide : THREE.FrontSide }); m.landKind = 3; m.name = 'station'; if (clear) { m.transparent = true; m.depthWrite = false; m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; m.blendSrcAlpha = THREE.ZeroFactor; m.blendDstAlpha = THREE.OneFactor; } return m;
+  const m = new THREE.ShaderMaterial({ uniforms: u, vertexShader: VERT, fragmentShader: FRAG, defines: { ...(map && { MAPPED: '' }), ...(clear && { CLEAR: '' }), DIRT: clean ? '.12' : '1.', PANE: clean ? '.4' : '1.' }, side: clear ? THREE.DoubleSide : THREE.FrontSide }); m.landKind = 3; m.name = 'station'; if (clear) { m.transparent = true; m.depthWrite = false; m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; m.blendSrcAlpha = THREE.ZeroFactor; m.blendDstAlpha = THREE.OneFactor; } return m;
 }
