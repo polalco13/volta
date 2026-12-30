@@ -40,7 +40,7 @@ export class Work {
   paid(t, l, { score, tips = 0, note = '' }) {
     const w = this.of(t.id), base = Math.round(t.pay[l] * (.5 + .5 * Math.min(1, Math.max(0, score))) * 2) / 2, plus = score >= .95 ? Math.round(t.pay[l] * .2) : 0, all = base + tips + plus; w.shifts++; w.best = Math.max(w.best, Math.round(score * 100)); if (score >= GOOD) w.good++; const up = this.level(t.id) > l; this.purse.earn(all, t.name);
     const rows = [['Wage', euro(base)]]; if (tips) rows.push(['Tips', euro(tips)]); if (plus) rows.push(['Not one mistake', euro(plus)]); rows.push(['In your pocket', euro(all)]); if (up) { this.G.sound.found?.(); } emit('worked', { id: t.id, score, pay: all, level: this.level(t.id) }); emit('vila', { id: 'work' });
-    this.F.ask.show({ chat: true, who: t.who, title: up ? `From today: ${low(t.titles[l + 1])}` : score >= GOOD ? 'A good shift' : score > .3 ? 'It will do' : 'We have all had a first day', text: note + (up ? ` The next shift pays ${euro(t.pay[l + 1])}.` : ''), rows, sum: true, options: [{ text: 'One more', go: () => this.start(t.id) }, { text: 'That is it for today', go: () => {} }] });
+    this.F.ask.show({ chat: true, sudden: true, who: t.who, title: up ? `From today: ${low(t.titles[l + 1])}` : score >= GOOD ? 'A good shift' : score > .3 ? 'It will do' : 'We have all had a first day', text: note + (up ? ` The next shift pays ${euro(t.pay[l + 1])}.` : ''), rows, sum: true, options: [{ text: 'One more', go: () => this.start(t.id) }, { text: 'That is it for today', go: () => {} }] });
   }
   /** Errands are paid by the way ridden, with a tip for speed. */
   delivered(J, r) {
