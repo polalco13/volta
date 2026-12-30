@@ -5,6 +5,7 @@ import { euro } from '../play/bikeloss.js';
 import { bill } from '../play/fare.js';
 import { BRANDS, hire, mine, rideWith } from './brands.js';
 import { PENALTY } from './penalty.js';
+if (!BCN) Object.assign(BRANDS.bicing, { name: 'Hire bike', colour: '#35595f', said: 'A hire bike. A grey-green one.', hue: 'Grey-green', rest: 'not many' }); // the town has no public bikes: no scheme's name. Said here because the cover, which reads brands.js, may not import anything
 const ROOM = 170; // metres round her in which stands with room show on the maps
 
 export class Schemes {
