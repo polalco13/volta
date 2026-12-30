@@ -2,7 +2,7 @@
 // No lamp is added to the scene, or every shader of the town would be built anew: the glow is laid over the finished light in one pass that asks the depth of the picture how far each wall is from each fire.
 import * as THREE from 'three';
 import { U } from '../data.js'; import { H } from '../land.js'; import { Bits, SPARK } from '../drive/bits.js'; import { Smoke, SMOKE, FLAME } from '../drive/smoke.js'; import { AIR } from '../drive/lit.js'; import { pass, v, v4, VIEW } from '../light/pass.js'; import { FACE } from '../light/chunks.js';
-const MANY = 16000, PUFFS = 420, LAMPS = 8, TAU = Math.PI * 2, R = Math.random, wide = w => (R() - .5) * w;
+const MANY = 26000, PUFFS = 420, LAMPS = 8, TAU = Math.PI * 2, R = Math.random, wide = w => (R() - .5) * w;
 /** Colours of burning powder: gold for a carretilla, silver and red for the feast's own rockets. How bright they glow, not what they reflect. */
 export const GOLD = [16, 8.2, 2.5], SILVER = [15, 13.5, 11], RED = [17, 2.4, 1.1], GREEN = [3.2, 14, 4], BLUE = [3, 6.5, 17];
 const lamps = () => { const m = pass({ tZ: v(null), tF: v(null), P: v4(), where: v(Array.from({ length: LAMPS }, () => new THREE.Vector4())), of: v(Array.from({ length: LAMPS }, () => new THREE.Vector3())), up: v(new THREE.Vector3()) }, `uniform highp sampler2D tZ; uniform sampler2D tF; uniform vec4 where[${LAMPS}]; uniform vec3 of[${LAMPS}], up; ${VIEW} ${FACE}
