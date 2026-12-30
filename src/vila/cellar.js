@@ -106,7 +106,7 @@ export class Cellar extends Room {
     F.start('riddle', 1e9, { pose: () => { const g = this.game, p = g && this.inn[this.mine[Math.min(g.i, this.mine.length - 1)]]; if (!p) return handling(F.t, .1, null, null); const u = p.z + 32.2, y = p.y + D + .13, wob = Math.sin((p.turn || 0) * 1.4) * .02; return handling(F.t, .28, [u - .085, y + wob, -.66], [u + .085, y - wob, -.66]); }, end: () => {} }); F.act.private = true; F.act.hurry = () => this.stop();
   }
   play(dt) {
-    const g = this.game; if (!g) return; if (!this.on || !this.F.act) return this.done(true); if ((g.t += dt) < 0) return this.mark(g.i, false); const i = this.mine[g.i], p = this.inn[i]; if (g.wait) { if (g.t > .32) { g.wait = false; g.t = -.12; if (g.next) g.i++; g.next = false; if (g.i >= this.mine.length) this.done(); } return; }
+    const g = this.game; if (!g) { const J = this.job; if (J && !this.F.ask.open) { this.job = null; J.ok(null); } return; } /* the card of a table put away: she has walked out */ if (!this.on || !this.F.act) return this.done(true); if ((g.t += dt) < 0) return this.mark(g.i, false); const i = this.mine[g.i], p = this.inn[i]; if (g.wait) { if (g.t > .32) { g.wait = false; g.t = -.12; if (g.next) g.i++; g.next = false; if (g.i >= this.mine.length) this.done(); } return; }
     p.turn += dt * (1.15 + g.i * .06) * (1 + .2 * (this.job?.level ?? 0)); this.lay(i, Math.min(.012, g.t * .05)); this.mark(g.i, true); if (p.turn > EIGHTH + OK * 1.7) this.miss('Too far: the lees are in the wine again. Let it settle and start over.');
   }
   mark(n, on) { const m = this.ringMesh, i = this.mine[Math.min(n, this.mine.length - 1)], M = new THREE.Matrix4(), p = this.inn[i]; m.visible = !!this.game; this.rack.getMatrixAt(i, M); const at = V().setFromMatrixPosition(M), q = new THREE.Quaternion().setFromEuler(new THREE.Euler(27 * PI / 180, -p.yaw + PI, 0, 'YXZ')).multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), EIGHTH)); m.position.copy(at); m.quaternion.copy(q); m.updateMatrixWorld(true); }
@@ -118,7 +118,7 @@ export class Cellar extends Room {
   shift(level) { return new Promise(ok => { this.job = { level, miss: 0, right: 0, n: 0, ok }; this.riddle(); }); }
   table() {
     const J = this.job, Q = TABLES[(this.turned + J.n * 2) % TABLES.length], L = Q.options.map((text, i) => ({ text, i, at: Math.random() })).sort((a, b) => a.at - b.at); if (J.n >= 2 + (J.level > 1)) { this.job = null; const n = J.n, score = Math.max(0, 1 - J.miss * .09) * .6 + J.right / n * .4; for (const p of this.people.slice(1)) p.nod = 1; return J.ok({ score, tips: J.right * (1 + J.level * .5), note: `${J.miss ? `${J.miss} ${J.miss === 1 ? 'bottle' : 'bottles'} clouded` : 'Every bottle clear'}, ${J.right} of ${n} tables served as they should be.` }); }
-    this.F.ask.show({ chat: true, who: Q.who, title: Q.title, text: Q.text, options: L.map(o => ({ text: o.text, go: () => { J.n++; const good = o.i === 0; if (good) { J.right++; this.pop(.12); } this.G.ui.toast(good ? 'Well served' : 'A long look', Q.why, '', 4200); this.table(); } })) });
+    this.F.ask.show({ chat: true, sudden: true, who: Q.who, title: Q.title, text: Q.text, options: L.map(o => ({ text: o.text, go: () => { J.n++; const good = o.i === 0; if (good) { J.right++; this.pop(.12); } this.G.ui.toast(good ? 'Well served' : 'A long look', Q.why, '', 4200); this.table(); } })) });
   }
   // ---- and opening one
   serve() {
