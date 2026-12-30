@@ -363,7 +363,7 @@ function see(dt = 0) {
   dock = game.near(p.x, p.z); if (dock && Math.abs(bike.v) < 6) ui.hint(`<kbd class="tap">E</kbd> ${dock.kind === 'rack' ? 'Lock it at the b' + dock.name.slice(1).replace(/[<&]/g, '') : 'Dock at ' + dock.name.replace(/[<&]/g, '')}`); else if (bike.stuck > .8) ui.hint('<kbd class="tap">R</kbd> Back to the street'); else if (/Dock at|Lock it at/.test(ui.h0) || />R<\/kbd> Back to the street/.test(ui.h0) && !bike.walk) ui.hint(''); if ((frames & 31) === 0) ui.save();
 }
 /** Volta is played with a keyboard, a mouse or a gamepad. A device whose main pointer is a finger gets a word instead of the game: a phone runs out of memory before the city stands (docs/MEMORY.md#phones). A build stops sooner, before the game is fetched (tools/hold.mjs); this is for the game run from its source. */
-function desktopOnly() { const notice = document.createElement('div'); notice.className = 'err'; notice.innerHTML = '<h1>Volta is only available on desktop</h1><p>Open tourbarcelona.live on a laptop or a desktop computer.</p>'; document.body.append(notice); }
+function desktopOnly() { const notice = document.createElement('div'); notice.className = 'err'; notice.innerHTML = '<h1>Volta is only available on desktop</h1><p>Open ' + (BCN ? 'tourbarcelona.live' : 'this page') + ' on a laptop or a desktop computer.</p>'; document.body.append(notice); }
 if (matchMedia('(pointer: coarse)').matches) desktopOnly();
 else boot().catch(e => {
   console.error(e);
