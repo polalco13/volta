@@ -1,5 +1,5 @@
 // A shift behind a stall of the Saturday market: somebody asks for things, she fills the bag and gives change before they lose patience. Goods are what the Penedès eats; prices, customers and their words are INVENTED.
-import { hash } from '../data.js'; import { handling } from '../play/moves.js'; import { euro } from './purse.js';
+import { hash } from '../data.js'; import { handling } from '../play/moves.js'; import { euro } from './purse.js'; import { BOARD } from './hours-signs.js';
 const GOODS = [['a curly escarole for the xató', 2.2], ['a kilo of tomatoes', 2.8], ['a bag of almonds', 6.5], ['a dozen eggs', 3.6], ['a bunch of calçots', 4.5], ['two botifarres', 4.2], ['a jar of honey', 7], ['a kilo of peaches from Ordal', 3.9], ['a head of garlic', .8], ['a goat’s cheese', 5.4], ['a tray of figs', 3.4], ['a bunch of thyme', 1.2]];
 const WHO = [['old_woman', 'The lady with the trolley', 'I was here first, by the way.'], ['polo_man', 'A man with a list', 'My wife wrote it. I only read.'], ['linen_woman', 'Somebody’s aunt', 'You are new. Your cousin was quicker.'], ['suit_man', 'A gentleman in a suit', 'And quickly, I am parked on the crossing.'], ['dress_woman', 'A cook', 'For forty people. No, for four. It feels like forty.'], ['shopper_woman', 'A neighbour', 'It smells good. It always smells good here.'], ['old_man', 'The man from the bench', 'I do not need anything, but since you ask.']];
 const NOTES = [5, 10, 20, 50], cents = n => Math.round(n * 100) / 100, list = L => L.length > 1 ? `${L.slice(0, -1).join(', ')} and ${L[L.length - 1]}` : L[0];
@@ -7,12 +7,14 @@ const NOTES = [5, 10, 20, 50], cents = n => Math.round(n * 100) / 100, list = L 
 export class Stall {
   constructor(G, market) { Object.assign(this, { G, F: G.foot, market, job: null }); market.shift = l => this.shift(l); this.F.more.push({ key: k => this.key(k), hint: () => this.hint() }); this.F.before.add(dt => this.step(dt)); }
   /** The last stall of the row, by the way in from the Casino. */
-  get at() { const L = this.market.stalls; if (!L.length) return null; return this.own ||= L.reduce((a, b) => b.x + b.z > a.x + a.z ? b : a); }
+  get at() { const L = this.market.stalls; if (!L.length || !this.market.up) return null; return this.own ||= L.reduce((a, b) => b.x + b.z > a.x + a.z ? b : a); }
   place(a, b) { const q = this.at, c = Math.cos(q.yaw), s = Math.sin(q.yaw); return [q.x + c * a - s * b, q.z + s * a + c * b]; }
   close() { const q = this.at; if (!q) return false; const p = this.F.pos; return [[0, -1.9], [0, 1], [2.4, 0], [-2.4, 0]].some(v => { const [x, z] = this.place(...v); return Math.hypot(p.x - x, p.z - z) < 1.5; }); }
-  free() { const F = this.F; return F.on && !F.floor && !F.away && !F.act && !F.shot && !F.ask.open && !this.job; }
-  hint() { return this.free() && this.close() ? '<kbd class="tap">E</kbd> Ask for work at the stall' : ''; }
-  key(k) { if (k !== 'use' || !this.free() || !this.close()) return false; this.G.vila.work.ask('market'); return true; }
+  free() { const F = this.F; return F.on && !F.floor && !F.away && !F.act && !F.shot && !F.ask.open && !this.job && !this.G.vila.hours.busy; }
+  hint() { if (!this.free()) return ''; if (this.early()) return this.G.vila.festa?.on ? 'No market while the Festa Major is on' : '<kbd class="tap">E</kbd> The market is on Saturdays: wait for it'; return this.close() ? '<kbd class="tap">E</kbd> Ask for work at the stall' : ''; }
+  /** No market now, and she stands by the board that says so, where the last stall would be. */
+  early() { const p = this.F.pos; return !this.market.day && !this.market.up && Math.hypot(p.x - BOARD.x, p.z - BOARD.z) < 5.5; }
+  key(k) { if (k !== 'use' || !this.free()) return false; if (this.early()) { if (!this.G.vila.festa?.on) this.G.vila.hours.saturday(); return true; } if (!this.close()) return false; this.G.vila.work.ask('market'); return true; }
 
   shift(level) {
     return new Promise(ok => {

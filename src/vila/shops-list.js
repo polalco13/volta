@@ -1,5 +1,5 @@
 // The real shops of Vilafranca one can go into and spend money in (src/vila/shops.js). For the menu and the map: name, what it sells, street, at: [lat, lon] of the door; yaw: the way one goes in, in degrees; plate: its front in the game does not say its name, so a small plate does.
-// Name, trade and address are real; where they were read, December 2026, stands above each. Everything INSIDE is INVENTED: rooms, goods, prices, the people behind the counter and their words. Whether they are open today was not found out: here they always are.
+// Name, trade and address are real; where they were read, December 2026, stands above each. Everything INSIDE is INVENTED: rooms, goods, prices, the people behind the counter and their words. Their hours: src/vila/hours.js.
 export const SHOPS = [
   // cataniascudie.com/botigues-propies gives Carrer de la Cort 43; the photograph of the Cadastre shows its signs on both sides of that corner house, Rambla de Sant Francesc 1
   { id: 'cudie', name: 'Cudié', what: 'Catànies and chocolate', street: 'Carrer de la Cort 43, at the Rambla', at: [41.345683, 1.697545], yaw: 44.8 },

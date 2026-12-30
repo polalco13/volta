@@ -1,5 +1,5 @@
 // The light of the day. It follows the one clock of the city (src/transit/clock.js) and the true sun over Barcelona on that date. Only the meter of the hire still runs faster: one second at the screen is DAY.speed seconds of it.
-import { TIMES, blend } from '../sky.js'; import { hour, sun, sunTimes, text, go, now, moment } from '../transit/clock.js'; import { on } from './bus.js';
+import { TIMES, blend } from '../sky.js'; import { hour, sun, sunTimes, text, go, coming, now, moment } from '../transit/clock.js'; import { on } from './bus.js';
 export const DAY = { speed: 30 };
 const ORIGIN = structuredClone(TIMES), FILM = /[?&]film/.test(globalThis.location?.search || '');
 const STEP_MS = 10 * 60 * 1000;
@@ -26,15 +26,17 @@ export function lightAt(h, true_ = sun(shadowTime(moment()))) {
   T.name = ORIGIN[key].name;
   if (jump) T.si *= Math.max(.03, Math.abs(t - .5) * 2); /* the sun goes down before the moon takes over: no shadow jumps while anything still casts one */ return [key, T];
 }
+/** The day of the week chosen in the menu of Vilafranca (src/vila/hours.js), or today. */
+const dayOf = saved => saved.week === undefined ? undefined : coming(saved.week);
 /** Before anything is drawn: sets the clock to the place chosen in the menu (`now` if none was) and gives the sky the light of that moment. */
-export function wake(saved) { if (FILM) return; saved.clock ??= 'now'; go(saved.clock); const [key, T] = lightAt(hour()); saved.time = key; Object.assign(TIMES[key], T); }
+export function wake(saved) { if (FILM) return; saved.clock ??= 'now'; go(saved.clock, dayOf(saved)); const [key, T] = lightAt(hour()); saved.time = key; Object.assign(TIMES[key], T); }
 
 export class Day {
   constructor(sky, saved) { this.sky = sky; this.saved = saved; this.key = saved.time; this.since = 9; this.lit = null; this.on = !FILM; on('clock', () => this.look(true)); }
   get hour() { return hour(); }
   get text() { return text(); }
   /** A place on the clock: now, morning, noon, golden, night. */
-  choose(place) { this.saved.clock = place; go(place); }
+  choose(place) { this.saved.clock = place; if (place === 'now') delete this.saved.week; go(place, dayOf(this.saved)); }
   update(dt) {
     if (!this.on) return; if (this.saved.time !== this.key) { this.key = this.saved.time; this.choose(this.key); return; } // set from outside, by a tool
     this.since += dt; if (this.since < .5) return; this.since = 0; this.look(false);

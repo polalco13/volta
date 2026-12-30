@@ -25,6 +25,8 @@ export class Work {
   of(id) { return this.purse.saved.work[id] ||= { shifts: 0, good: 0, best: 0 }; }
   level(id) { const g = this.of(id).good; return STEPS.filter(n => g >= n).length - 1; }
   ready(t) { return !!(t.room ? this.V[t.room]?.shift : this.V[t.id]?.shift); }
+  /** 'Now open until 20:30' for the cards of the menu. */
+  now(t) { const w = this.V.hours.when(t.room === 'cellar' ? 'celler' : t.id === 'dj' ? 'casino' : t.id); return w ? `Now ${w}` : ''; }
   /** Puts the question of the boss in a room: a key at the place where one asks. near: () -> is she there? */
   hang(id, near) { const t = TRADES.find(q => q.id === id), R = this.V[t.room]; R.keys.unshift({ hint: () => !this.busy && near() ? 'Ask for a shift' : '', go: () => this.ask(id) }); }
   ask(id, more = []) {
@@ -53,8 +55,9 @@ export class Work {
     const el = (t, c, h, p) => { const e = document.createElement(t); if (c) e.className = c; if (h) e.innerHTML = h; p.append(e); return e; }, P = this.purse, go = (name, [x, z]) => () => { this.G.play.A.resume(); this.G.walk.gps()?.set({ x, z, name }); this.G.ui.toast(name, 'Follow the line on the map.', '', 2600); }, card = (u, title, text, foot, done, f) => { const b = el('button', '', '', el('li', done ? 'done' : '', '', u)); for (const [k, s] of [['b', title], ['span', text], ['span', foot]]) el(k, '', '', b).textContent = s; b.onclick = f; };
     const n = Object.values(P.saved.work).reduce((a, w) => a + w.shifts, 0); el('ul', 'stats', `<li><b>${euro(P.money)}</b>in your pocket</li><li><b>${n}</b>shifts and errands</li><li><b>${P.saved.own.length}</b>things bought</li>`, q);
     el('h3', '', 'Work', q); el('p', '', 'Go there and ask with E. A good shift counts towards the next step up. Employers and wages are invented.', q); let u = el('ul', 'play-list', '', q);
-    for (const t of TRADES) if (t.xz && this.ready(t)) { const l = this.level(t.id), w = this.of(t.id); card(u, t.name, t.where, `${w.shifts ? t.titles[l] : 'Not worked yet'}, ${euro(t.pay[l])} a shift${w.best ? `, best ${w.best} %` : ''}`, l === 3, go(t.name, t.xz)); }
+    for (const t of TRADES) if (t.xz && this.ready(t)) { const l = this.level(t.id), w = this.of(t.id); card(u, t.name, t.where, `${w.shifts ? t.titles[l] : 'Not worked yet'}, ${euro(t.pay[l])} a shift${w.best ? `, best ${w.best} %` : ''}. ${this.now(t)}`, l === 3, go(t.name, t.xz)); }
+    if (!this.V.market.day && !this.V.festa?.on) { const r = el('div', 'row', '<span>No market now</span>', q); el('button', '', 'Wait for Saturday', r).onclick = () => { this.G.play.A.resume(); this.V.hours.saturday(); }; u = el('ul', 'play-list', '', q); }
     { const l = this.level('courier'), w = this.of('courier'); card(u, COURIER.name, 'All over town: pick one under Errands', `${w.shifts ? COURIER.titles[l] : 'Not worked yet'}, from €4 an errand`, l === 3, () => this.G.ui.open('jobs')); }
-    if (SHOPS.length) { el('h3', '', 'Where to spend it', q); u = el('ul', 'play-list', '', q); for (const s of SHOPS) card(u, s.name, s.what, s.street, false, go(s.name, project(...s.at))); }
+    if (SHOPS.length) { el('h3', '', 'Where to spend it', q); u = el('ul', 'play-list', '', q); for (const s of SHOPS) card(u, s.name, s.what, `${s.street}. ${this.now({ id: 'shop_' + s.id })}`, false, go(s.name, project(...s.at))); }
   }
 }

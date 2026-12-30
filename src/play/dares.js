@@ -1,5 +1,5 @@
 // Dares that come up by themselves in free riding. Leave them alone and they go away.
-import { project } from '../data.js'; import { BCN } from '../city.js'; import { DARES as TOWN } from '../cities/vilafranca-missions.js'; import { on, emit } from './bus.js'; import { km } from './hud.js';
+import { project } from '../data.js'; import { BCN } from '../city.js'; import { DARES as TOWN, MARKET } from '../cities/vilafranca-missions.js'; import { on, emit } from './bus.js'; import { km } from './hud.js';
 const at = (lat, lon, r) => { const [x, z] = project(lat, lon); return P => Math.hypot(P.x - x, P.z - z) < r; }, inn = re => (P, G) => re.test(G.street);
 const CATALUNYA = BCN ? at(41.3870, 2.1700, 70) : at(41.34708, 1.69675, 60), SAGRADA = BCN ? at(41.4036, 2.1744, 260) : at(41.34685, 1.69740, 200), BISBE = at(41.38328, 2.17644, 90), GRACIA = at(41.40066, 2.15677, 60), TIBIDABO = at(41.4225, 2.1187, 450), PASSEIG = inn(/^Passeig de Gràcia$/), ARAGO = inn(/^Carrer d'Aragó|^Carrer d’Aragó/), RAMBLA = inn(/^La Rambla|^Rambla d/), CARMEL = at(41.4190, 2.1590, 420), SANTS = inn(/^Carrer de Sants$|^Carrer de la Creu Coberta$/), ANDREU = inn(/^Carrer Gran de Sant Andreu$/), EIX = (P, G) => /Eixample/i.test(G.hood);
 /** when: may it come up here? k, n: what is counted and how much; max: the longest counts, not the sum; stop: events that end it; secs: time to do it in; gift: a hat of hats.js */
@@ -24,7 +24,7 @@ export const DARES = [
   { id: 'andreu', name: 'Main street, one wheel', text: 'A wheelie of 60 m in Sant Andreu', when: ANDREU, k: 'wheelie', n: 60, max: true, pts: 900, unit: 'm' },
   { id: 'escape', name: 'No em pillaràs', text: `Shake off the ${BCN ? 'Guardia Urbana' : 'police'}`, event: 'chase', k: 'escaped', n: 1, stop: ['fined'], pts: 600 },
 ].filter(d => BCN || ['pigeons', 'thief', 'terrace', 'bells', 'near', 'long', 'escape'].includes(d.id)) // the others are tied to a street of Barcelona
-  .concat(BCN ? [] : TOWN.map(d => ({ ...d, when: d.near ? at(...d.near) : d.street ? inn(d.street) : (P, G) => G.job() === d.job })));
+  .concat(BCN ? [] : TOWN.map(d => ({ ...d, when: d.near ? at(...d.near) : d.market ? (P, G) => !MARKET.shut && d.street.test(G.street) : d.street ? inn(d.street) : (P, G) => G.job() === d.job })));
 export class Dares {
   constructor(o) {
     Object.assign(this, o); this.now = null; this.cool = {}; this.t = 0; this.wait = 25; this.street = this.hood = '';
