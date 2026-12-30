@@ -11,3 +11,4 @@
 {"r":"1277302CF9717N","ok":1,"o":"Fs Fd Fs","base":"gd 3d3c39","wall":"st e9d4a2","bal":"s","blind":"n","f":1,"style":"early","up":"B","how":"none","trim":"e9e2ce","top":"waves","fr":1,"iron":"scroll","on":"Carrer del General Cortijo"}
 {"r":"1277303CF9717N","ok":1,"o":"Fg Fd","base":"rd e2ddd0","wall":"st e2e1dc","bal":"n","blind":"w","f":2,"style":"early","up":"G WW","how":"roll","trim":"e0cfa2","top":"cornice","fr":1,"on":"Carrer del General Cortijo"}
 {"r":"1277304CF9717N","ok":1,"o":"Fg Fd Fg","base":"rd cc8361","wall":"st cf8866","bal":"s","blind":"w","f":2,"style":"modern","up":"JJJJ B.B.","how":"roll","trim":"f0e4ca","top":"waves","fr":1,"iron":"scroll","on":"Carrer del General Cortijo"}
+{"r":"1377417CF9717N","ok":1,"o":"Bs Fd Fs Fc","base":"rd 74706b","wall":"st b8ad9c","bal":"b","blind":"w","f":4,"style":"render60","up":"GGGG WBBW WBBW WBBW","how":"roll","trim":"a9a092","top":"plain","rail":"solid","on":"Carrer del General Cortijo"}
