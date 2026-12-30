@@ -65,7 +65,7 @@ Downloads go to `raw/`, results between the steps to `work/v/`; neither is in th
 | People and story of the pigeon's missions | **invented** |
 | Rails, platforms and stations of the R4 | places from OpenStreetMap; **estimated**: heights and slopes, the hall and its finishes, the stairs on Plaça de l'Estació |
 | Train of the R4 | a Civia of series 465: length, cars, width and doors as published ([Wikipedia](https://es.wikipedia.org/wiki/Civia)); its face is **estimated**. The timetable, one train every 30 minutes each way, is **invented** |
-| Saturday market | a real market of more than 200 stalls ([turismevilafranca.com](https://www.turismevilafranca.com/)). The 31 stalls, their places and goods, and that it stands here every day, are **invented** |
+| Saturday market | a real market of more than 200 stalls ([turismevilafranca.com](https://www.turismevilafranca.com/)). The stalls, some 40, their places and goods, and that it stands here every day, are **invented** |
 | Dragon, eagle, giants and big-heads of the Festa Major | dates, measures of the dragon and what the eagle carries from the Catalan Wikipedia. Faces, colours, clothes and the height of the giants are **estimated**, the four big-heads **invented**, and so are the squares on which they stand all year |
 | Inside of the basilica and its crypt | length, width, bays, chapels, windows, organ and works of art from the [heritage map](https://patrimonicultural.diba.cat/) and the [Enciclopèdia](https://www.enciclopedia.cat/). All heights, the single chapels, the way down and the size of the crypt are **estimated**; windows and figures are drawn here after their subjects, they are no copies |
 | Grape harvest | **invented** as a game, black grapes all year included |

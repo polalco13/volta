@@ -6,7 +6,14 @@ const KINDS = ['market_stall', 'market_stall', 'market_stall_cloth', 'market_sta
 /** Where each stall stands: { kind, x, z, yaw }, yaw the way its customers' side looks. free(x, z): is there room for a body? */
 export function plan({ from: [ax, az], to: [bx, bz], rows, step, gap }, free) {
   const L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L, out = [];
-  rows.forEach(([off, face], r) => { let n = 0; for (let t = step / 2; t < L - step / 2; t += step) { if (++n % gap === 0) continue; /* a way through between two blocks */ const x = ax + ux * t - uz * off, z = az + uz * t + ux * off, yaw = Math.atan2(uz * face, ux * face); let ok = true; for (const a of [-HALF[0], 0, HALF[0]]) for (const b of [-HALF[1], 0, HALF[1]]) ok &&= free(x + ux * a - uz * b, z + uz * a + ux * b); if (ok) out.push({ kind: KINDS[Math.floor(hash(n * 5 + r, 71) * KINDS.length)], x, z, yaw }); } });
+  rows.forEach(([off, face], r) => {
+    const yaw = Math.atan2(uz * face, ux * face); let n = 1; // where a tree or a drum is in the way the stall moves along the row until it fits
+    for (let t = step / 2; t < L - step / 2;) {
+      if (n % gap === 0) { n++; t += step; continue; } /* a way through between two blocks */ let put = null;
+      for (const a of [0, -.5 * face, -face]) { /* away from the backs of the other row */ const x = ax + ux * t - uz * (off + a), z = az + uz * t + ux * (off + a); let ok = true; for (const a of [-HALF[0], 0, HALF[0]]) for (const b of [-HALF[1], 0, HALF[1]]) ok &&= free(x + ux * a - uz * b, z + uz * a + ux * b); if (ok) { put = { x, z }; break; } }
+      if (!put) { t += .4; continue; } out.push({ kind: KINDS[Math.floor(hash(n * 5 + r, 71) * KINDS.length)], ...put, yaw }); n++; t += step;
+    }
+  });
   return out;
 }
 
