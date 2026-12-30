@@ -19,7 +19,7 @@ export class Work {
   constructor(G, V) {
     Object.assign(this, { G, V, F: G.foot, purse: V.purse, busy: null, last: 0 });
     for (const t of TRADES) t.xz = t.metres ? t.at : t.at && project(...t.at);
-    const D = G.game, fin = D.finish.bind(D); D.finish = () => { const J = D.job, r = fin(); return J && J.j.id !== 'race' ? this.delivered(J, r) : r; };
+    const D = G.game, fin = D.finish.bind(D), go = D.start.bind(D); D.start = id => { this.from = G.ui.saved.metres; return go(id); }; D.finish = () => { const J = D.job, r = fin(); return J && J.j.id !== 'race' ? this.delivered(J, r) : r; };
     G.ui.town = Object.assign(G.ui.town || {}, { work: q => this.page(q) }); // the page Work of the menu
   }
   of(id) { return this.purse.saved.work[id] ||= { shifts: 0, good: 0, best: 0 }; }
@@ -46,6 +46,7 @@ export class Work {
   }
   /** Errands are paid by the way ridden, with a tip for speed. */
   delivered(J, r) {
+    if (this.G.ui.saved.metres - this.from < J.len / 2) return { ...r, note: 'Nobody pays for a way that was not ridden: you landed at the door.' }; // the map puts her down anywhere, and the clock had not even started
     const w = this.of('courier'), l = this.level('courier'), tip = [0, 1, 2.5, 5][r.medal || 0] ?? 0, pay = Math.round((4 + J.len / 1000 * 3) * (1 + .15 * l) * 2) / 2; w.shifts++; w.best = Math.max(w.best, r.medal || 0); if (r.medal) w.good++; const up = this.level('courier') > l; this.purse.earn(pay + tip, 'An errand'); emit('worked', { id: 'courier', pay: pay + tip, level: this.level('courier') });
     return { ...r, note: `${euro(pay + tip)} earned${tip ? `, ${euro(tip)} of it for speed` : ''}. ${up ? `From today: ${low(COURIER.titles[l + 1])}. ` : ''}${r.note}` };
   }
