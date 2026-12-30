@@ -6,10 +6,14 @@ import { OPENINGS } from './openings.js';
 import { U } from '../data.js';
 import { wallSurface, shopDetail } from './surface.js';
 import { owns } from '../land.js';
+import { BCN } from '../city.js';
+
+/** Vilafranca: of every window its number, 0 to 1; lit are those over this one, so that at eleven they go out one by one (src/vila/pulse.js). */
+export const uLit = { value: .52 };
 
 /** Surfaces shared by the walls and by the mouldings: brick, painted stucco, stone and the rest, with their weather. */
 export const SKIN = /* glsl */`
-uniform bool uShopDetail; uniform highp sampler2DArray tWall; uniform sampler2D tNoise; uniform float uNight, uWet, uDay; vec4 sWear = vec4(0., .5, 0., .5);
+uniform bool uShopDetail; uniform highp sampler2DArray tWall; uniform sampler2D tNoise; uniform float uNight, uWet, uDay${BCN ? '' : ', uLit'}; vec4 sWear = vec4(0., .5, 0., .5);
 float h1(float a, float b) { return fract(sin(a * 12.9898 + b * 78.233) * 43758.5453); }
 float ln(float d, float w, float a) { return smoothstep(w + a, w - a, abs(d)) * min(1., w / a * 1.2); }
 vec3 srgb(vec3 c) { return pow(c, vec3(2.2)); }
@@ -117,7 +121,7 @@ vec3 room() {
   else if (b < .57) { float tie = h1(id, 9.) < .22 && tall > hs.x * 3. ? .2 * smoothstep(.0, .34, r2.y / tall + .5) * smoothstep(1., .42, r2.y / tall + .5) : 0., wd = min(hs.x, .75), L = wd * (.14 + .6 * a) * (1. - tie), R = wd * (.14 + .6 * h1(id, 3.9)) * (1. - tie); if (h1(id, 4.7) < .09) L = R = hs.x * 1.02; float e = r2.x < 0. ? r2.x + hs.x - L : hs.x - R - r2.x; cur = step(e + w * .07, 0.); fold = .66 + .4 * (1. - sm.x) * sin((r2.x * 52. + 9. * w) + 2.2 * sin(r2.x * 19. + id * 9.)) * (.6 + .4 * h1(id, 1.)); thin = .3; } // curtains, seldom drawn alike
   else if (b < .7) { cur = (a < .45 ? step(tall * .52, up) : 1.) * (.5 + .16 * (1. - sm.x) * sin(r2.x * 70. + 14. * w)); fold = .9 + .2 * w; cc = srgb(vec3(.9, .89, .86)); thin = .7; } // net, whole or half height
   else if (b < .77) { float e = hs.x - abs(r2.x); cur = step(e, hs.x * .36); vec2 q = vec2(e / (hs.x * .36) - .5, fract(r2.y / (tall * .5) + .5) - .5); fold = .8 + .2 * step(max(abs(q.x), abs(q.y)), .36) - .35 * step(abs(e - hs.x * .36), .012); cc = srgb(vec3(.86, .84, .78)); thin = .1; } // folding shutters
-  float lit = step(.52, h1(id, 9.1)) * lamp, glow = 0.; vec3 lc = mix(vec3(1., .62, .32), office ? vec3(.92, .96, 1.) : vec3(1., .8, .56), h1(id, 4.4));
+  float lit = step(${BCN ? '.52' : 'uLit'}, h1(id, 9.1)) * lamp, glow = 0.; vec3 lc = mix(vec3(1., .62, .32), office ? vec3(.92, .96, 1.) : vec3(1., .8, .56), h1(id, 4.4));
   if (!office && h1(id, 21.) > .74) { float ox = (h1(id, 22.) - .5) * hs.x * 1.3, k = h1(id, 23.); vec2 q = vec2(r2.x - ox, r2.y + hs.y); vec3 oc = vec3(0.); float m = 0.; // something stands on the sill: a plant, a lamp, a vase, a row of books
     if (k < .45) { float lf = texture2D(tNoise, q * 3.7 + id).a, lg = texture2D(tNoise, q * 1.3 + id * 3.).r; m = step(length((q - vec2(.06 * lg, .3)) * vec2(1.1, .75)), .3 * lf + .2 * lg) * step(.36, lf + .3 * lg); oc = mix(vec3(.03, .06, .02), vec3(.13, .19, .07), lf * lf); if (q.y < .14 && abs(q.x) < .06 + .15 * q.y) { m = 1.; oc = k < .2 ? vec3(.4, .17, .09) : vec3(.55, .53, .49); } }
     else if (k < .62) { m = step(abs(q.x), .02) * step(q.y, .3) + step(abs(q.x), .17 - .3 * (q.y - .28)) * step(.28, q.y) * step(q.y, .5); oc = vec3(.6, .52, .38); glow = step(.28, q.y) * lit; } else if (k < .8) { m = step(abs(q.x), .05 + .04 * sin(q.y * 17.)) * step(q.y, .3); oc = mix(vec3(.6, .58, .52), vec3(.12, .2, .32), step(.7, k)); }
@@ -223,7 +227,7 @@ void facade() { vP = vPr.xy; if (vPr.z < 50. && vP.y < SILL) vP.y = (vP.y - vPr.
 /** Windows shine more than bare glass in a lab, and at street level they mirror the houses opposite, not the sky. */
 export const MIRROR = 'material.specularColor = mix(material.specularColor, vec3(.12), fGlass); material.specularColorBlended = mix(material.specularColorBlended, vec3(.12), fGlass);';
 export const ACROSS = '#include <lights_fragment_maps>\n#if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )\nif (fStreet > .01) { vec3 o = normalize((vec4(normal, 0.) * viewMatrix).xyz), up = getIBLIrradiance(normalize((viewMatrix * vec4(-o.x * .8, .6, -o.z * .8, 0.)).xyz)); vec3 e = up; \n#if NUM_DIR_LIGHTS > 0\n e += directionalLights[0].color * fSunny;\n#endif\n radiance = mix(radiance, e * fHouse * .3183, fStreet); }\n#endif';
-export const surfaces = T => ({ uShopDetail: shopDetail, tWall: { value: T.wall ??= wallSurface() }, tNoise: { value: T.noise }, uNight: U.uNight, uWet: U.uWet, uDay: U.uDay });
+export const surfaces = T => ({ uShopDetail: shopDetail, tWall: { value: T.wall ??= wallSurface() }, tNoise: { value: T.noise }, uNight: U.uNight, uWet: U.uWet, uDay: U.uDay, ...BCN ? {} : { uLit } });
 
 const DOWN = 'float landOwn = aLand.x; bool foot = abs(normal.y) < .5 && position.y < .001; if (foot) transformed.y = min(aLand.y, 0.) - 1.; '; // aLand: the height of the house, and how far the ground at this corner lies above it (worked out in buildings.js: a look at the land for every dot of a wall costs 2 ms a frame); the wall goes down into the ground on the low side
 let dark; /** The walls' shadows. */

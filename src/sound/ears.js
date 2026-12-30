@@ -1,6 +1,7 @@
 // The rider's ears: looks round the town a few times a second and tells the mixing desk what is there, how far, on which side, and what is in the way.
 // Nothing here draws or moves anything, and every list it reads may be missing.
 import { U, clamp, damp, hash, project } from '../data.js';
+import { BCN } from '../city.js'; import { now as clockNow, weekday } from '../transit/clock.js'; import { emit } from '../play/bus.js';
 import { Grid, greenGroup, lightState } from '../streets.js';
 import { CELL } from '../pack.js';
 import { POSTS, SHORE } from '../life.js'; import { RUN } from './cook.js';
@@ -9,12 +10,13 @@ const E = (loop, g, hi, roll, o = {}) => ({ loop, g, hi, roll, ...o });
 const TWO = E('scooter', .62, 3.3, .1, { rev: 11 }), RASP = E('twostroke', .5, 3, .08, { rev: 10 }); // scooters: most hum, one in six rasps
 const KIND = {
   taxi_bcn: E('motorwhine', .16, 2.6, .4, { ev: 1 }), car_electric: E('motorwhine', .1, 2.6, .38, { ev: 1 }), white_van: E('van', .75, 2.7, .4), van_white_bcn: E('van', .75, 2.7, .4), guardia_urbana: E('petrol', .5, 2.9, .36), ambulance_bcn: E('van', .85, 2.6, .45), bin_lorry: E('bus', .95, 2.4, .55, { air: 1 }), moto_scooter: TWO, moto_guardia: TWO, cargo_bike: E('chain', .16, 1.5, .1, { ev: 1 }), hire_cyclist: E('chain', .1, 1.5, .08, { ev: 1 }),
-  tmb_bus: E('bus', .75, 2.5, .55, { air: 1, cut: 1 }), tmb_bus_long: E('bus', .82, 2.4, .62, { air: 1, cut: 1 }), aerobus: E('bus', .78, 2.5, .55, { air: 1 }), amb_bus: E('bus', .75, 2.5, .55, { air: 1 }), bus_turistic: E('bus', .8, 2.6, .5, { air: 1 }),
+  tmb_bus: E('bus', .75, 2.5, .55, { air: 1, cut: 1 }), tmb_bus_long: E('bus', .82, 2.4, .62, { air: 1, cut: 1 }), aerobus: E('bus', .78, 2.5, .55, { air: 1 }), amb_bus: E('bus', .75, 2.5, .55, { air: 1 }), vila_bus: E('bus', .7, 2.6, .52, { air: 1 }), bus_turistic: E('bus', .8, 2.6, .5, { air: 1 }),
 }, CAR = E('petrol', .48, 3, .36, { cut: 1 }), BATTERY = E('motorwhine', .1, 2.6, .38, { ev: 1 });
 const at = (lat, lon) => { const [x, z] = project(lat, lon); return { x, z }; };
 const FOUNTAINS = [at(41.37117, 2.15175), at(41.39008, 2.18653), at(41.38745, 2.16950), at(41.38765, 2.17035), at(41.38007, 2.17511), at(41.38967, 2.16773)];
 // the cathedral first, then the Pi, Santa Maria del Mar and the parishes round about
-const CHURCH = [[41.38382, 2.17635], [41.38185, 2.17404], [41.38382, 2.18201], [41.37930, 2.17940], [41.38230, 2.17190], [41.39490, 2.16870], [41.40020, 2.15765], [41.37970, 2.18880], [41.37610, 2.16930], [41.39930, 2.20350], [41.40345, 2.17433]].map(q => at(...q));
+// in Vilafranca: the basilica, then Sant Francesc and the Trinitat
+const CHURCH = (!BCN ? [[41.34705, 1.69734], [41.34491, 1.69739], [41.34810, 1.69990]] : [[41.38382, 2.17635], [41.38185, 2.17404], [41.38382, 2.18201], [41.37930, 2.17940], [41.38230, 2.17190], [41.39490, 2.16870], [41.40020, 2.15765], [41.37970, 2.18880], [41.37610, 2.16930], [41.39930, 2.20350], [41.40345, 2.17433]]).map(q => at(...q));
 const PEAL = [[1, .94], [1.189, .77], [1.498, .63]]; // three bells swinging, each in its own time: pitch, seconds between strokes
 const EDGE = 8, SPAN = 5 * CELL / EDGE, wrap = v => (v % SPAN + SPAN) % SPAN; // metres in a square of the height map; squares across
 
@@ -111,9 +113,9 @@ export class Ears {
   }
   /** The bells keep one clock, where an hour passes every 15 minutes of riding: one to four small strokes for the quarters, then the hour on the great bell. Now and then a peal: bells that swing, each in its own time. */
   bells(clock) {
-    const m = this.m, h = 10.15 + clock / 900, q = Math.floor(h * 4), B = CHURCH[0], b = this.hear(B.x, B.z, 55, 800); m.tower.place(b.gain * 1.2, clamp(9000 * Math.exp(-b.d / 300), 700, 9000), b.pan * .7, .3 + clamp(b.d / 700, 0, .5)); let k = null, kd = 420; for (const c of CHURCH.slice(1)) { const d = Math.hypot(c.x - this.x, c.z - this.z); if (d < kd) { kd = d; k = c; } } if (k) { const p = this.hear(k.x, k.z, 40, 420); m.kirk.place(p.gain * .8, clamp(8000 * Math.exp(-p.d / 200), 700, 8000), p.pan * .8, .35); }
-    if (this.quarter === null || Math.abs(q - this.quarter) > 1) this.quarter = q; if (q !== this.quarter) { this.quarter = q; const i = ((q % 4) + 4) % 4 || 4, hour = i < 4 ? 0 : ((Math.floor(h + .01) + 11) % 12) + 1; if (b.d < 800) this.chime(i, hour); if (k) { for (let j = 0; j < i; j++) m.shot('church', { gain: .36, rate: 1.26, at: 3.1 + j * 1.05, bus: m.kirk.in, send: 0 }); for (let j = 0; j < hour; j++) m.shot('church', { gain: .5, rate: .82, at: 8.6 + j * 2, bus: m.kirk.in, send: 0 }); } }
-    const u = clock % 300, near = k || (b.d < 420 ? B : null); if (near && u > 190 && u < 214) { const was = this.rung ?? u, bus = near === B ? m.tower.in : m.kirk.in; PEAL.forEach(([rate, gap], j) => { if (Math.floor(u / gap) !== Math.floor(was / gap)) m.shot('church', { gain: .3 * Math.min(1, (214 - u) / 5), rate: rate * .84, bus, send: 0, at: hash(Math.floor(u / gap), j) * .03 }); }); this.rung = u; } else this.rung = null;
+    const m = this.m, T = BCN ? null : clockNow(), h = T ? T.s / 3600 : 10.15 + clock / 900 /* Vilafranca keeps the time of the game, to the second */, q = Math.floor(h * 4), B = CHURCH[0], b = this.hear(B.x, B.z, 55, 800); m.tower.place(b.gain * 1.2, clamp(9000 * Math.exp(-b.d / 300), 700, 9000), b.pan * .7, .3 + clamp(b.d / 700, 0, .5)); let k = null, kd = 420; for (const c of CHURCH.slice(1)) { const d = Math.hypot(c.x - this.x, c.z - this.z); if (d < kd) { kd = d; k = c; } } if (k) { const p = this.hear(k.x, k.z, 40, 420); m.kirk.place(p.gain * .8, clamp(8000 * Math.exp(-p.d / 200), 700, 8000), p.pan * .8, .35); }
+    if (this.quarter === null || Math.abs(q - this.quarter) > 1) this.quarter = q; if (q !== this.quarter) { this.quarter = q; const i = ((q % 4) + 4) % 4 || 4, hour = i < 4 ? 0 : ((Math.floor(h + .01) + 11) % 12) + 1; if (b.d < 800) this.chime(i, hour); if (T) emit('bells', { x: B.x, z: B.z, hour }); if (k) { for (let j = 0; j < i; j++) m.shot('church', { gain: .36, rate: 1.26, at: 3.1 + j * 1.05, bus: m.kirk.in, send: 0 }); for (let j = 0; j < hour; j++) m.shot('church', { gain: .5, rate: .82, at: 8.6 + j * 2, bus: m.kirk.in, send: 0 }); } }
+    const u = clock % 300, near = k || (b.d < 420 ? B : null); if (near && (!T || weekday(T.day) === 0 && h > 11.5 && h < 12.1) && u > 190 && u < 214) { const was = this.rung ?? u, bus = near === B ? m.tower.in : m.kirk.in; PEAL.forEach(([rate, gap], j) => { if (Math.floor(u / gap) !== Math.floor(was / gap)) m.shot('church', { gain: .3 * Math.min(1, (214 - u) / 5), rate: rate * .84, bus, send: 0, at: hash(Math.floor(u / gap), j) * .03 }); }); this.rung = u; } else this.rung = null;
   }
   /** The clock of the cathedral: i quarters on the small bell, then the hour. */
   chime(i = 1, hour = 0) { const m = this.m; if (this.busy > m.now) return; let t = .1; for (let j = 0; j < i; j++) { m.shot('church', { gain: .42, rate: .94, at: t, bus: m.tower.in, send: 0 }); t += 1.15; } t += 1.4; for (let j = 0; j < hour; j++) { m.shot('cathedral', { gain: .85, rate: 1, at: t, bus: m.tower.in, send: 0 }); t += 3; } this.busy = m.now + t; }
