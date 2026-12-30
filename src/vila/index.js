@@ -19,5 +19,6 @@ export async function start(G) {
   W.hang('dj', () => V.casino.near(-1.9, -40.6, 1.5, 4.6)); W.hang('cellar', () => V.cellar.near(1.1, -34.8, 1.3));
   for (const id of ['grill', 'cinema']) { const R = V[id], b = R.boss; W.hang(id, () => R.near(b.x, b.z, 1.5, b.y)); }
   V.festa = new Festa(G); // its acts and its dress are hung on it here
+  import('./festa-acts.js').then(m => m.hang(V.festa, G)).catch(e => console.error('festa', e));
   return V;
 }
