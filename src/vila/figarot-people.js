@@ -7,7 +7,7 @@ export const rnd = (i, k = 0) => { const v = Math.sin(i * 127.1 + k * 311.7) * 4
 export const GREEN = 0x1a6b5b; // the shirt, a green that leans to blue: photographs of the group
 const c = new THREE.Color(), lin = (h, k = 1) => { c.set(h); return [c.r * k, c.g * k, c.b * k]; };
 /** Bodies that wear a shirt over trousers. */
-export const MEN = ['office_man', 'chore_man', 'dad', 'polo_man', 'student_m', 'old_man', 'teen'], WOMEN = ['linen_woman', 'student_f'], GROWN = ['office_man', 'linen_woman', 'chore_man', 'student_f', 'dad', 'polo_man', 'linen_woman', 'student_m', 'student_f', 'old_man'], YOUNG = ['student_f', 'teen', 'linen_woman', 'student_m'];
+export const MEN = ['office_man', 'chore_man', 'dad', 'polo_man', 'student_m', 'old_man', 'teen'], WOMEN = ['linen_woman', 'student_f'], GROWN = ['office_man', 'linen_woman', 'chore_man', 'student_f', 'dad', 'polo_man', 'linen_woman', 'student_f', 'old_man'], YOUNG = ['student_f', 'teen', 'linen_woman', 'student_m'];
 
 const SASH_V = `
   { vec4 sB = bt(${PAL} + 10, pI); float w = 0., g = 0.; for (int i = 0; i < 4; i++) { float b = aB[i]; if (b < 3.5 || b == 14. || b == 18.) w += aW[i]; if (b == 14. || b == 15. || b == 18. || b == 19.) g += aW[i]; } float y = (position.y - sB.g) / max(sB.b, .001);
@@ -32,7 +32,7 @@ export class Colla {
     const P = G.traffic.people; this.G = G; this.max = max; this.L = []; this.free = Array.from({ length: max }, (_, i) => max - 1 - i); this.B = P.B; const C = this.C = new Crowd(P.crowd, [], max); sashed(C.material, true); sashed(C.customDepthMaterial, false); scene.add(C, C.under); C.visible = false; this.turn = 0; this.t = 0;
     // what sits on the head: helmets of the children, and the scarf
     const mat = o => aloof(new THREE.MeshStandardMaterial(o)), many = (g, m, n) => { const o = new THREE.InstancedMesh(g, m, n); o.frustumCulled = false; o.count = 0; o.castShadow = false; scene.add(o); return o; };
-    this.hats = { helmet: many(helmet(), mat({ color: 0xffffff, vertexColors: true, roughness: .5 }), 24), band: many(band(), mat({ map: spots(), roughness: .85, side: THREE.DoubleSide }), 70), gralla: many(gralla(), mat({ vertexColors: true, roughness: .4 }), 6), timbal: many(timbal(), mat({ vertexColors: true, roughness: .5 }), 4), stickR: many(stick(1), mat({ color: 0xc79a5c, roughness: .6 }), 4), stickL: many(stick(-1), mat({ color: 0xc79a5c, roughness: .6 }), 4) };
+    this.hats = { helmet: many(helmet(), mat({ color: 0xffffff, vertexColors: true, roughness: .5 }), 24), band: many(band(), mat({ map: spots(), roughness: .85, side: THREE.DoubleSide }), 70), gralla: many(gralla().rotateX(.72).translate(0, -.005, -.118), mat({ vertexColors: true, roughness: .4 }), 6), down: many(gralla().rotateX(-.5).translate(.0, .06, -.02), mat({ vertexColors: true, roughness: .4 }), 6), timbal: many(timbal(), mat({ vertexColors: true, roughness: .5 }), 4), stickR: many(stick(1), mat({ color: 0xc79a5c, roughness: .6 }), 4), stickL: many(stick(-1), mat({ color: 0xc79a5c, roughness: .6 }), 4) };
   }
   get parts() { return [this.C, this.C.under, ...Object.values(this.hats)]; }
   /**
@@ -85,8 +85,8 @@ function band() {
 }
 export function spots() { const k = document.createElement('canvas'); k.width = k.height = 64; const g = k.getContext('2d'); g.fillStyle = '#a81d22'; g.fillRect(0, 0, 64, 64); g.fillStyle = '#f2efe6'; for (const [x, y] of [[16, 16], [48, 48]]) { g.beginPath(); g.arc(x, y, 8, 0, 7); g.fill(); } const t = new THREE.CanvasTexture(k); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
 const tinted = (g, hex) => { const c = lin(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set(c, i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return g; }, tubeOf = (r0, r1, l, hex, n = 12) => tinted(new THREE.CylinderGeometry(r0, r1, l, n), hex);
-/** A gralla at the lips, from the joint of the head: a dark reed, the wooden cone, rings of metal, the bell. */
-function gralla() { const g = mergeGeometries([tubeOf(.004, .006, .05, 0x2a2018).translate(0, -.02, 0), tubeOf(.012, .016, .26, 0x5a3018).translate(0, -.17, 0), tubeOf(.016, .034, .1, 0x5a3018).translate(0, -.35, 0), ...[-.05, -.3, -.4].map((y, i) => tubeOf([.0145, .0185, .036][i], [.0145, .0185, .036][i], .012, 0xc9ccd0).translate(0, y, 0))]); return g.rotateX(.72).translate(0, -.005, -.118); }
+/** A gralla, from its reed down; at the lips it hangs from the joint of the head, at rest from the right hand: a dark reed, the wooden cone, rings of metal, the bell. */
+function gralla() { const g = mergeGeometries([tubeOf(.004, .006, .05, 0x2a2018).translate(0, -.02, 0), tubeOf(.012, .016, .26, 0x5a3018).translate(0, -.17, 0), tubeOf(.016, .034, .1, 0x5a3018).translate(0, -.35, 0), ...[-.05, -.3, -.4].map((y, i) => tubeOf([.0145, .0185, .036][i], [.0145, .0185, .036][i], .012, 0xc9ccd0).translate(0, y, 0))]); return g; }
 /** The timbal at the hip, from the joint of the pelvis: wooden shell, two rims, pale skin. */
 function timbal() { const g = mergeGeometries([tubeOf(.165, .165, .27, 0x7a2a1c, 22), tubeOf(.158, .158, .285, 0xe9e0c8, 22), ...[-.115, .115].map(y => tubeOf(.173, .173, .03, 0xb98a50, 22).translate(0, y, 0))]); return g.rotateX(.16).rotateZ(.1).translate(.02, -.04, -.33); }
 const stick = s => new THREE.CylinderGeometry(.006, .009, .34, 7).rotateZ(-.1 * s).rotateX(-.25).translate(.02 * s, -.2, -.05);
