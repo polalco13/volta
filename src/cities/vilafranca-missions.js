@@ -9,7 +9,7 @@ export const CLUB = { at: [41.345193, 1.698530], yaw: 49.45 };
 /** The foot of the steps of the Cinema Kubrick (src/models/cinema_kubrick.js). */
 export const CINEMA = { at: [41.345631, 1.697051], yaw: 244.73 };
 /** The front of El Grill Vilafranca, Rambla de Nostra Senyora 49 (src/models/el_grill_vilafranca.js). */
-export const GRILL = { at: [41.344767, 1.699612], yaw: 143.53 };
+export const GRILL = { at: [41.344767, 1.699612], yaw: 143.53, keep: [-5, 5, 0, 5] /* its terrace, where no tree may grow: tools/town_scan.py */ };
 /** Where the beasts of the Festa Major stand: [lat, lon] and the way they look, in degrees. That they stand there, and on every day of the year, is INVENTED; what is said of them is not (ca.wikipedia.org). */
 export const BEASTS = [
   { id: 'drac_vilafranca', name: "El Drac", at: [41.346717, 1.697259], yaw: 0, text: "Written about since 1600. 3.95 metres, 107 kilos, and six places for fire: three in the mouth, one on each wing, one on the tail." },
