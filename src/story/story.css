@@ -30,6 +30,12 @@
 .story-line p { margin: 1px 0 8px; font-size: 24px; line-height: 1.3 }
 .story kbd { display: inline-block; min-width: 26px; padding: 6px 7px; border-radius: 5px; background: var(--paper); color: var(--ink); font: 700 14px/1 var(--font-sans); text-align: center; text-shadow: none }
 #ui:has(.walkask:not(.off)) .story-line { opacity: 0 }
+.story-under { position: absolute; left: 50%; bottom: calc(9vh + 30px); transform: translateX(-50%); width: max-content; max-width: min(720px, calc(100vw - 48px)); text-align: center; font-size: 25px; font-weight: 500; line-height: 1.3; text-shadow: 0 2px 12px #000e, 0 0 3px #000c; z-index: 1 }
+.story-place { position: absolute; left: 5vw; top: calc(9vh + 4vh); text-shadow: 0 2px 18px #0009 }
+.story-place b { display: block; font-size: clamp(36px, 5.2vw, 76px); font-weight: 700; line-height: 1; letter-spacing: -.035em }
+.story-place p { margin: 10px 0 0; font-size: 22px; font-weight: 500 }
+.story-skip { position: absolute; right: 26px; bottom: calc(4.5vh - 18px); display: flex; align-items: center; gap: 9px; min-height: 36px; padding: 0 6px; font-size: 15px; font-weight: 500; color: #d3d5d9; pointer-events: auto; z-index: 1 }
+.story-skip:is(:hover, :focus-visible) { color: #fff }
 
 .story-veil { position: absolute; inset: 0; background: #0b0d10; opacity: 0; transition: opacity .24s } .story-veil.on { opacity: 1 }
 .story-end { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 4px; text-align: center }
@@ -43,5 +49,5 @@
 .story-end button { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 18px 8px 10px; border-radius: 10px; background: #ffffff1f; color: #fff; font-size: 17px; font-weight: 600; pointer-events: auto }
 .story-end button:is(:hover, :focus-visible) { background: var(--paper); color: var(--ink) } .story-end button:is(:hover, :focus-visible) kbd { background: var(--ink); color: var(--paper) }
 
-@media (max-width: 760px), (max-height: 560px) { .story-goal p { font-size: 16px } .story-name { font-size: 28px; bottom: 130px } .story-line p { font-size: 18px } .story-end p { font-size: 18px } }
+@media (max-width: 760px), (max-height: 560px) { .story-goal p { font-size: 16px } .story-name { font-size: 28px; bottom: 130px } .story-line p, .story-under { font-size: 18px } .story-end p { font-size: 18px } }
 @media (prefers-reduced-motion: reduce) { .story-bars i, .story-sms { transition: opacity .3s, visibility .3s } .story-end.won h2 { animation: none } }

@@ -4,5 +4,6 @@
     "magi": { "name": "Magí", "look": "waiter", "style": 0, "colours": 0, "seed": 3 },
     "neus": { "name": "Neus", "look": "office_woman", "style": 0, "colours": 1, "seed": 5 }
   },
-  "missions": ["not-my-van"]
+  "missions": ["not-my-van"],
+  "films": ["opening"]
 }

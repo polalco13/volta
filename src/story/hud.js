@@ -9,6 +9,7 @@ export class StoryHud {
     this.bars = el('story-bars', '<i></i><i></i>', r); this.goalEl = el('story-goal off', '<p></p><small></small>', r); this.goalEl.setAttribute('role', 'status');
     this.nameEl = el('story-name off', '', r); this.sms = el('story-sms off', '<b></b><p></p>', r); this.sms.setAttribute('role', 'status');
     this.line = el('story-line off', '<b></b><p></p><span><kbd>E</kbd></span>', r); this.line.setAttribute('aria-live', 'polite');
+    this.under = el('story-under off', '', r); this.under.setAttribute('aria-live', 'polite'); this.place = el('story-place off', '<b></b><p></p>', r); this.leave = el('story-skip off', '<kbd>Space</kbd>Skip', r, 'button');
     this.veil = el('story-veil', '', r); this.end = el('story-end off', '', r); this.end.setAttribute('role', 'dialog');
     this.left = new Map();
   }
@@ -24,6 +25,10 @@ export class StoryHud {
   message(from, text) { this.sms.firstChild.textContent = from; this.sms.children[1].textContent = text; this.flash(this.sms, SMS); }
   talking(on) { this.ui.classList.toggle('talking', on); if (!on) this.say(); }
   say(who, text) { const l = this.line; l.classList.toggle('off', !text); if (!text) return; l.firstChild.textContent = who; l.children[1].textContent = text; }
+  /** The film has the picture. skip: what its button does. */
+  film(on, skip) { this.ui.classList.toggle('talking', on); this.leave.classList.toggle('off', !on); this.leave.onclick = on ? skip : null; if (!on) { this.caption(); this.card(); } }
+  caption(text) { const e = this.under; e.classList.toggle('off', !text); if (text && e.textContent !== text) e.textContent = text; }
+  card(c) { const e = this.place; e.classList.toggle('off', !c); if (c) { e.firstChild.textContent = c[2]; e.lastChild.textContent = c[3]; } }
   /** Dark, and light again. Resolves when it is. */
   dark(on) { this.veil.classList.toggle('on', on); return new Promise(ok => setTimeout(ok, 260)); }
   passed(title, pay) { const e = this.end; e.className = 'story-end won'; e.innerHTML = `<h2>Mission passed</h2><p>${esc(title)}</p>${pay ? `<p class="pay">+€${pay}</p>` : ''}`; this.left.set(e, 5); }

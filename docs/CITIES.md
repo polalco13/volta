@@ -121,7 +121,7 @@ A mission of the story is a file in `cities/vilafranca/data/story/`; `story.json
 | `board` | get in the van |
 | `escape` | the owner rings the police; lose them. `cars`: how many come at once, two if it is not said; `patience`: seconds at speed until they give up the hunt and only look for the van |
 
-Any step may have `text` (the goal; `*word*` is what to look for), a `hint`, a `message` on the phone and `checkpoint: true`, where a retry begins. Goals and dialogue are English. `node --test tools/play/story.test.mjs` reads every file. A new kind of step is an entry of `STEPS` in `src/story/index.js` and of `KINDS` in `check.js`.
+Any step may have `text` (the goal; `*word*` is what to look for), a `hint`, a `message` on the phone and `checkpoint: true`, where a retry begins. Goals and dialogue are English. `node --test tools/play/story.test.mjs` reads every file. `film` names a film shown before the mission, once, and again when it is begun anew: a file of the same folder, listed in `films`. It is played in the town itself, shot by shot: `set` (`open`, `fire`, `train`, `platform`), `eye` and `look` (the way of the lens), `say` (words under the picture) and `music` (a phrase of `src/story/theme.js`). `src/story/film.js` says the rest. The words and the tune are **invented**. A new kind of step is an entry of `STEPS` in `src/story/index.js` and of `KINDS` in `check.js`.
 
 ## Landmarks and the modernista route
 

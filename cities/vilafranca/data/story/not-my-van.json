@@ -2,6 +2,7 @@
   "id": "not-my-van",
   "title": "Not My Van",
   "text": "You are back in town, and somebody already wants a favour.",
+  "film": "opening",
   "clock": "golden",
   "reward": 40,
   "start": { "station": "vilafranca" },
