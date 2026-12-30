@@ -14,9 +14,9 @@ export class Purse {
   get money() { return this.saved.money; }
   show(d = 0) { const e = this.el; e.firstChild.textContent = euro(this.money); if (!d) return; e.lastChild.textContent = (d > 0 ? '+' : '−') + euro(Math.abs(d)).slice(1); e.classList.toggle('up', d > 0); e.classList.toggle('down', d < 0); clearTimeout(this.wait); this.wait = setTimeout(() => e.classList.remove('up', 'down'), 2600); }
   change(d, what) { this.saved.money = Math.max(0, Math.round((this.money + d) * 100) / 100); this.G.ui.save(); this.show(d); emit('money', { d, what, money: this.money }); }
-  earn(n, what = '') { if (n > 0) { this.change(n, what); this.G.sound.ping?.(1180, .1, .04, 'triangle'); this.G.sound.ping?.(1570, .22, .04, 'triangle', .09); } }
+  earn(n, what = '') { if (n > 0) { this.change(n, what); this.G.sound.ping?.(1180, .1, .08, 'triangle'); this.G.sound.ping?.(1570, .22, .08, 'triangle', .09); } }
   /** Takes the money, or says that there is not enough. */
-  spend(n, what = '') { if (this.money < n) { this.G.ui.toast('Not enough money', `${what ? what + ' costs' : 'That is'} ${euro(n)} and you have ${euro(this.money)}. There is work in town: ask at the Casino, at the market or among the vines.`, '', 5200); return false; } this.change(-n, what); this.G.sound.one?.('knock', .08, { rate: 2.8 }); return true; }
+  spend(n, what = '') { if (this.money < n) { this.G.ui.toast('Not enough money', `${what ? what + ' costs' : 'That is'} ${euro(n)} and you have ${euro(this.money)}. There is work in town: ask at the Casino, at the market or among the vines.`, '', 5200); return false; } this.change(-n, what); this.G.sound.one?.('knock', .2, { rate: 2.8 }); return true; }
   has(id) { return this.saved.own.includes(id); }
   get(id) { if (!this.has(id)) { this.saved.own.push(id); this.G.ui.save(); } }
 }
