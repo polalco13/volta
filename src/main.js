@@ -157,7 +157,7 @@ const up = e => {
 canvas.addEventListener('wheel', e => { e.preventDefault(); if (mode === 'aloft') aloft.h = clamp(aloft.h * Math.exp(e.deltaY * .0012), 160, 3200); if (mode === 'photo') game.lens = clamp(game.lens * Math.exp(-e.deltaY * .0012), .8, 5); }, { passive: false }); addEventListener('contextmenu', e => { if (e.target === canvas) e.preventDefault(); });
 
 async function boot() {
-  ahead('./data/', forMe(FIRST));
+  ahead('./data/', forMe(BCN ? FIRST : FIRST.filter(f => !/^people\/beach_/.test(f))));
   canvas.addEventListener('webglcontextlost', () => {
     if (!FILM && ui?.saved.quality === 'ultra') { ui.saved.quality = 'auto'; ui.save(); }
     if (document.hidden) addEventListener('visibilitychange', () => location.reload(), { once: true });
@@ -235,7 +235,7 @@ async function boot() {
   preview?.dispose();
   drive.choose(self.FLOOR?.carModel, self.FLOOR?.carColour, self.FLOOR?.drift);
   if (ui.loadEl.querySelector('input:checked')?.value === 'car') await drive.tesla?.equip(drive.prepare);
-  await wardrobe.done; ui.progress(1, 'Ready'); firsts.on = sky.open = !/[?&]film/.test(location.search); mode = 'ride'; fly = intro(); prev = performance.now(); tick(prev + SHORTEST); walk.first(ui.loadEl.querySelector('input:checked')?.value); requestAnimationFrame(() => { ui.ready(); self.COUNT?.('ride'); }); warmed(); if (document.querySelector('meta[name=rooms]')) import('./together/index.js').then(m => m.start(window.LDN)).catch(e => console.warn('together', e)); allWarm.then(() => { sky.prepare(); if (horizon.done) press.add(horizon.tex.fine, horizon.tex.coarse); press.add(rooms(), LOGO.tLogo.value, pic.tC.value, pic.tN.value); press.scan(scene); }); allWarm.then(() => import('./transit/index.js')).then(m => m.start(window.LDN)).then(b => { below = b; }).catch(e => console.error('transit', e)).then(() => !BCN && import('./vila/index.js').then(m => m.start(window.LDN))).catch(e => console.error('vilafranca', e)); setTimeout(() => ui.riding(mode === 'ride'), 6200);
+  await wardrobe.done; ui.progress(1, 'Ready'); firsts.on = sky.open = !/[?&]film/.test(location.search); mode = 'ride'; fly = intro(); prev = performance.now(); tick(prev + SHORTEST); walk.first(ui.loadEl.querySelector('input:checked')?.value); requestAnimationFrame(() => { ui.ready(); self.COUNT?.('ride'); }); warmed(); if (document.querySelector('meta[name=rooms]')) import('./together/index.js').then(m => m.start(window.LDN)).catch(e => console.warn('together', e)); allWarm.then(() => { sky.prepare(); if (horizon.done) press.add(horizon.tex.fine, horizon.tex.coarse); press.add(rooms(), LOGO.tLogo.value, pic.tC.value, pic.tN.value); press.scan(scene); }); allWarm.then(() => { window.MARK?.('warm'); return import('./transit/index.js'); }).then(m => m.start(window.LDN)).then(b => { below = b; window.MARK?.('railway'); }).catch(e => console.error('transit', e)).then(() => !BCN && import('./vila/index.js').then(m => m.start(window.LDN))).catch(e => console.error('vilafranca', e)); setTimeout(() => ui.riding(mode === 'ride'), 6200);
   if (/[?&]film/.test(location.search)) (await import('./film.js')).start(window.LDN);
 }
 /** Shaders are most of the wait on a first visit. So the loading screen only waits for what the opening flight can see; the rest is compiled in the background during the ride, and each thing appears once the graphics card is ready for it. Rosie does not wait: all of her is ready before the start, as she may be seen from outside at any moment. */

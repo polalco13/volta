@@ -10,7 +10,8 @@ import { BCN, NAME } from './src/city.js';
 import { cityFiles, cityPlugin, OWN } from './tools/city-page.mjs';
 // Hosts tell browsers to keep files, so every name carries a fingerprint of what is inside: an update is seen at once, and what has not changed is not fetched again.
 const prints = d => readdirSync(d, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1)).flatMap(e => e.isDirectory() ? prints(`${d}/${e.name}`) : e.name[0] === '.' ? [] : [`${d}/${e.name} ` + createHash('sha256').update(readFileSync(`${d}/${e.name}`)).digest('hex')]);
-const DATA = () => 'data-' + createHash('sha256').update([...prints('public/data'), ...(BCN ? [] : prints(OWN)), readFileSync('tools/zip.mjs', 'utf8')].join('\n')).digest('hex').slice(0, 10);
+// A city's own files lie in the same folder and are not counted: deploy/vilafranca.sh has the browser ask after those each time, so that a new version of the town does not fetch 40 MB of people, cars and textures again.
+const DATA = () => 'data-' + createHash('sha256').update([...prints('public/data'), readFileSync('tools/zip.mjs', 'utf8')].join('\n')).digest('hex').slice(0, 10);
 function start(html) {
   const tag = /<script type="module"(?: crossorigin)? src="(\.\/assets\/app-[\w-]+\.js)"><\/script>\s*/;
   const [, app] = html.match(tag);

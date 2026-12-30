@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { patch } from './shade.js';
 import { WAVES } from '../beach/waves.js';
-import { scan } from '../art/library.js';
+import { scan as sand } from '../art/library.js'; import { BCN } from '../city.js';
 
 /** Shows the beaches of one cell. All blocks share their corners; each is a mesh, so that a beach behind you costs nothing. */
 export function beach({ pos, nor, ad, blocks }, mat, put) {
@@ -44,7 +44,8 @@ const SAND = `
 /** Hollows lie in their own shade: gLit is what the sun reaches, gOpen how much sky they see. */
 const LIGHT = `#include <lights_fragment_maps>
   reflectedLight.directDiffuse *= gLit; irradiance *= gOpen;`;
+const blank = () => { const t = new THREE.DataTexture(new Uint8Array([128, 128, 255, 255]), 1, 1); t.needsUpdate = true; return t; };
 export function sandMat() {
-  const uniforms = { tTrod: { value: scan('sand-trodden', 'colour') }, tTrodUp: { value: scan('sand-trodden', 'relief') }, tGrain: { value: scan('sand-grain', 'colour') }, tGrainUp: { value: scan('sand-grain', 'relief') } };
+  const scan = BCN ? sand : blank; /* no beach, no pictures of sand */ const uniforms = { tTrod: { value: scan('sand-trodden', 'colour') }, tTrodUp: { value: scan('sand-trodden', 'relief') }, tGrain: { value: scan('sand-grain', 'colour') }, tGrainUp: { value: scan('sand-grain', 'relief') } };
   return patch(new THREE.MeshStandardMaterial(), 'sand', { level: true, vary: 'varying float vD;', vhead: 'attribute float aD;', vert: 'vD = aD;', uniforms, colour: SAND, head: HEAD, light: LIGHT });
 }

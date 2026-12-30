@@ -33,7 +33,7 @@ const blank = () => { const t = new THREE.DataTexture(new Uint8Array(4), 1, 1); 
 export const LOGO = { tLogo: { value: blank() }, tCell: { value: cells }, lSize: { value: new THREE.Vector3(1, 1, 6) } };
 /** Fetches the list; the sheet of logos follows by itself. Wait for it before the first house is laid out. */
 export const loadBrands = (() => { let p; return (url = './data/') => p ??= (async () => { try {
-  fetch(url + 'brands.webp').then(r => r.blob()).then(b => artwork(b)).then(b => { const t = LOGO.tLogo.value; t.dispose(); t.isDataTexture = false; t.image = b; t.userData.size = [b.width, b.height]; t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 8; t.onUpdate = () => { b.close(); t.onUpdate = null; }; t.needsUpdate = true; }).catch(e => console.warn('No logos:', e.message));
+  fetch(url + 'brands.webp', { priority: 'low' }).then(r => r.blob()).then(b => artwork(b)).then(b => { const t = LOGO.tLogo.value; t.dispose(); t.isDataTexture = false; t.image = b; t.userData.size = [b.width, b.height]; t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 8; t.onUpdate = () => { b.close(); t.onUpdate = null; }; t.needsUpdate = true; }).catch(e => console.warn('No logos:', e.message));
   const r = await fetch(url + 'brands.json'); if (!r.ok) throw new Error(r.status); useBrands(await r.json()); } catch (e) { console.warn('Chains look like other shops:', e.message); } })(); })();
 
 /** Drawing in the shader of the mouldings. rK.z: cell + 512 times the way it is lit: 0 lit box, 1 letters lit from behind, 2 painted letters, 3 a poster. */
