@@ -151,7 +151,7 @@ export class Grill extends Room {
   done() { if (this.table.some(o => o.left > .01)) return; this.G.ui.toast('Nothing left', this.spot.out ? 'The Rambla goes by at its own speed. You could go by with it, or order another.' : 'The plate says nothing about garlic and neither do you.', '', 5200); emit('vila', { id: 'grill' }); }
   rose() { const F = this.F, out = this.spot.out; if (F.shot === this.own) F.shot = null; this.clear(); this.G.ui.hint(''); if (F.on && (out || this.on)) { F.glide(); F.pos.x = this.was[0]; F.pos.z = this.was[1]; } }
   // the terrace: two chairs at the third table are kept for her
-  chair() { const F = this.F, p = F.pos; if (!F.on || F.floor || F.away || F.car || F.act || F.shot || F.ask.open || F.sat || this.busy) return null; let b = null, d = 1.25; for (const c of TERRACE.chairs) if (c[3] === 2) { const [x, z] = this.out(c[0], c[1]), g = Math.hypot(p.x - x, p.z - z); if (g < d) { d = g; b = c; } } return b; }
+  chair() { const F = this.F, p = F.pos; if (!F.on || F.floor || F.away || F.car || F.act || F.shot || F.ask.open || F.sat || this.busy) return null; let b = null, d = Math.min(1.25, Math.hypot(p.x - this.o.door[0], p.z - this.o.door[1])); /* whoever is nearer to the door wants to go in */ for (const c of TERRACE.chairs) if (c[3] === 2) { const [x, z] = this.out(c[0], c[1]), g = Math.hypot(p.x - x, p.z - z); if (g < d) { d = g; b = c; } } return b; }
   outHint() { return this.chair() ? '<kbd class="tap">E</kbd> Sit down on the terrace' : ''; }
   outKey(k) { if (this.seated && k !== 'use') { if (k === 'hop' || k === 'jump') { this.take(); return true; } return false; } if (k !== 'use') return false; const c = this.chair(); if (!c) return false; this.sit(c); return true; }
 }
