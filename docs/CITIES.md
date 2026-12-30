@@ -93,6 +93,7 @@ Downloads go to `raw/`, results between the steps to `work/v/`; neither is in th
 | Ball de Foc | [on 1 September, by the Ball de Diables, since 2003, with the alchemist and the Silè, up to Santa Maria](https://ca.wikipedia.org/wiki/Ball_de_Foc); [the dress of the devils](https://patrimonicultural.diba.cat/print/pdf/node/73514). The look of the Silè, the tunnel of forks, and that only part of the route is run are **invented** |
 | The same shops inside | rooms, goods, prices, assistants and their words **invented**; always open here. The small plates at La Biciclera and Entre línies are **invented** |
 | Booklet on the town, sold in the bookshop | facts from the [Catalan Wikipedia](https://ca.wikipedia.org/wiki/Vilafranca_del_Pened%C3%A8s), the [heritage map](https://patrimonicultural.diba.cat/), its [sheet on the catànies](https://patrimonicultural.diba.cat/print/pdf/node/73633) and the tourist office's guide of 2025; the booklet itself is **invented** |
+| The story: Magí, Neus, Baldiri, the grandfather, his debt and the van | **invented**, in real streets. Neus’s vines are no real estate |
 | Jobs with wages: bosses, wages, tips, steps up, prices, customers and what they say | **invented**, at real places. Months, sugar and degrees of the cava asked for in the cellar: [D.O. Cava](https://www.cava.wine/en/categories-types/serving-storing/). The castellers are volunteers and are no job |
 
 Dates and facts in the texts come from the [heritage map of the Diputació de Barcelona](https://patrimonicultural.diba.cat/), the [Gran Enciclopèdia Catalana](https://www.enciclopedia.cat/) and the Catalan Wikipedia.
@@ -108,6 +109,19 @@ The season of the races (`SEASON` in `vilafranca-places.js`) says where each of 
 A room behind a door extends `Room` in `src/vila/room.js`: it gives the door, builds itself with the kit of the stations (`src/transit/kit`), and says who stands in it.
 
 Money and jobs: `src/vila/purse.js` keeps the money (`earn`, `spend`, `has`, `get`), `src/vila/work.js` the trades. A trade is a row of `TRADES` and a method `shift(level)` of its place that plays about two minutes and answers `{ score, tips, note }`, or `null` if one walks out; wage, steps up and the page Work of the menu follow from that. Errands pay by the metre. Barcelona has none of this.
+
+### The story
+
+A mission of the story is a file in `cities/vilafranca/data/story/`; `story.json` has their order, who is in them (`look` and `style` of the cast, `colours`, and `seed` for skin and hair) and where the story waits. To add one, write the file and put its id in `missions`: no code. Its `steps` follow one another, and `src/story/check.js` says what each may have:
+
+| `do` | What it asks |
+| --- | --- |
+| `go` | reach `to`, somebody of the `cast`, within `near` metres; `in: "van"` brings the van, `stop` halts it, `after` ends the step after so many metres |
+| `talk` | the lines with `with`; `choose` gives answers, each with lines of its own |
+| `board` | get in the van |
+| `escape` | the owner rings the police; lose them. `cars`: how many come at once, two if it is not said; `patience`: seconds at speed until they give up the hunt and only look for the van |
+
+Any step may have `text` (the goal; `*word*` is what to look for), a `hint`, a `message` on the phone and `checkpoint: true`, where a retry begins. Goals and dialogue are English. `node --test tools/play/story.test.mjs` reads every file. A new kind of step is an entry of `STEPS` in `src/story/index.js` and of `KINDS` in `check.js`.
 
 ## Landmarks and the modernista route
 

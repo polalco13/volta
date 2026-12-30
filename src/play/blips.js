@@ -7,6 +7,7 @@ import { SANS } from '../type.js';
 /** Each sign: colour of the disc, order (higher lies on top), what the legend says, and the drawing in a box from -12 to 12. */
 export const ICONS = {
   goal: { c: '#ffd000', ink: '#141414', top: 90, name: 'Goal', d: 'M-5 9V-9M-5-8H7L3.5-3.5 7 1H-5' },
+  story: { c: '#a3173f', top: 88, name: 'The story', d: 'M-6.500-7 0 8 6.500-7' },
   company: { c: '#6a3df0', top: 50, name: 'Companies', d: 'M-7 8V-7H2V8M2-2H7V8M-9 8H9M-4-3.5H-1M-4 .5H-1M-4 4.5H-1' },
   hiring: { c: '#0f8a50', top: 55, name: 'Companies hiring', d: 'M-7 8V-7H2V8M2-2H7V8M-9 8H9M-4-3.5H-1M-4 .5H-1M-4 4.5H-1' },
   dock: { c: '#d4001a', top: 20, name: BCN ? 'Bicing stations' : 'Bike stations', d: 'M-5 3.5m-3.6 0a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0-7.2 0M5 3.5m-3.6 0a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0-7.2 0M-5 3.5-2-3.5H3.5L5 3.5M-2-3.5 0 3.5 3.5-3.5M2.5-6.5H5' },

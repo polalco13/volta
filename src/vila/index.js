@@ -23,5 +23,6 @@ export async function start(G) {
   V.festa = new Festa(G); window.MARK?.('town festa'); // its acts and its dress are hung on it here
   import('./festa-acts.js').then(m => m.hang(V.festa, G)).catch(e => console.error('festa', e));
   V.festa.use(diada(G));
+  import('../story/index.js').then(m => new m.Story(G).start()).then(s => { V.story = s; window.MARK?.('town story'); }).catch(e => console.error('story', e));
   return V;
 }

@@ -1,0 +1,47 @@
+/* The story on the screen: the letters of the game, and wine red, which nothing else here uses. */
+.story { --wine: #a3173f; --wine-light: #ff86a4; position: absolute; inset: 0; font-family: var(--font-sans); text-wrap: balance }
+.story > * { transition: opacity .3s, visibility .3s }
+.panel:not(.off) ~ .story, .story:has(~ .panel:not(.off)) { visibility: hidden }
+
+.story-goal { position: absolute; left: 50%; bottom: 62px; transform: translateX(-50%); width: max-content; max-width: min(620px, calc(100vw - 48px)); padding: 9px 18px 10px; border-radius: 10px; background: #11151ce0; text-align: center }
+.story-goal p { margin: 0; font-size: 20px; font-weight: 500; line-height: 1.3 }
+.story-goal b { color: var(--wine-light); font-weight: 700 }
+.story-goal small { display: block; max-width: 400px; margin-inline: auto; margin-top: 3px; font-size: 14px; line-height: 1.35; color: #d3d5d9 }
+.story-goal small:empty { display: none }
+#ui.driving .story-goal { bottom: 126px }
+#ui.chasing .story-goal { bottom: 176px }
+
+.story-name { position: absolute; right: 30px; bottom: 170px; font-size: 40px; font-weight: 700; line-height: 1; letter-spacing: -.02em; color: var(--wine-light); text-shadow: 0 2px 14px #000c, 0 0 3px #000a }
+#ui.driving .story-name { bottom: 326px }
+.story-sms { position: absolute; right: 22px; top: 84px; width: min(300px, calc(100vw - 44px)); padding: 11px 15px 13px; border-radius: 14px 14px 4px 14px; background: var(--paper); color: var(--ink); box-shadow: 0 6px 24px #0005; transition: opacity .3s, visibility .3s, transform .35s cubic-bezier(.22, 1, .36, 1) }
+.story-sms.off { transform: translateX(28px) }
+.story-sms b { font-size: 14px; color: var(--wine) }
+.story-sms p { margin: 2px 0 0; font-size: 16px; line-height: 1.35; text-wrap: pretty }
+
+/* while somebody talks there is only the picture and what is said */
+#ui.talking > :not(.story, .walkask, .panel) { opacity: 0; visibility: hidden }
+#ui.telling .missions, #ui.telling:has(.gps-next:not(.off)) .purse { visibility: hidden }
+#ui:has(.story-sms:not(.off)) .toast { opacity: 0; visibility: hidden }
+.story-bars i { position: absolute; left: 0; right: 0; height: 9vh; background: #000; transition: transform .45s cubic-bezier(.22, 1, .36, 1) }
+.story-bars i:first-child { top: 0; transform: translateY(-100%) } .story-bars i:last-child { bottom: 0; transform: translateY(100%) }
+#ui.talking .story-bars i { transform: none }
+.story-line { position: absolute; left: 50%; bottom: calc(9vh + 26px); transform: translateX(-50%); width: max-content; max-width: min(680px, calc(100vw - 48px)); text-align: center; text-shadow: 0 2px 10px #000d, 0 0 3px #000c }
+.story-line b { font-size: 16px; color: var(--wine-light) }
+.story-line p { margin: 1px 0 8px; font-size: 24px; line-height: 1.3 }
+.story kbd { display: inline-block; min-width: 26px; padding: 6px 7px; border-radius: 5px; background: var(--paper); color: var(--ink); font: 700 14px/1 var(--font-sans); text-align: center; text-shadow: none }
+#ui:has(.walkask:not(.off)) .story-line { opacity: 0 }
+
+.story-veil { position: absolute; inset: 0; background: #0b0d10; opacity: 0; transition: opacity .24s } .story-veil.on { opacity: 1 }
+.story-end { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 4px; text-align: center }
+.story-end h2 { margin: 0; font-size: clamp(44px, 8vw, 104px); font-weight: 700; line-height: 1; letter-spacing: -.045em }
+.story-end p { margin: 0; font-size: 24px; font-weight: 500 }
+.story-end.won { background: linear-gradient(#0000 22%, #000a 42% 60%, #0000 82%) }
+.story-end.won h2 { animation: story-land .5s cubic-bezier(.22, 1, .36, 1) } .story-end .pay { color: #a9e8ba; font-weight: 700; font-variant-numeric: tabular-nums }
+@keyframes story-land { from { transform: scale(1.35); opacity: 0 } }
+.story-end.lost { background: #0b0d10c9 } .story-end.lost h2 { color: var(--wine-light) }
+.story-end .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 22px }
+.story-end button { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 18px 8px 10px; border-radius: 10px; background: #ffffff1f; color: #fff; font-size: 17px; font-weight: 600; pointer-events: auto }
+.story-end button:is(:hover, :focus-visible) { background: var(--paper); color: var(--ink) } .story-end button:is(:hover, :focus-visible) kbd { background: var(--ink); color: var(--paper) }
+
+@media (max-width: 760px), (max-height: 560px) { .story-goal p { font-size: 16px } .story-name { font-size: 28px; bottom: 130px } .story-line p { font-size: 18px } .story-end p { font-size: 18px } }
+@media (prefers-reduced-motion: reduce) { .story-bars i, .story-sms { transition: opacity .3s, visibility .3s } .story-end.won h2 { animation: none } }

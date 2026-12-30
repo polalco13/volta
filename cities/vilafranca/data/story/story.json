@@ -1,0 +1,8 @@
+{
+  "start": { "name": "Railway station", "at": [41.34481, 1.70285] },
+  "actors": {
+    "magi": { "name": "Magí", "look": "waiter", "style": 0, "colours": 0, "seed": 3 },
+    "neus": { "name": "Neus", "look": "office_woman", "style": 0, "colours": 1, "seed": 5 }
+  },
+  "missions": ["not-my-van"]
+}

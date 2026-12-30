@@ -1,0 +1,44 @@
+{
+  "id": "not-my-van",
+  "title": "Not My Van",
+  "text": "You are back in town, and somebody already wants a favour.",
+  "clock": "golden",
+  "reward": 40,
+  "start": { "station": "vilafranca" },
+  "cast": {
+    "magi": { "at": [41.34557, 1.70063], "yaw": 145 },
+    "neus": { "at": [41.35313, 1.68433], "yaw": 240 }
+  },
+  "van": { "model": "white_van", "at": [41.34533, 1.70035], "yaw": 235 },
+  "steps": [
+    { "do": "go", "to": "magi", "near": 5, "text": "Walk to *Magí* on Rambla de Nostra Senyora.", "hint": "Up the stairs to the square, then along the line.", "checkpoint": true,
+      "message": { "from": "magi", "text": "You’re back. Don’t unpack. Rambla de Nostra Senyora." } },
+    { "do": "talk", "with": "magi", "lines": [
+      { "who": "magi", "say": "You’ve got your grandfather’s face. He owed me a coffee." },
+      { "choose": [
+        { "say": "How’s the vineyard?", "then": [{ "who": "magi", "say": "Ask Neus. I do coffee, not bad news." }] },
+        { "say": "I’ll pay for his coffee.", "then": [{ "who": "magi", "say": "With interest, that’s a lunch." }] }
+      ] },
+      { "who": "magi", "say": "There’s a white van round the corner. Take it to Neus, out in the vines. If anybody asks, it’s mine.", "gesture": "point" },
+      { "who": "you", "say": "Is it yours?" },
+      { "who": "magi", "say": "If anybody asks." }
+    ] },
+    { "do": "board", "text": "Get in the *white van*.", "checkpoint": true },
+    { "do": "go", "to": "neus", "in": "van", "after": 300, "text": "Drive to *Neus*, among the vines.", "checkpoint": true },
+    { "do": "escape", "in": "van", "cars": 1, "patience": 40, "text": "Lose the *police*.", "hint": "The van will not outrun them. Turn off, get out of sight, or wait in a side street marked in blue.", "checkpoint": true,
+      "message": { "from": "magi", "text": "Small thing. The owner has noticed." } },
+    { "do": "go", "to": "neus", "in": "van", "near": 14, "stop": true, "text": "Take the van to *Neus*.", "checkpoint": true,
+      "message": { "from": "magi", "text": "See? Nobody minded." } },
+    { "do": "talk", "with": "neus", "lines": [
+      { "who": "neus", "say": "Magí said he was sending my wine back. He didn’t say in whose van." },
+      { "who": "neus", "say": "Forty cases. Baldiri’s people took them on Monday. For the debt, they said." },
+      { "choose": [
+        { "say": "What debt?", "then": [{ "who": "neus", "say": "Your grandfather’s. He signed the vines against it." }] },
+        { "say": "Who’s Baldiri?", "then": [{ "who": "neus", "say": "He has never pruned a vine and he wants all of them. Your grandfather signed him these." }] }
+      ] },
+      { "who": "neus", "say": "On the first of September, when the devils put out the last fire, they’re his." },
+      { "who": "you", "say": "Then we’ve got until the last fire." },
+      { "who": "neus", "say": "You’ve got until tomorrow at eight. There’s work in the cellar." }
+    ] }
+  ]
+}
