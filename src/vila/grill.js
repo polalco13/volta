@@ -27,8 +27,8 @@ export class Grill extends Room {
     this.ticks.push(dt => this.night(dt)); this.F.more.push({ key: k => this.outKey(k), hint: () => this.outHint() }); this.F.before.add(dt => this.every(dt));
   }
   start() {
-    const P = this.G.traffic.people, S = this.G.streets, yaw = this.o.door[2]; // yaw + PI looks to the street, as the front does
-    TERRACE.chairs.forEach(([x, z, a, t], i) => { if (t === 2) return; const [u, v] = this.out(x - Math.sign(a) * -.04, z); P.spots?.add({ id: 9.3e6 + i, x: u, z: v, yaw: yaw + PI - a * PI / 180, how: 'sit', seat: .45, table: 1, p: i === 3 ? .6 : 1 }, u, v, u, v); }); { const [u, v] = this.out(1.95, 1.75); P.spots?.add({ id: 9.3e6 + 20, x: u, z: v, yaw: yaw + PI + .5, how: 'work', p: 1, who: 'waiter' }, u, v, u, v); }
+    const T = [], S = this.G.streets, yaw = this.o.door[2]; // yaw + PI looks to the street, as the front does
+    TERRACE.chairs.forEach(([x, z, a, t], i) => { if (t === 2) return; const [u, v] = this.out(x - Math.sign(a) * -.04, z); T.push({ id: 9.3e6 + i, x: u, z: v, yaw: yaw + PI - a * PI / 180, how: 'sit', seat: .45, table: 1, p: i === 3 ? .6 : 1 }); }); { const [u, v] = this.out(1.95, 1.75); T.push({ id: 9.3e6 + 20, x: u, z: v, yaw: yaw + PI + .5, how: 'work', p: 1, who: 'waiter' }); } this.G.vila.hours.staff('grill', T);
     for (const [x, z, r] of [...[TERRACE.x0, (TERRACE.x0 + TERRACE.x1) / 2, TERRACE.x1].flatMap(x => [[x, TERRACE.z0, .1], [x, TERRACE.z1, .1]]), ...TERRACE.tables.map(([x, z]) => [x, z, .36]), [TERRACE.x0 - .02, TERRACE.z0 - .5, .28], [TERRACE.x1 + .35, TERRACE.z1 - .1, .28], [4.15, .55, .28], [2.05, 1, .25]]) S?.post(...this.out(x, z), r); return this;
   }
 
@@ -152,8 +152,8 @@ export class Grill extends Room {
   rose() { const F = this.F, out = this.spot.out; if (F.shot === this.own) F.shot = null; this.clear(); this.G.ui.hint(''); if (F.on && (out || this.on)) { F.glide(); F.pos.x = this.was[0]; F.pos.z = this.was[1]; } }
   // the terrace: two chairs at the third table are kept for her
   chair() { const F = this.F, p = F.pos; if (!F.on || F.floor || F.away || F.car || F.act || F.shot || F.ask.open || F.sat || this.busy) return null; let b = null, d = Math.min(1.25, Math.hypot(p.x - this.o.door[0], p.z - this.o.door[1])); /* whoever is nearer to the door wants to go in */ for (const c of TERRACE.chairs) if (c[3] === 2) { const [x, z] = this.out(c[0], c[1]), g = Math.hypot(p.x - x, p.z - z); if (g < d) { d = g; b = c; } } return b; }
-  outHint() { return this.chair() ? '<kbd class="tap">E</kbd> Sit down on the terrace' : ''; }
-  outKey(k) { if (this.seated && k !== 'use') { if (k === 'hop' || k === 'jump') { this.take(); return true; } return false; } if (k !== 'use') return false; const c = this.chair(); if (!c) return false; this.sit(c); return true; }
+  outHint() { return this.chair() ? `<kbd class="tap">E</kbd> ${this.shut?.go ? this.shut.hint : 'Sit down on the terrace'}` : ''; }
+  outKey(k) { if (this.seated && k !== 'use') { if (k === 'hop' || k === 'jump') { this.take(); return true; } return false; } if (k !== 'use') return false; const c = this.chair(); if (!c) return false; if (this.shut?.go) this.shut.go(); else this.sit(c); return true; }
 }
 
 /** Specks of light from the ball, on floor, walls and ceiling of the back: flat pieces that lie where their ray ends. */

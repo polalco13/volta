@@ -22,7 +22,7 @@ export const BEASTS = [
 /** By what one moves in: [id, title, hint, place on the map or nothing]. */
 export const MISSIONS = {
   ride: [
-    ['thief', 'Catch the pickpocket at the market', 'Ride along the stalls on Rambla de Sant Francesc until somebody takes your phone. Then ride the marked thief down; E shoves the others aside.', { name: 'The market', at: [41.34533, 1.69832] }],
+    ['thief', 'Catch the pickpocket at the market', 'Ride up and down Rambla de Sant Francesc, stalls or no stalls, until somebody takes your phone. Then ride the marked thief down; E shoves the others aside.', { name: 'The market', at: [41.34533, 1.69832] }],
     ['square', 'Land a trick before the basilica', 'Steps, a ramp and a ledge stand on Plaça de Jaume I. Ride up the steps and hop off the far side.', { name: 'Plaça de Jaume I', at: [41.34699, 1.69688] }],
   ],
   foot: [
@@ -33,7 +33,7 @@ export const MISSIONS = {
     ['club', 'Dance at the Casino', 'The door on the right of the Casino, on Rambla de Sant Francesc, leads up to the old theatre. Step on the lit floor and press E on the beat.', { name: 'Casino', at: CLUB.at }],
     ['cinema', 'See a film at the Kubrick', 'Up the steps of the cinema on Carrer del General Prim. Buy a ticket at the box office, find your row, sit down with E and stay until the lights come up.', { name: 'Cinema Kubrick', at: CINEMA.at }],
     ['grill', 'Have something at El Grill', 'The red front on Rambla de Nostra Senyora, by the wooden pergola. Order at the bar or sit down outside, and finish what they bring you.', { name: 'El Grill Vilafranca', at: GRILL.at }],
-    ['work', 'Earn your first wage', 'Ask for a shift with E: at the last market stall, in the booth of the Casino, in the cellar at Mastinell, among the vines, at El Grill or at the Kubrick. Menu, Work shows them all.', { name: 'Market stall', at: [41.34493, 1.69867] }],
+    ['work', 'Earn your first wage', 'Ask for a shift with E: at the last market stall (Saturdays, and one can wait for them), in the booth of the Casino, in the cellar at Mastinell, among the vines, at El Grill or at the Kubrick. Menu, Work shows them all.', { name: 'Market stall', at: [41.34493, 1.69867] }],
     ['shop', 'Spend your first wages', 'Seven shops of the town let you in. Try Cudié, on the corner of the Rambla: walk up to the counter and press E.', { name: 'Cudié', at: [41.345683, 1.697545] }],
     ['colla', 'Hold a tower at Cal Figarot', 'It is rehearsal night at Carrer del General Prim 11. Go through the house to the courtyard, have your sash wound, and take a place in the pinya.', { name: 'Cal Figarot', at: FIGAROT.at }],
     ['beasts', 'Find the beasts of the Festa Major', 'The dragon, the eagle, the giants and the big-heads stand about the old town. Look at each of them closely.', { name: 'The dragon', at: BEASTS[0].at }],
@@ -78,7 +78,7 @@ export const RUNS = [
 /** The six letters of a run. */
 export const WORD = 'VINYES';
 
-// ---- the market: the promenade of Rambla de Sant Francesc in game metres, rows as [metres to its right, which way the customers' side looks], a stall each `step` metres, every `gap`th place left open
+// ---- the market, up on Saturday mornings (src/vila/market.js sets `shut` on the other days): the promenade of Rambla de Sant Francesc in game metres, rows as [metres to its right, which way the customers' side looks], a stall each `step` metres, every `gap`th place left open
 export const MARKET = { from: [23.5, 102], to: [97.4, 182], rows: [[4.6, 1], [7.7, -1]], step: 4.3, gap: 6 };
 
 /** Dares for the bike that belong to a place here (src/play/dares.js says what the fields mean). near: [lat, lon, metres] or a street: where they come up. */
@@ -89,7 +89,7 @@ export const DARES = [
   { id: 'vf_brakes', name: 'Gravity is free', text: '500 m of the road down from Sant Pau without braking', near: [41.3560, 1.6825, 480], k: 'nobrake', n: 500, brake: true, pts: 800, unit: 'm' },
   { id: 'vf_cort', name: 'Shopping on one wheel', text: 'Carrer de la Cort on the back wheel, 20 m', street: /^Carrer de la Cort$/, k: 'gap:cort', n: 1, pts: 900 },
   { id: 'vf_kerb', name: 'Polishing the granite', text: 'Grind 25 m of kerb on Rambla de Nostra Senyora', street: /^Rambla de Nostra Senyora$/, k: 'grind', n: 25, pts: 800, unit: 'm' },
-  { id: 'vf_market', name: 'Mind the lettuces', text: 'Four near misses in 90 seconds at the market', street: /^Rambla de Sant Francesc$/, k: 'nearmiss', n: 4, secs: 90, pts: 700 },
+  { id: 'vf_market', market: true, name: 'Mind the lettuces', text: 'Four near misses in 90 seconds at the market', street: /^Rambla de Sant Francesc$/, k: 'nearmiss', n: 4, secs: 90, pts: 700 },
   { id: 'vf_square', name: 'Make way, a tower is coming down', text: 'Ring at eight people on Plaça de la Vila', near: [41.34624, 1.69836, 70], k: 'bells', n: 8, pts: 600 },
   { id: 'vf_tarragona', name: 'The road to Tarragona', text: 'A wheelie of 60 m on the Avinguda de Tarragona', street: /^Avinguda de Tarragona$/, k: 'wheelie', n: 60, max: true, pts: 900, unit: 'm' },
   { id: 'vf_arts', name: 'Performance art', text: 'Fly off the ramp of Plaça de les Arts three times', near: [41.33950, 1.70585, 60], k: 'ramp', n: 3, pts: 700 },

@@ -18,8 +18,10 @@ const sights = [...SIGHTS, ...HOUSES, ...walks].map(([name, lat, lon, radius]) =
 });
 
 /** How busy the streets are here, beside Barcelona: a town of forty thousand has fewer people about, and its fields hardly any. ESTIMATED. */
+/** Vilafranca: how many are about at this hour, 1 at noon (src/vila/pulse.js). */
+export const TOWN = { k: 1 };
 const [MX, MZ] = [0, 1].map(i => (MARKET.from[i] + MARKET.to[i]) / 2);
-export const bustle = (x, z) => BCN ? 1 : Math.hypot(x - MX, z - MZ) < 90 ? 1.35 /* the market */ : { gracia: .8, santandreu: .6, noubarris: .42, zonafranca: .2, collserola: .07 }[district(x, z)];
+export const bustle = (x, z) => BCN ? 1 : !MARKET.shut && Math.hypot(x - MX, z - MZ) < 90 ? 1.35 /* the market */ : { gracia: .8, santandreu: .6, noubarris: .42, zonafranca: .2, collserola: .07 }[district(x, z)] * TOWN.k;
 
 export function crowdAt(x, z) {
   let extra = 0;

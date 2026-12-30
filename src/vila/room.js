@@ -34,9 +34,11 @@ export class Room {
   get at() { const { x, z, yaw } = this.S.frame, dx = this.F.pos.x - x, dz = this.F.pos.z - z, c = Math.cos(yaw), s = Math.sin(yaw); return [dx * c + dz * s, this.F.y - this.S.frame.y, -dx * s + dz * c]; }
   near(x, z, r, y) { const p = this.at; return Math.hypot(p[0] - x, p[2] - z) < r && (y === undefined || Math.abs(p[1] - y) < 1.2); }
   outside() { const F = this.F, [x, z] = this.o.door; return F.on && !F.floor && !F.away && Math.hypot(F.pos.x - x, F.pos.z - z) < (this.o.reach || 3); }
-  free() { const F = this.F; return !this.busy && !F.act && !F.shot && !F.ask.open && !F.sat; }
-  hint() { if (!this.free()) return ''; if (this.on) { for (const q of this.keys) { const h = q.hint(); if (h) return `<kbd class="tap">E</kbd> ${h}`; } return this.near(...this.plan.out, 2.1, this.plan.start[1]) ? `<kbd class="tap">E</kbd> ${this.o.leave}` : ''; } return this.outside() ? `<kbd class="tap">E</kbd> ${this.o.enter}` : ''; }
-  key(k) { if (k !== 'use' || !this.free()) return false; if (this.on) { for (const q of this.keys) if (q.hint()) { q.go(); return true; } if (this.near(...this.plan.out, 2.1, this.plan.start[1])) { this.leave(); return true; } return false; } if (!this.outside()) return false; this.enter(); return true; }
+  free() { const F = this.F; return !this.busy && !this.G.vila.hours?.busy && !F.act && !F.shot && !F.ask.open && !F.sat; }
+  hint() { if (!this.free()) return ''; if (this.on) { for (const q of this.keys) { const h = q.hint(); if (h) return `<kbd class="tap">E</kbd> ${h}`; } return this.near(...this.plan.out, 2.1, this.plan.start[1]) ? `<kbd class="tap">E</kbd> ${this.o.leave}` : ''; } return this.outside() ? `<kbd class="tap">E</kbd> ${this.shut?.hint || this.o.enter}` : ''; }
+  /** Closed at this hour (src/vila/hours.js): what the door says and does instead. */
+  get shut() { return this.G.vila.hours?.gate(this.o.id); }
+  key(k) { if (k !== 'use' || !this.free()) return false; if (this.on) { for (const q of this.keys) if (q.hint()) { q.go(); return true; } if (this.near(...this.plan.out, 2.1, this.plan.start[1])) { this.leave(); return true; } return false; } if (!this.outside()) return false; const q = this.shut; if (q?.go) q.go(); else this.enter().then(() => q && this.G.vila.hours.let(this.o)); return true; }
   get veil() { return this.G.below.trains.ride.veil; }
   async shade(work) { this.busy = true; const v = this.veil, was = v.style.transition; v.style.opacity = 1; await new Promise(r => setTimeout(r, 260)); try { await work(); } finally { await new Promise(r => setTimeout(r, 160)); v.style.opacity = 0; v.style.transition = was; this.busy = false; } }
   enter() {
