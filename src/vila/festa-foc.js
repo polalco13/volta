@@ -3,7 +3,7 @@
 // INVENTED: the way it takes is the part of the real one between the plaça de la Constitució and the plaça de Jaume I; the look of the Silè; how many devils there are; the tunnel of forks; the points. A kerchief may be singed; nobody is ever hurt.
 import * as THREE from 'three';
 import { Act, WAY, V, E, soft, angleTo } from './festa-act.js'; import { AT, RING, banks } from './festa-way.js'; import { GOLD, SILVER, RED, GREEN, BLUE } from './festa-fire.js'; import { devil, drum, look, under } from './festa-folk.js'; import { clamp, lerp, hash } from '../data.js';
-const PI = Math.PI, sin = Math.sin, cos = Math.cos, TAU = PI * 2, KEY = k => `<kbd>${k}</kbd>`, FROM = 15, PACE = 2.15, FULL = 2600, BURN = 7.4, LOAD = 3.4;
+const PI = Math.PI, sin = Math.sin, cos = Math.cos, TAU = PI * 2, KEY = k => `<kbd>${k}</kbd>`, FROM = 15, PACE = 2.6, FULL = 2200, BURN = 7.4, LOAD = 3.4;
 const FRONT = [[-61.2, -44.4], [-53.2, -24]], OUT = [-.93, .36], DOOR = [-57.6, -34.3]; // the foot of the front of Santa Maria, which way it looks, and its door
 
 export const foc = G => new class extends Act {
