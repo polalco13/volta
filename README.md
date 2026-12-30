@@ -1,6 +1,6 @@
 # Volta Vilafranca
 
-**The whole of Vilafranca del Penedès as an open-world game in the browser.** Walk, cycle, drive or fly over the capital of the wine country west of Barcelona: every street, every roof measured from the air, and the vineyards row by row up to the hills.
+**The whole of Vilafranca del Penedès as an open-world game in the browser.** Walk, cycle, drive or fly over the capital of the wine country west of Barcelona: every street, the roofs as a laser scan measured them, and the vineyards row by row up to the hills.
 
 *Tot Vilafranca del Penedès en un joc al navegador: a peu, en bici, en cotxe o volant com un colom.*
 
