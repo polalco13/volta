@@ -13,7 +13,7 @@ export class Figarot extends Room {
     const [x, z] = project(...FIGAROT.at), yaw = FIGAROT.yaw * PI / 180;
     super(G, { id: 'figarot', name: 'Cal Figarot', hood: 'Castellers de Vilafranca', door: [x, z, yaw], frame: [x - Math.cos(yaw) * 3.2, z - Math.sin(yaw) * 3.2, yaw], reach: 2.8, enter: 'Go in: it is rehearsal night', leave: 'Out into Carrer del General Prim', depth: 60, build: S => { this.M = rooms(S); return { start: [2.7, 0, -1.4, 0], out: [3.2, -.8] }; } });
     this.sashed = false; this.done = 0; this.clock = 0; this.height = 0; this.quiet = 9; const on = (hint, go) => this.keys.push({ hint, go }), near = (x, z, r, y) => this.near(x, z, r, y);
-    on(() => near(...SASH, 2.1, YARD) ? this.sashed ? '' : 'Have your sash wound' : '', () => this.wind());
+    on(() => near(...SASH, 2.1, YARD) || near(SASH[0], SASH[1] + 3.2, 1.9, YARD) /* either of the two: from the steps one meets the far end first */ ? this.sashed ? '' : 'Have your sash wound' : '', () => this.wind());
     on(() => this.tower?.state === 'home' && Math.hypot(this.at[0] - MAT[0], this.at[2] - MAT[1]) < 5 && this.at[1] < U - .5 ? this.sashed ? 'Take a place in the pinya' : 'Take a place in the pinya: a sash comes first' : '', () => this.sashed ? this.choose() : this.G.ui.toast('First the sash', 'Nobody goes into the pinya without one. Two people with a long black cloth wait beside the lawn.', '', 5200));
     for (const z of [-16.8, -19.2, -21.8]) on(() => near(-2.5, z, 1.4, U) ? 'Order at the bar' : '', () => this.order());
     on(() => near(2.9, -4.4, 1.7, 0) ? 'Talk to the team of welcome' : '', () => this.welcome()); on(() => near(-34, -44.4, 2, YARD) ? 'Read the slate' : '', () => this.slate()); on(() => near(3.8, V1 + 1.2, 1.7, U) ? 'Look at the cups' : '', () => this.say('On the landing', 'A case full of cups', 'Silver, pewter, one with a dent. The names on them are too small to read from here.', [{ text: 'Go on', go: () => {} }]));
@@ -53,7 +53,7 @@ export class Figarot extends Room {
     const B = this.G.below; this.sky ??= B.scene.children.find(o => o.isHemisphereLight); this.keep = { sun: B.sun.color.clone(), power: B.sun.intensity, sky: this.sky.color.clone(), dim: this.sky.intensity, env: B.scene.environmentIntensity, bloom: INSIDE.bloom }; this.night = TOWN.uNight.value; this.out = 0; this.people_(); this.sash(this.sashed);
     if (!this.told0) { this.told0 = 1; this.G.ui.toast('Rehearsal night', 'Up the stair, through the restaurant to the terrace, and down into the courtyard: that is where they stand.', '', 6500); }
   }
-  left() { this.stopSash(true); this.stopTower(true); this.colla?.clear(); this.tower = null; this.sash(false); const W = this.keep, B = this.G.below; if (W) { B.sun.color.copy(W.sun); B.sun.intensity = W.power; this.sky.color.copy(W.sky); this.sky.intensity = W.dim; B.scene.environmentIntensity = W.env; INSIDE.bloom = W.bloom; this.keep = null; } if (this.toc) { this.toc.part = null; this.toc.heard(0); } }
+  left() { if (this.pointed) { this.pointed = false; this.F.ask.chase(''); } this.stopSash(true); this.stopTower(true); this.colla?.clear(); this.tower = null; this.sash(false); const W = this.keep, B = this.G.below; if (W) { B.sun.color.copy(W.sun); B.sun.intensity = W.power; this.sky.color.copy(W.sky); this.sky.intensity = W.dim; B.scene.environmentIntensity = W.env; INSIDE.bloom = W.bloom; this.keep = null; } if (this.toc) { this.toc.part = null; this.toc.heard(0); } }
   /** Once a frame: the light of the hour, the music, whoever plays or climbs. */
   evening(dt) {
     const B = this.G.below, W = this.keep, [x, y, z] = this.at, yard = z < T1 + 1 && x > GX0 - .3, nau = x < GX0 - .3 && z < T1; this.clock += dt; this.night += (TOWN.uNight.value - this.night) * Math.min(1, dt); const n = this.night, k = this.out += ((yard ? 1 : 0) - this.out) * (1 - Math.exp(-dt * 3)); this.S.floors.tall = yard || nau;
@@ -61,7 +61,12 @@ export class Figarot extends Room {
     const m = this.G.sound?.m; if (m && !this.toc) this.toc = new Toc(m.c, m.lim); const T = this.toc; if (T) { T.heard(yard ? .38 : nau ? .2 : z < V1 - 14 ? .22 : .08, yard ? 9000 : nau ? 1500 : 800); T.play(); this.quiet -= dt; if (this.quiet < 0 && !this.game && T.part === null) { this.quiet = 14 + 14 * Math.random(); T.go('start'); T.want = 'stop'; } }
     const on = !!T?.on || this.game?.music, b = T?.on ? T.beat : this.clock / .6; for (const [i, p] of (this.band || []).entries()) if (p) { p.on = on; p.beat = b + i * .07; if (i < 3) p.wear = on ? PLAYS : RESTS; if (i > 2) { const s = b * 4 % 8; p.hit[0] = on ? Math.max(0, 1 - (s % 4) * .8) : 0; p.hit[1] = on ? Math.max(0, 1 - ((s + 2) % 4 % 2) * .8) : 0; } }
     const t = this.tower; if (t) { const h = t.state === 'home' ? 0 : t.load; this.height += (h - this.height) * Math.min(1, dt * 1.5); this.joy = Math.max(0, (this.joy || 0) - dt / 6); for (const p of [...this.watchers, ...(t.state === 'home' ? t.men : [])]) if (p) { p.up_ = this.height; p.clap = clamp(this.joy * 3, 0, 1); } if (this.head) this.head.on = t.state !== 'home'; }
-    this.windTick(dt); this.towerTick(dt);
+    this.windTick(dt); this.towerTick(dt); this.point();
+  }
+  /** In the courtyard, until she has her sash: the arrow to the two who hold it, for the crowd hides them. */
+  point() {
+    const F = this.F, A = F.ask, [x, y, z] = this.at, dx = SASH[0] - x, dz = SASH[1] - z, d = Math.hypot(dx, dz), show = this.on && !this.sashed && z < T1 && y < U - .5 && d < 22 && !this.keys[0].hint() && !F.act && !A.open; if (!show) { if (this.pointed && !F.act) A.chase(''); this.pointed = false; return; }
+    this.pointed = true; A.chase('Your sash', `${Math.round(d)} m, two people with a long black cloth`, this.S.frame.yaw + Math.atan2(dx, -dz) - this.G.bike.camYaw - this.G.bike.look);
   }
 
   // ---------- the sash: she turns into it, half a turn with every beat, while one holds the far end tight
