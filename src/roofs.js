@@ -6,11 +6,19 @@ import { BCN } from './city.js';
 
 const all = new Map(), RAD = Math.PI / 180, tone = c => (c >> 8) * 17 << 16 | (c >> 4 & 15) * 17 << 8 | (c & 15) * 17;
 const open = t => typeof t[2] === 'object' ? { x: Math.cos(t[0] * RAD), z: Math.sin(t[0] * RAD), d: t[1] / 100, kids: [open(t[2]), open(t[3])] } : t.length < 3 ? { a: 0, b: 0, y: t[0] / 100, color: tone(t[1]), level: true } : { a: t[0] / 1000, b: t[1] / 1000, y: t[2] / 100, color: tone(t[3]) };
+export const takeRoofs = ({ houses }) => { for (const [id, x, z, lip, t] of houses) all.set(id, new Roof(x / 10, z / 10, lip / 100, open(t))); };
 export async function loadRoofs(url = './data/roofs.json') {
-  if (BCN) return; try { const r = await fetch(url); if (!r.ok) throw new Error(r.status); for (const [id, x, z, lip, t] of (await r.json()).houses) all.set(id, new Roof(x / 10, z / 10, lip / 100, open(t))); } catch (e) { console.warn('Roofs go without the scan:', e.message); }
+  if (BCN) return; try { const r = await fetch(url); if (!r.ok) throw new Error(r.status); takeRoofs(await r.json()); } catch (e) { console.warn('Roofs go without the scan:', e.message); }
 }
 /** What was measured of house `id`, if it still stands where it stood when the scan was read. */
 export const roofOf = (id, x, z) => { const r = all.get(id); return r && Math.hypot(r.x - x, r.z - z) < .3 ? r : null; };
+/** How high the houses of a pack of the map stand on the whole, for the pictures from above and the far shadows: the mean of the measured roof, or what the map says less the hollow of a pitched one. null where nothing was measured. */
+export function heights(p) {
+  if (!all.size) return null; const h = p.get('h'), rh = p.get('rh'), id = p.get('gid'), L = p.lines('ring'), at = p.get('rings'), out = new Float32Array(h.length);
+  for (let i = 0; i < h.length; i++) { const P = L.of(at[i]), n = P.length / 2; let x = 0, z = 0; for (let k = 0; k < n; k++) { x += P[k * 2] / n; z += P[k * 2 + 1] / n; } const r = roofOf(id[i], x, z); let A = 0, V = 0;
+    if (r) for (const { e, P: Q } of r.pieces(Array.from({ length: n }, (_, k) => [P[k * 2] - r.x, P[k * 2 + 1] - r.z]))) for (let k = 1; k + 1 < Q.length; k++) { const [a, b, c] = [Q[0], Q[k], Q[k + 1]], w = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); A += w; V += w * (e.y + e.a * (a[0] + b[0] + c[0]) / 3 + e.b * (a[1] + b[1] + c[1]) / 3); } out[i] = Math.abs(A) > 1 ? V / A : h[i] - rh[i] * .4; }
+  return out;
+}
 
 const cutAt = (P, n, s) => { const o = [], side = p => (p[0] * n.x + p[1] * n.z - n.d) * s; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length], u = side(p), v = side(q); if (u >= 0) o.push(p); if ((u >= 0) !== (v >= 0)) { const t = u / (u - v); o.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); } } return o; };
 /** Everything here is in metres from the middle of the house. */

@@ -5,11 +5,11 @@ import { clamp, damp, lerp, U, angleTo } from './data.js';
 import { model } from './world.js';
 import { single, materials, streetAt } from './kit.js';
 import { LOOK } from './light/finish.js'; import { wear } from './hero/finish.js'; import { hands, sleeves, shade, load as dressArms } from './rider.js';
-import { Feel } from './feel.js';
+import { Feel } from './feel.js'; import { HIRE } from './city.js';
 import { wheelHeight } from './road/ride.js';
 import { H, rise, whole } from './land.js';
 import { CAT } from './models/index.js'; import { BRANDS, hire } from './hire/brands.js';
-const FR = 0xc2140a, GR = 0x2a2d30, SV = 0xa9aeb1, TY = 0x101112, RW = .335, TILT = .324, PIV = [0, RW, -.474]; // wheel, and the steering axis as in src/models/bicing_bike.js
+const FR = HIRE, GR = 0x2a2d30, SV = 0xa9aeb1, TY = 0x101112, RW = .335, TILT = .324, PIV = [0, RW, -.474]; // wheel, and the steering axis as in src/models/bicing_bike.js
 const wheel = (z, r = RW) => [torus(r, .028, TY, 0, r, z, 0, Math.PI / 2), torus(r - .03, .012, SV, 0, r, z, 0, Math.PI / 2), cyl(.035, .035, .1, GR, 12, 0, r, z, 0, 0, Math.PI / 2), ...Array.from({ length: 9 }, (_, i) => { const a = i / 9 * 6.283; return rod([.01, r, z], [0, r + Math.cos(a) * (r - .03), z + Math.sin(a) * (r - .03)], .0022, SV, .0022, 4); })];
 const frame = () => [tube([[0, .943, -.254], [0, .688, -.174], [0, .47, -.105], [0, .345, -.025], [0, .295, .12]], .048, FR, 24, 10), rod([0, .3, .12], [0, .69, .29], .026, FR), rod([0, .68, .29], [0, 1.01, .43], .0155, SV), rod([.05, .3, .12], [.075, .335, .55], .02, FR), rod([-.05, .3, .12], [-.075, .335, .55], .02, FR), rod([.02, .65, .29], [.074, .345, .55], .014, FR), rod([-.02, .65, .29], [-.074, .345, .55], .014, FR), rbox(.19, .07, .27, .034, 0x101011, 0, 1.03, .48), paint(new THREE.TorusGeometry(.355, .03, 6, 24, 2.5).scale(1, 1, 1.5), TY, 0, RW, .55, 0, Math.PI / 2, 0), cyl(.1, .1, .07, TY, 16, 0, RW, .55, 0, 0, Math.PI / 2), box(.05, .035, .03, 0xff2020, 0, .525, .88)];
 const front = () => [...[-1, 1].map(s => tube([[.046 * s, .705, -.345], [.064 * s, .6, -.39], [.066 * s, RW, -.55]], .015, FR, 8, 8)), rod([0, .925, -.276], [0, .69, -.355], .03, FR), box(.16, .05, .07, FR, 0, .71, -.355), paint(new THREE.TorusGeometry(.355, .03, 6, 16, 1.7).scale(1, 1, 1.5), TY, 0, RW, -.55, 0, -Math.PI / 2, 0)];

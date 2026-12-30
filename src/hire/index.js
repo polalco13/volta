@@ -1,9 +1,11 @@
 // The choice of a hire scheme at work in the game: the old hire ends, other signs stand on the maps, and a word at a bike that is not for her. The rules themselves are in docs/HIRE.md.
+import { BCN } from '../city.js';
 import { ICONS } from '../play/blips.js';
 import { euro } from '../play/bikeloss.js';
 import { bill } from '../play/fare.js';
 import { BRANDS, hire, mine, rideWith } from './brands.js';
 import { PENALTY } from './penalty.js';
+if (!BCN) Object.assign(BRANDS.bicing, { name: 'Hire bike', colour: '#35595f', said: 'A hire bike. A grey-green one.', hue: 'Grey-green', rest: 'not many' }); // the town has no public bikes: no scheme's name. Said here because the cover, which reads brands.js, may not import anything
 const ROOM = 170; // metres round her in which stands with room show on the maps
 
 export class Schemes {
@@ -19,7 +21,7 @@ export class Schemes {
   change() {
     const G = this.game, F = this.foot, now = hire.brand, was = this.was; if (now === was) return; this.was = now; const back = s => { if (s.rack) this.props.racks.hand(s, was); else { s.b.gone = false; s.p.state.light = 0; for (const f of [this.props.dockPosts, this.props.dockBikes]) if (f) f.dirty = true; } };
     if (G.docked) { const s = G.docked.slot; this.again(); back(s); } else if (F.active) { if (F.left?.slot) { back(F.left.slot); F.left = null; this.walk.begin(true); /* no bike, no hire, no meter */ } this.bike.locked = false; } else G.trip = { from: 'the street', t: 0, m: 0 };
-    this.signs(true); this.ui.toast(BRANDS[now].name, now === 'bicing' ? 'Hire and return at the red docks.' : 'Take one and leave it at the bike stands, never at a Bicing dock.', now === 'bicing' ? '' : 'Only bikes of this company open for you.', 5200);
+    this.signs(true); this.ui.toast(BRANDS[now].name, now === 'bicing' ? `Hire and return at the ${BCN ? 'red ' : ''}docks.` : 'Take one and leave it at the bike stands, never at a Bicing dock.', now === 'bicing' ? '' : 'Only bikes of this company open for you.', 5200);
   }
   /** She wants to go on without her bike. A shared one on the meter does not find its own way home as Bicing's does: true if she has to say first where it stays. */
   tied() {
