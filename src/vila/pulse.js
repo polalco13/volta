@@ -18,7 +18,7 @@ export function pulse(w, h) {
 const SEAT = .45, Q = Math.PI / 2;
 
 export class Pulse {
-  constructor(G) { this.G = G; this.seats = new Map(); this.sat = new Set(); this.jump = 0; on('bells', d => this.startle(d.x, d.z)); on('clock', () => { this.jump = performance.now(); setTimeout(() => this.tick(), 60); }); this.tick(); setInterval(() => this.tick(), 2000); }
+  constructor(G) { this.G = G; this.seats = new Map(); this.sat = new Set(); this.jump = 0; on('bells', d => this.startle(d.x, d.z)); on('clock', () => { this.jump = performance.now(); this.tick(); /* at once: the streets are filled anew in this very frame */ }); this.tick(); setInterval(() => this.tick(), 2000); }
   tick() {
     const { day, s } = now(), p = this.now = pulse(weekday(day), s / 3600), festa = this.G.vila.festa?.on; TOWN.k = festa ? Math.max(1, p.about) : p.about; uLit.value = 1 - p.lit; this.tables(p.tables);
   }
