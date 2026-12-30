@@ -4,10 +4,10 @@ import { project } from '../city.js'; import { emit } from '../play/bus.js';
 const el = (t, c, h, p) => { const e = document.createElement(t); if (c) e.className = c; if (h) e.innerHTML = h; p.append(e); return e; };
 
 export class Festa {
-  constructor(G) { Object.assign(this, { G, on: false, act: null, acts: [], dress: [] }); const S = this.saved = G.ui.saved.festa ||= { done: {} }; S.done ||= {}; G.ui.town = Object.assign(G.ui.town || {}, { festa: q => this.page(q) }); }
+  constructor(G) { Object.assign(this, { G, on: false, act: null, acts: [], dress: [] }); const S = this.saved = G.ui.saved.festa ||= { done: {} }; S.done ||= {}; }
   /** An act: { id, order, name, when (the day and hour it has, in words), text, at: [lat, lon] or metres: [x, z], yaw in degrees, clock: 'morning' | 'noon' | 'golden' | 'night',
    *  need?() -> Promise: what it has to load, before the veil lifts; play(F) -> Promise<{ score 0..1, note, rows? } | null>: resolves when it is over, null if she walked away; stop(): ends it at once and clears everything away, may be called at any time, also twice }. */
-  use(a) { this.acts.push(a); this.acts.sort((p, q) => p.order - q.order); return a; }
+  use(a) { const G = this.G; G.ui.town = Object.assign(G.ui.town || {}, { festa: q => this.page(q) }); /* no page before there is an act */ this.acts.push(a); this.acts.sort((p, q) => p.order - q.order); return a; }
   /** What stands in the streets while the feast is on: { up() -> Promise, down() }. */
   deck(d) { this.dress.push(d); if (this.on) d.up(); return d; }
   async begin() { if (this.on) return; this.on = true; this.was = this.G.ui.saved.clock; await Promise.all(this.dress.map(d => Promise.resolve(d.up()).catch(e => console.error('festa', e)))); emit('festa', { on: true }); }
