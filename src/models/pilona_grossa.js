@@ -1,0 +1,3 @@
+// The fat black bollard that stands in a row along the road of Rambla de Nostra Senyora. From photographs; .95 m estimated.
+export const meta = { id: 'pilona_grossa', name: 'Black bollard of the Rambla', kind: 'street', about: 'There are more of these than of cars, and that is how it should be.' };
+export function build(k, detail) { const n = detail ? 6 : 18, D = 0x1d2022; return { parts: { paint: [k.lathe([[.115, 0], [.105, .84], [.1, .9], [.06, .94], [0, .95]], D, n), ...(detail ? [] : [k.lathe([[.112, .7], [.114, .71], [.112, .78], [.108, .79]], 0x3a3f42, n), k.lathe([[.14, 0], [.14, .015], [.11, .02]], 0x3a3d3e, n)])] } }; }

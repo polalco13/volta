@@ -40,6 +40,7 @@ export function* openBays(c, S) {
 }
 
 export class Parking {
+  static BODY = BODY;
   /** rows: of the whole city; those that street bins or bicycle racks fill from end to end are kept as kind `h`. zones: which sides have which paint, made by tools/zones.mjs. */
   constructor(streets, scene, T, rows, zones) { this.zones = new Map(); if (zones?.n === streets.n) for (const c of ['blue', 'green', 'dum']) for (const k of zones[c]) this.zones.set(k, c); this.s = streets; this.scene = scene; this.T = T; this.boxes = new Grid(16); /** Every parked car by itself: { id, x, z, fx, fz, hl, hw, item }. */ this.stood = new Grid(16); this.taken = new Set(); this.by = new Map(); this.empty(); for (const [e, sd, a, b, kind, from] of rows) { const k = e * 2 + (sd > 0); if (!this.by.has(k)) this.by.set(k, []); this.by.get(k).push([a, b, from !== undefined && from - a < .2 ? 'h' : kind]); } }
   empty() { this.cars = CARS.map(() => []); this.bikes = BIKES.map(() => []); this.marks = []; this.shades = []; this.lamps = []; this.solid = []; this.own = []; }

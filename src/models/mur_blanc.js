@@ -1,0 +1,3 @@
+// A low wall of pale concrete to sit on, 4.6 m long and .45 m tall: two of them run out from the bowl of the Falcons on Plaça del Penedès. Place from the orthophotos of 2010 and 2024, height from a photograph on Commons. Along x.
+export const meta = { id: 'mur_blanc', name: 'Low white wall', kind: 'street', about: 'Warm in the evening. Lizards know it too.' };
+export function build(k, detail) { const { box } = k, W = new k.THREE.Color(0x8d8674); const g = [box(4.6, .4, .5, 0xd6d2c6, 0, .2, 0), box(4.64, .06, .54, 0xdedace, 0, .42, 0)]; if (!detail) { g.push(...[-1.53, 0, 1.53].map(x => box(.008, .452, .545, 0x9b9585, x, .226, 0))); for (const q of g) k.shade(q, (x, y, z, c) => { if (y < .16) c.lerp(W, .45 * (1 - y / .16)); }); } return { parts: { plain: g } }; }

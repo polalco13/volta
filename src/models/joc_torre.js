@@ -1,0 +1,10 @@
+// The climbing tower of the playground of Plaça del Penedès: a red roof and a blue one, a slide and a climbing net. Colours and size from the orthophotos of 2010 and 2024 and a photograph of the Cadastre, the rest estimated. The slide runs along +x.
+export const meta = { id: 'joc_torre', name: 'Climbing tower', kind: 'street', about: 'Queue on the left. Whoever cries loudest goes first.' };
+export function build(k, detail) {
+  const { box, rod, spire, skin, put, tube } = k, far = !!detail, W = 0x9a7347, timber = [], paint = [], RED = 0xb8432f, BLUE = 0x3b6fae, YEL = 0xd9a92c;
+  for (const [x, h, c] of [[-1.5, 1.2, RED], [.9, 1.5, BLUE]]) { for (const i of [-.55, .55]) for (const j of [-.55, .55]) timber.push(box(.1, h + 1.6, .1, W, x + i, (h + 1.6) / 2, j)); timber.push(box(1.2, .06, 1.2, 0x86623b, x, h, 0)); paint.push(put(spire(.82, 0, .72, c), { at: [x, h + 1.52, 0] })); for (const j of [-.55, .55]) paint.push(box(1.0, .5, .025, j < 0 ? YEL : c, x, h + .36, j)); }
+  timber.push(box(1.35, .06, .6, 0x86623b, -.3, 1.32, 0)); paint.push(...[-.3, .3].map(z => rod([-.95, 2, z], [.35, 2.15, z], .022, YEL, .022, far ? 3 : 8)));
+  const S = Array.from({ length: far ? 5 : 14 }, (_, i, n = far ? 4 : 13) => { const t = i / n; return [1.5 + t * 2.3, 1.5 * (1 - t) ** 1.25 + .16 + .06 * Math.sin(t * 3.1), t]; }); paint.push(...k.both(skin([-.27, -.25, .25, .27].map((z, i) => S.map(([x, y]) => [x, y + (i % 3 ? 0 : .17), z])), 0x4f86bd))); for (const z of [-.28, .28]) paint.push(tube(S.map(([x, y]) => [x, y + .18, z]), .022, BLUE, far ? 4 : 14, far ? 3 : 6));
+  if (!far) { for (let i = 0; i < 5; i++) { paint.push(rod([-2.5 + i * .09, .1 + i * .26, -.45], [-2.5 + i * .09, .1 + i * .26, .45], .012, 0x2d4a7a, .012, 5)); } for (let j = 0; j < 4; j++) paint.push(rod([-2.55, 0, -.45 + j * .3], [-2.05, 1.25, -.45 + j * .3], .012, 0x2d4a7a, .012, 5)); for (let i = 0; i < 5; i++) timber.push(box(.36, .05, .9, W, .9, .22 + i * .25, -.72 - (4 - i) * .13)); }
+  return { parts: { timber, paint } };
+}

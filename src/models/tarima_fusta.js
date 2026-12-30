@@ -1,0 +1,3 @@
+// A low wooden platform, 4.2 by 2 m: two of them lie at the north corner of Plaça del Penedès on the orthophotos of 2023 and 2024. What they are was not found out; they are drawn as decks to sit on, .42 m tall (estimated). Along x.
+export const meta = { id: 'tarima_fusta', name: 'Wooden deck', kind: 'street', about: 'A stage, a bed, a pirate ship. It depends on who gets here first.' };
+export function build(k, detail) { const { box } = k, far = !!detail, H = k.hash, n = far ? 4 : 14, timber = [box(4, .36, 1.8, 0x59422c, 0, .18, 0)]; for (let i = 0; i < n; i++) timber.push(box(4.2, .045, 2 / n - (far ? 0 : .012), [0xa8744a, 0x9c6a42, 0xb27e52][Math.floor(H(i, 2) * 3)], 0, .4, -1 + (i + .5) * 2 / n)); return { parts: { timber } }; }
