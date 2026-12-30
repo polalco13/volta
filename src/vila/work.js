@@ -1,7 +1,7 @@
 // Jobs with wages in Vilafranca. A job is a place, somebody one asks there, and a shift of about two minutes that says how well it went; here it is paid, counted and promoted.
 // Places and trades are real, employers and wages INVENTED. Volunteers (the castellers) are not a job.
 // A shift: shift(level 0..3) -> Promise of { score 0..1, tips: euros, note: one line }, or null if she walked out.
-import { project } from '../city.js'; import { emit } from '../play/bus.js'; import { MARKET, HARVEST, CELLAR, CLUB } from '../cities/vilafranca-missions.js'; import { SHOPS } from '../cities/vilafranca-shops.js'; import { euro } from './purse.js';
+import { project } from '../city.js'; import { emit } from '../play/bus.js'; import { MARKET, HARVEST, CELLAR, CLUB } from '../cities/vilafranca-missions.js'; import { SHOPS } from './shops-list.js'; import { euro } from './purse.js';
 /** Inside a sentence: Usher -> usher, DJ stays as it is. */
 const low = t => /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t;
 const GOOD = .6, STEPS = [0, 2, 5, 9]; // good shifts needed for each step up
@@ -55,6 +55,6 @@ export class Work {
     el('h3', '', 'Work', q); el('p', '', 'Go there and ask with E. A good shift counts towards the next step up. Employers and wages are invented.', q); let u = el('ul', 'play-list', '', q);
     for (const t of TRADES) if (t.xz && this.ready(t)) { const l = this.level(t.id), w = this.of(t.id); card(u, t.name, t.where, `${w.shifts ? t.titles[l] : 'Not worked yet'}, ${euro(t.pay[l])} a shift${w.best ? `, best ${w.best} %` : ''}`, l === 3, go(t.name, t.xz)); }
     { const l = this.level('courier'), w = this.of('courier'); card(u, COURIER.name, 'All over town: pick one under Errands', `${w.shifts ? COURIER.titles[l] : 'Not worked yet'}, from €4 an errand`, l === 3, () => this.G.ui.open('jobs')); }
-    if (SHOPS.length) { el('h3', '', 'Where to spend it', q); u = el('ul', 'play-list', '', q); for (const s of SHOPS) card(u, s.name, s.what, s.where || '', false, go(s.name, project(...s.at))); }
+    if (SHOPS.length) { el('h3', '', 'Where to spend it', q); u = el('ul', 'play-list', '', q); for (const s of SHOPS) card(u, s.name, s.what, s.street, false, go(s.name, project(...s.at))); }
   }
 }

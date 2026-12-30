@@ -4,9 +4,11 @@ import { chain, wording, BOOK, CHAIN } from './brands.js';
 import { goods, callers, admit } from './names.js';
 import { rise } from './openings.js';
 import { hash, clamp } from '../data.js';
-import { look } from './shops.js';
+import { look } from './shops.js'; import { BCN, project } from '../city.js'; import { SHOPS } from '../vila/shops-list.js';
 export { LOGOS } from './brands.js';
 
+/** Doors in Vilafranca that let one in at any hour: no shutter comes down over them at night. */
+const OPEN = BCN ? [] : SHOPS.map(s => project(...s.at)), AT = { x: 0, z: 0 };
 const pick = (L, r) => L[Math.floor(r * L.length) % L.length], METAL = [0xa4a7a8, 0xa4a7a8, 0x2b2d2f, 0x2b2d2f, 0xdcdddb, 0x54453a, 0x7c8083], WOOD = [0x6b4a30, 0x4a3222, 0x7d5a3a], LEAF = [0x3a2a1e, 0x4b3122, 0x2a2522, 0x5a3a24, 0x26302b], ROLL = [0x7a7d7e], BOX = [0xf2f2ee, 0xf2f2ee, 0xe9e2c8, 0xf0c419, 0xc8281e, 0x1f5fa8, 0x2f7d3a, 0x1b1c1e, 0xe0701a], CANVAS = [0x2f6b4a, 0xc9672a, 0xd8cba8, 0x2f5f8f, 0x9a2a24, 0xe3dcc6];
 const WIDE = { supermarket: .95, clothes: .8, bank: .8, gym: .95, restaurant: .5, bookshop: .6, phone: .35, shoes: .6, gifts: .6, hotel: .85, bakery: .3, cafe: .35, pharmacy: .3 }, OPENLATE = new Set(['bar', 'restaurant', 'cafe', 'supermarket', 'pharmacy']);
 /** Lets the openings of a ground floor: the real businesses of this stretch of street, in the order in which they stand, each once; what nobody is known to have is shut, papered over or to let. Decides how each looks. */
@@ -27,6 +29,7 @@ export function lease(f, L) {
     o.board = { y: top - hs, h: hs }; const down = o.shut === 1 && !q.told && !b || !b && r(10) < (food ? .06 : .1) + .16 * quiet ? 1 : !b && r(11) < .07 ? .3 : 0;
     o.fit = { frame: b ? b.frame : t?.wood ? pick(t.paint, r(3)) : t?.kind === 'old' && r(3) < .6 ? pick(WOOD, r(4)) : pick(METAL, r(3)), sells: SELLS[g.sells] ?? 1, look: lookOf(f, i, rooms, g.sells), door: o.cont ? 0 : o.w > 1.5 ? pick([1, 2, 3, 3, 1], r(4)) : 2, film: b?.x.v ?? -1, stall: b ? (b.x.s ?? 0) / 100 : t?.stall > .5 ? t.stall * .8 : r(12) < .3 ? .35 : 0, down: t?.wood ? 0 : down, style: pick([0, 1, 1, 3, 4], r(5)), lid: o.board.y, fan: round ? 0 : top < o.h - .3 ? pick([0, 1, 2, 2], r(7)) : 1, lidColor: b ? b.board : pick([0x5d6062, 0x2b2d2f, 0xb9bbb9, q.base.color], r(8)), grille: !b && !t?.out && down < 1 && r(13) < .04, late: false }; if (food && !b) o.use = o.use === 'shop' && /bar|restaurant|cafe/.test(u.kind) ? 'bar' : o.use;
   });
+  if (OPEN.length) for (const o of O) if (o.fit && /shop|bar/.test(o.use)) { f.at(o.x, AT); if (OPEN.some(([x, z]) => Math.hypot(x - AT.x, z - AT.z) < Math.max(1.2, o.w / 2 + .2))) o.fit.down = -.01; }
 }
 const SELLS = { shelves: 1, cafe: 2, clothes: 3, office: 4 }, lookOf = (f, i, rooms, sells) => look({ rooms, sells }, f, i);
 
