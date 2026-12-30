@@ -5,7 +5,7 @@ import { SIDE, BCN, NAME } from './city.js';
 import { loadPack, U, project, clamp, damp, lerp } from './data.js';
 import { makeTextures, makeSigns } from './textures.js';
 import { loadBrands } from './facade/brands.js';
-import { loadFronts } from './facade/place.js'; import { loadRoofs } from './roofs.js'; import { loadTrees } from './green/measured.js';
+import { loadFronts } from './facade/place.js'; import { loadRoofs } from './roofs.js'; import { loadStores } from './facade/stores.js'; import { loadTrees } from './green/measured.js';
 import { buildGround } from './ground.js';
 import { Roads } from './road/index.js'; import { WaterMirror } from './road/reflection.js';
 import { Houses } from './buildings.js';
@@ -165,7 +165,7 @@ async function boot() {
   const preview = miniature(ui.loadEl);
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.autoClear = false; renderer.info.autoReset = false; renderer.debug.checkShaderErrors = !import.meta.env?.PROD; // asking every program for its errors makes the graphics card finish it first
   scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(66, innerWidth / innerHeight, .08, 9000); finish = new Finish(renderer); finish.remembers = !FILM; let got = 0; const total = 1.5e6, on = n => { got += n; ui.progress(Math.min(.6, got / total * .6), 'Unfolding the map'); };
-  const fronts = Promise.all([loadBrands(), loadFronts(), loadRoofs(), loadTrees()]); /* on their way beside the map */ const T = makeTextures(); T.wall = wallSurface(); /* brick and stone are unpacked beside all the rest */ setNoise(T.noise); early(); // work that needs no map is done while the map is on its way
+  const fronts = Promise.all([loadBrands(), loadFronts(), loadRoofs(), loadTrees(), loadStores()]); /* on their way beside the map */ const T = makeTextures(); T.wall = wallSurface(); /* brick and stone are unpacked beside all the rest */ setNoise(T.noise); early(); // work that needs no map is done while the map is on its way
   await districtsReady; const berths = FILM || !BCN ? null : harbourPlan(); const land = loadLand(), [sp, parked, zones] = await Promise.all([loadPack('./data/streets.json', on), fetch('./data/parked.json').then(r => r.json()), fetch('./data/zones.json').then(r => r.json()), loadArt()]); await land; mapHere(); ui.progress(.62, 'Mixing brick, stone and tarmac'); await wait(); sky = new Sky(renderer, scene, T.noise); await document.fonts?.ready; await fronts;
   scene.userData.berths = await berths;
   ground = buildGround(sp.head, T, scene); streets = new Streets(sp, ground); city = new Houses(streets, T, { tex: makeSigns() }, scene, renderer); cells = new Cells(scene, streets, sp.head, parked.cells, { top: WALL_H, col: COL }); cells.seen = new Seen(scene, camera, renderer);
