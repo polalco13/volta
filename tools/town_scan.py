@@ -3,6 +3,7 @@ usage: CITY=vilafranca python tools/town_scan.py cut <work folder> <folder with 
                                                  fit <work folder>     cuts each roof into planes (three minutes)
                                                  roofs <work folder>   writes <data>/roofs.json, which src/roofs.js reads
                                                  trees <work folder> <osm.pkl>   writes <data>/trees.json, which src/green/measured.js reads. Again after benches, lamps or rooms have moved
+                                                 kerbs         thick trunks step back from the kerb on the strips of the avenue; `trees` does it at its end
 """
 import json, os, pickle, sys
 from pathlib import Path
@@ -379,6 +380,31 @@ def trees(out, osm):
         for n, q in enumerate(row): a[n] = min(65535, round((q[0] - cx * 512) * 100)), min(65535, round((q[1] - cz * 512) * 100)); t[n] = q[2:]
         cells[f.stem] = [base64.b64encode(a.tobytes()).decode(), base64.b64encode(t.tobytes()).decode()]
     (city.DATA / 'trees.json').write_text(json.dumps(dict(about='Trees from the laser scan: LiDAR Territorial 2021-2023, Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0, and OpenStreetMap contributors, ODbL. Made by tools/town_scan.py; src/green/measured.js explains the numbers.', cells=cells), ensure_ascii=False, separators=(',', ':'))); print(sum(len(c[0]) * 3 // 16 for c in cells.values()), 'trees in', len(cells), 'cells;', dict(tally)); print('mapped', len(M), 'within the scan', int(Mseen.sum()), '| size', (city.DATA / 'trees.json').stat().st_size // 1024, 'KB')
+    kerbs()
+
+
+THICK, CLEAR, STRIP = .9, 1.25, 'Avinguda de Tarragona'   # the breadth of a plane tree whose foot is a metre wide; what its middle then wants to the carriageway; where strips are narrow and trees big
+
+
+def kerbs():
+    """KEEP is for a common trunk: the big planes of the avenue would stand with their foot on the kerb. Moves them up to .7 m, as far from the carriageways on both sides as the strip allows."""
+    import base64, math
+    S = land.Streets(city.DATA / 'streets.json'); axis = np.concatenate([np.column_stack(l[:2]) for e in range(len(S.E)) if S.E[e][2] and S.names[S.E[e][2] - 1] == STRIP and (l := S.line(e, 2))]); f = city.DATA / 'trees.json'; D = json.loads(f.read_text()); moved = []
+    for key, c in D['cells'].items():
+        cx, cz = map(int, key.split('_')); a = np.frombuffer(base64.b64decode(c[0]), '<u2').reshape(-1, 2).copy(); t = np.frombuffer(base64.b64decode(c[1]), np.uint8).reshape(-1, 5); P = a / 100 + [cx * 512, cz * 512]; near = [k for k in np.flatnonzero((t[:, 1] >= THICK * 120) & (t[:, 3] > 0)) if np.hypot(*(axis - P[k]).T).min() < 14]
+        if not near: continue
+        head, get = land.pack(city.DATA / 'cells' / (key + '.json')); V, I = get('v').astype(float).reshape(-1, 2) / 100 - 20, get('i'); o = GROUND[-1]; road = np.concatenate([V[I[q[o + 2]:q[o + 2] + q[o + 3]].reshape(-1, 3) + q[o]] + [q[0] * head['tile'], q[1] * head['tile']] for q in head['tiles'] if q[o + 3]])
+        things = json.loads((city.DATA / 'cells' / (key + '.street.json')).read_text())['layout']; B = [np.frombuffer(base64.b64decode(v[0] if isinstance(v, list) else v), np.uint8).reshape(-1, 8).astype(int) for v in [v for k, v in things.items() if k not in ('docks', 'rows', 'things')] + list(things.get('things', {}).values())]
+        B = np.concatenate([np.column_stack([(w[:, i] | w[:, i + 1] << 8 | w[:, i + 2] << 16) / 100 - 2000 + c * 512 for i, c in ((0, cx), (3, cz))]) for w in B] or [np.zeros((0, 2))]); clear = lambda q: np.hypot(*(B - q).T).min(initial=9) > KEEP[2]   # benches, lamps, bins
+        def off(p):   # metres from p to the nearest triangle of carriageway, 0 on it
+            A, d = road, np.roll(road, -1, 1) - road; u = np.clip(((p - A) * d).sum(2) / np.maximum((d * d).sum(2), 1e-9), 0, 1); w = np.hypot(*np.moveaxis(A + d * u[..., None] - p, 2, 0)).min(); x = d[..., 0] * (p[1] - A[..., 1]) - d[..., 1] * (p[0] - A[..., 0]); return 0 if ((x >= 0).all(1) | (x <= 0).all(1)).any() else w
+        for k in near:
+            was = off(P[k])
+            if was >= CLEAR - .1: continue
+            best = max(((min(CLEAR, off(q)) - r * .15, r, q) for r in (0, .2, .35, .5, .7) for q in [P[k] + r * np.array([math.cos(g), math.sin(g)]) for g in np.arange(0, 6.28, .393)[:1 if not r else None]] if not r or clear(q)), key=lambda v: v[0])
+            if best[1]: a[k] = np.round((best[2] - [cx * 512, cz * 512]) * 100); moved.append((round(float(P[k][0])), round(float(P[k][1])), round(float(was), 2), round(float(off(best[2])), 2)))
+        c[0] = base64.b64encode(a.tobytes()).decode()
+    f.write_text(json.dumps(D, ensure_ascii=False, separators=(',', ':'))); print('stepped back from the kerb:', moved)
 
 
 if __name__ == '__main__':
@@ -386,3 +412,4 @@ if __name__ == '__main__':
     if sys.argv[1] == 'fit': fit(sys.argv[2])
     if sys.argv[1] == 'roofs': roofs(sys.argv[2])
     if sys.argv[1] == 'trees': trees(sys.argv[2], sys.argv[3])
+    if sys.argv[1] == 'kerbs': kerbs()
