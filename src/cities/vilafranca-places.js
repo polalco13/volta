@@ -24,6 +24,8 @@ export const SIGHTS = [ // name, lat, lon, metres, line
   ['Mastinell', 41.35328, 1.68496, 55, 'GCA Arquitectes, 2012. A cellar and hotel of bottles lying on their rack, under a roof of broken tiles that rolls like the sea.'],
   ['Bodegues Torres', 41.344869, 1.704104, 34, 'Two halls of 1874 and 1884 across from the platforms. Wine likes to live near a railway.'],
   ['Bodegues Pinord', 41.343196, 1.702705, 26, 'A cellar on a street of cellars. The whole quarter grew between the vats and the trains.'],
+  ['Cinema Kubrick', 41.345631, 1.697051, 22, 'One hall since 1994. It went dark in December 2021, and half a year later the film club and the town hall switched it on again.'],
+  ['El Grill Vilafranca', 41.344767, 1.699612, 14, 'A bar, a terrace and a floor in a house of 1889. The vermouth comes first, the band after.'],
   ['Miravinya Sant Pau', 41.35896, 1.68240, 60, 'The hill above the town: vines as far as the eye goes, and the saw of Montserrat behind them.'],
   ['Mercat de la Carn', 41.34771, 1.69631, 22, 'The old meat market, 1878. Before that the site was a theatre, and before that a press for the last drops of the grapes.'],
   ['Bishop Torras i Bages', 41.34747, 1.69592, 14, 'A slab of Montserrat with a bishop on it. The stone had been waiting in the square for years before anybody told it what for.'],
