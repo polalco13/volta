@@ -31,6 +31,7 @@ export const MISSIONS = {
     ['club', 'Dance at the Casino', 'The door on the right of the Casino, on Rambla de Sant Francesc, leads up to the old theatre. Step on the lit floor and press E on the beat.', { name: 'Casino', at: CLUB.at }],
     ['cinema', 'See a film at the Kubrick', 'Up the steps of the cinema on Carrer del General Prim. Buy a ticket at the box office, find your row, sit down with E and stay until the lights come up.', { name: 'Cinema Kubrick', at: CINEMA.at }],
     ['grill', 'Have something at El Grill', 'The red front on Rambla de Nostra Senyora, by the wooden pergola. Order at the bar or sit down outside, and finish what they bring you.', { name: 'El Grill Vilafranca', at: GRILL.at }],
+    ['work', 'Earn your first wage', 'Ask for a shift with E: at the last market stall, in the booth of the Casino, in the cellar at Mastinell or among the vines. Menu, Work shows them all.', { name: 'Market stall', at: [41.34497, 1.69874] }],
     ['beasts', 'Find the beasts of the Festa Major', 'The dragon, the eagle, the giants and the big-heads stand about the old town. Look at each of them closely.', { name: 'The dragon', at: BEASTS[0].at }],
   ],
   drive: [

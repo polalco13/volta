@@ -74,6 +74,7 @@ Downloads go to `raw/`, results between the steps to `work/v/`; neither is in th
 | Casino, what happened there | society of 1853, on the Rambla since about 1870, cinema from 1906, bingo in the 1970s, discotheque since 1988 (the same sources); reopened as 1876 Casino Club in [November 2015](https://www.rtvvilafranca.cat/). Whether it is open today was **not found out**: in the game it always is |
 | Casino, the discotheque inside | **invented**, for no picture or plan of the hall was found: colours, heights, lit floor, booth, bar, lamps, posters, people and their words. The music is written for the game and played by the browser: no recording, nobody's tune |
 | Cava cellar at Mastinell | rooms and people **invented**. How bottles are riddled, by an eighth of a turn at 25 to 30 degrees, is [known](https://www.infoagro.com/viticultura/cava2.htm) |
+| Jobs with wages: bosses, wages, tips, steps up, prices, customers and what they say | **invented**, at real places. Months, sugar and degrees of the cava asked for in the cellar: [D.O. Cava](https://www.cava.wine/en/categories-types/serving-storing/). The castellers are volunteers and are no job |
 
 Dates and facts in the texts come from the [heritage map of the Diputació de Barcelona](https://patrimonicultural.diba.cat/), the [Gran Enciclopèdia Catalana](https://www.enciclopedia.cat/) and the Catalan Wikipedia.
 
@@ -86,6 +87,8 @@ Tricks (`SETS`, `GAPS`, `RUNS`), dares (`DARES`) and beasts are in that file too
 The season of the races (`SEASON` in `vilafranca-places.js`) says where each of the seven rivals is at home and which race one has to win besides. The lines of the police radio in `RADIO` take the place of recorded ones that speak of Barcelona, and have no voice: `mute`. The cover shows the pictures listed in `tools/city-page.mjs` in place of Barcelona's film.
 
 A room behind a door extends `Room` in `src/vila/room.js`: it gives the door, builds itself with the kit of the stations (`src/transit/kit`), and says who stands in it.
+
+Money and jobs: `src/vila/purse.js` keeps the money (`earn`, `spend`, `has`, `get`), `src/vila/work.js` the trades. A trade is a row of `TRADES` and a method `shift(level)` of its place that plays about two minutes and answers `{ score, tips, note }`, or `null` if one walks out; wage, steps up and the page Work of the menu follow from that. Errands pay by the metre. Barcelona has none of this.
 
 ## Landmarks and the modernista route
 

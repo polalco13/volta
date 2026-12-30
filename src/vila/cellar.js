@@ -16,11 +16,19 @@ function bottle(s, glass, chalk, foil, n = 13) {
   s.box(-.0045, .008, -.0015, .0045, .041, .003, chalk); if (foil !== undefined) turn(s, [[.0152, .285], [.019, .3], [.019, .316], [0, .318]], foil, { n: 10, pitch: PI / 2 });
 }
 
+/** What guests ask in a cellar; the first answer is the right one. Names, sugar, months and degrees as the D.O. Cava gives them (https://www.cava.wine/en/categories-types/ : brut-nature, cava-gran-reserva, serving-storing); how full a glass is, and everybody at the tables, INVENTED. */
+const TABLES = [
+  { who: 'A couple at the barrel', title: 'We want it as dry as it comes', text: 'No sugar added at all, please.', options: ['Brut nature', 'Semi-sec', 'Dolç'], why: 'Brut nature has no sugar added; semi-sec and dolç are the sweet end.' },
+  { who: 'A guest with a camera', title: 'A young one. How cold?', text: 'She has ice in her handbag. Nobody asks why.', options: ['About eight degrees', 'As cold as ice cream', 'As it stands in the cellar'], why: 'About eight degrees for a young cava, about ten for a reserva.' },
+  { who: 'Two friends from Moja', title: 'Something that has slept long', text: 'Their grandfather is ninety. The bottle need not be.', options: ['A gran reserva', 'This year’s still wine', 'Grape juice'], why: 'A gran reserva lies on its lees for thirty months or more.' },
+  { who: 'A man in a hurry', title: 'Fill it up, to the top!', text: 'He holds out his glass like a petrol can.', options: ['A third, and then again', 'To the brim', 'Hand him the bottle'], why: 'A third of the glass leaves room for the smell, and for a second round.' },
+  { who: 'A guest who reads labels', title: 'What is it that lies in the neck?', text: 'He has watched you turn the bottles all along.', options: ['The lees: spent yeast', 'Sand from the vineyard', 'Cork'], why: 'The yeast that made the bubbles. Riddling brings it down to the neck, and out it goes.' },
+];
 export class Cellar extends Room {
   constructor(G) {
     const [x, z] = project(...CELLAR.at), yaw = (CELLAR.yaw || 0) * PI / 180;
     super(G, { id: 'celler', name: 'The cellar at Mastinell', hood: 'Fourteen degrees, all year', door: [x, z, yaw], reach: 3.4, enter: 'Go down into the cellar', leave: 'Back up into the light', build: S => this.make(S), people: () => [{ id: 'waiter', x: 1.15, y: -D, z: -33.4, yaw: -2.2 }, { id: 'linen_woman', x: -1.75, y: -D, z: -51.9, yaw: 1.9 }, { id: 'polo_man', x: -1.2, y: -D, z: -53.35, yaw: 1.0 }, { id: 'dress_woman', x: 1.55, y: -D, z: -53.2, yaw: -1.1 }] });
-    this.turned = 0; this.game = null;
+    this.turned = 0; this.game = null; this.job = null; // a paid shift: { level, miss, ok }
     this.keys.push({ hint: () => this.near(...this.stand0, 1.7, -D) ? this.turned ? 'Riddle them again' : 'Riddle the bottles' : '', go: () => this.riddle() }, { hint: () => this.near(0, -51.6, 2.1, -D) ? 'Open a bottle' : '', go: () => this.serve() });
     this.ticks.push(dt => this.play(dt));
   }
@@ -99,13 +107,19 @@ export class Cellar extends Room {
   }
   play(dt) {
     const g = this.game; if (!g) return; if (!this.on || !this.F.act) return this.done(true); if ((g.t += dt) < 0) return this.mark(g.i, false); const i = this.mine[g.i], p = this.inn[i]; if (g.wait) { if (g.t > .32) { g.wait = false; g.t = -.12; if (g.next) g.i++; g.next = false; if (g.i >= this.mine.length) this.done(); } return; }
-    p.turn += dt * (1.15 + g.i * .06); this.lay(i, Math.min(.012, g.t * .05)); this.mark(g.i, true); if (p.turn > EIGHTH + OK * 1.7) this.miss('Too far: the lees are in the wine again. Let it settle and start over.');
+    p.turn += dt * (1.15 + g.i * .06) * (1 + .2 * (this.job?.level ?? 0)); this.lay(i, Math.min(.012, g.t * .05)); this.mark(g.i, true); if (p.turn > EIGHTH + OK * 1.7) this.miss('Too far: the lees are in the wine again. Let it settle and start over.');
   }
   mark(n, on) { const m = this.ringMesh, i = this.mine[Math.min(n, this.mine.length - 1)], M = new THREE.Matrix4(), p = this.inn[i]; m.visible = !!this.game; this.rack.getMatrixAt(i, M); const at = V().setFromMatrixPosition(M), q = new THREE.Quaternion().setFromEuler(new THREE.Euler(27 * PI / 180, -p.yaw + PI, 0, 'YXZ')).multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), EIGHTH)); m.position.copy(at); m.quaternion.copy(q); m.updateMatrixWorld(true); }
   stop() { const g = this.game; if (!g || g.wait || g.t < 0) return; const p = this.inn[this.mine[g.i]], off = p.turn - EIGHTH; if (Math.abs(off) > OK * 1.25) return this.miss(off < 0 ? 'Not far enough: the lees stay where they are. Again.' : 'Too far: the lees are in the wine again. Let it settle and start over.'); p.turn = EIGHTH; this.lay(this.mine[g.i]); g.good++; g.next = g.wait = true; g.t = 0; this.G.sound.ping?.(520 + g.good * 40, .14, .06); this.G.sound.one?.('knock', .07, { rate: 2.8 }); this.F.ask.chase(`${g.good} of ${this.mine.length} bottles`, 'E on the mark', PI / 2); }
-  miss(text) { const g = this.game, i = this.mine[g.i]; this.inn[i].turn = 0; this.lay(i); g.wait = true; g.t = -.5; this.G.ui.toast('Cloudy', text, '', 1900); }
-  done(gone) { const F = this.F; this.game = null; this.ringMesh.visible = false; F.ask.chase(''); if (F.act?.name === 'riddle') F.act = null; if (F.shot === this.own) F.shot = null; if (gone) return; this.turned++; this.G.ui.toast('An eighth of a turn each', 'In a few days somebody does it again. The guests at the end of the gallery cannot wait that long.', '', 5200); }
+  miss(text) { if (this.job) this.job.miss++; const g = this.game, i = this.mine[g.i]; this.inn[i].turn = 0; this.lay(i); g.wait = true; g.t = -.5; this.G.ui.toast('Cloudy', text, '', 1900); }
+  done(gone) { const F = this.F; this.game = null; this.ringMesh.visible = false; F.ask.chase(''); if (F.act?.name === 'riddle') F.act = null; if (F.shot === this.own) F.shot = null; if (gone) { const J = this.job; this.job = null; J?.ok(null); return; } this.turned++; if (this.job) { const w = this.S.world(.35, -D, -49.6, 0); F.pos.x = w.x; F.pos.z = w.z; F.yaw = this.G.bike.camYaw = w.yaw; return this.table(); } /* on to the guests at the end of the gallery */ this.G.ui.toast('An eighth of a turn each', 'In a few days somebody does it again. The guests at the end of the gallery cannot wait that long.', '', 5200); }
 
+  // ---- a shift: the rack, then a table that asks for something
+  shift(level) { return new Promise(ok => { this.job = { level, miss: 0, right: 0, n: 0, ok }; this.riddle(); }); }
+  table() {
+    const J = this.job, Q = TABLES[(this.turned + J.n * 2) % TABLES.length], L = Q.options.map((text, i) => ({ text, i, at: Math.random() })).sort((a, b) => a.at - b.at); if (J.n >= 2 + (J.level > 1)) { this.job = null; const n = J.n, score = Math.max(0, 1 - J.miss * .09) * .6 + J.right / n * .4; for (const p of this.people.slice(1)) p.nod = 1; return J.ok({ score, tips: J.right * (1 + J.level * .5), note: `${J.miss ? `${J.miss} ${J.miss === 1 ? 'bottle' : 'bottles'} clouded` : 'Every bottle clear'}, ${J.right} of ${n} tables served as they should be.` }); }
+    this.F.ask.show({ chat: true, who: Q.who, title: Q.title, text: Q.text, options: L.map(o => ({ text: o.text, go: () => { J.n++; const good = o.i === 0; if (good) { J.right++; this.pop(.12); } this.G.ui.toast(good ? 'Well served' : 'A long look', Q.why, '', 4200); this.table(); } })) });
+  }
   // ---- and opening one
   serve() {
     const A = this.F.ask, say = (title, text, options) => A.show({ chat: true, who: 'The cellar master', title, text, options }); if (!this.turned) return say('Not so fast', 'Whoever wants to pour has turned bottles first. The rack is behind you, halfway along the gallery.', [{ text: 'To the rack, then', go: () => {} }]);
@@ -114,5 +128,5 @@ export class Cellar extends Room {
   }
   pop(v) { this.G.sound.one?.('knock', v, { rate: 3.4 }); this.G.sound.ping?.(1900, .08, v * .3); }
   cheers(plain) { this.G.ui.toast('Salut!', plain ? 'They drink it out of tumblers and praise the view, though there is none down here.' : 'The bubbles climb in a line. Nobody talks for a moment, which in a cellar counts as applause.', '', 5600); for (const f of [1320, 1560, 1740]) setTimeout(() => this.G.sound.ping?.(f, .5, .05), (f - 1320) * 1.2 + 250); for (const p of this.people.slice(1)) p.nod = 1; emit('vila', { id: 'cellar' }); }
-  left() { if (this.game) this.done(true); }
+  left() { if (this.game) this.done(true); else if (this.job) { const J = this.job; this.job = null; this.F.ask.close(); J.ok(null); } }
 }
